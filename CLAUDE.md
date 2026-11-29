@@ -1279,8 +1279,10 @@ scope: layout | config | i18n | styles | utils | components | content
 > 1. `pnpm exec biome ci ./src --reporter=github 2>&1 | grep "::error" | grep -oE 'file=[^,]+'` 取出全部文件（**别只看 `tail`，会被截断**——这次就是漏看了 4 个真问题）；
 > 2. 逐个统计换行符：**全 CRLF = 本地误报**（跳过）；**含 LF / 混合 / 全 LF = 真问题**（CI 也会红，必须修）；
 > 3. 修法：`pnpm exec biome check --write <那些文件>`（**只传真问题的文件**，别对全 `./src` 跑，会顺带把 13 个 CRLF 文件的行尾也改掉）。
+> 4. **改完自证是纯空白**：`git diff --cached --ignore-all-space --stat` 输出为空，就说明只是换行/缩进归一化、文字零改动，可以放心提交。
 >
-> 想彻底消灭误报可加 `.gitattributes`（`* text=auto eol=lf`），但那会改所有平台的检出行为，**属项目级决定，先问站长**。
+> **「混合换行」最常见的来源（2026-11-28 实测）**：某些编辑器/脚本只重写了文件的**一段**（如 Astro frontmatter `---` 之间），于是前 18 行是 CRLF、正文是 LF。Biome 默认 `lineEnding: "lf"`，会把整份判成不一致 → **CI（Linux）也真红**，属于步骤 2 里的「混合 = 真问题」。现象特征：`git diff` 里一大片**内容完全相同**的 +/- 行，`--ignore-all-space` 后归零。
+> - **`.gitattributes` 已落地**（`* text=auto eol=lf`，2026-11 加入）：仓库与工作区统一 LF。但**它只管 git 的进出**，挡不住编辑器/API 直接写入的混合换行，所以上面的判别流程仍然要跑。
 
 ### 18.2 任务完成即自动推送（新增 2026-11-26：多会话并行工作流）
 
