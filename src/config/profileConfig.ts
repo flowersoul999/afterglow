@@ -43,7 +43,7 @@ export const profileConfig: ProfileConfig = {
 		{
 			name: "Email",
 			icon: "material-symbols:mail-outline",
-			url: "mailto:3109581507@qq.com",
+			url: "mailto:flowersoul0258@gmail.com",
 			showName: false,
 			color: "#12B7F6",
 		},

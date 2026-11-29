@@ -20,7 +20,7 @@ export const footerConfig: FooterConfig = {
 		},
 		{
 			label: "邮箱",
-			href: "mailto:3109581507@qq.com",
+			href: "mailto:flowersoul0258@gmail.com",
 			icon: "material-symbols:mail",
 		},
 	],
@@ -101,7 +101,7 @@ export const footerConfig: FooterConfig = {
 			href: "https://space.bilibili.com/1395949329",
 			external: true,
 		},
-		{ label: "邮箱", href: "mailto:3109581507@qq.com" },
+		{ label: "邮箱", href: "mailto:flowersoul0258@gmail.com" },
 	],
 
 	crew: [
