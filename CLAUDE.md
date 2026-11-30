@@ -1191,6 +1191,7 @@ return controller;
 | 在 Svelte/astro 的 `<style>` 里**手写** `-webkit-backdrop-filter` 与 `backdrop-filter` 成对声明 | 构建只保留 webkit 前缀那条，Chrome 里 `backdrop-filter` 计算值变成 `none`，毛玻璃退化成「半透明白膜」，背后页面内容清晰可见（2026-11-26 动态评论弹窗"面板透明"事故） | 组件 `<style>` 里只写**无前缀** `backdrop-filter`，让构建按目标补前缀；纯 `.css` 文件（如 `guestbook-chat.css`）由构建统一去前缀，不受影响 |
 | 在 `MomentCommentChat.svelte` 里用 `guestbook-chat__*` 类，却没在 `guestbook-chat.css` 里给同名规则 | 留言板的 `.guestbook-chat__header/__channel/__actions/__sync…` 若只存在于 `GuestbookChat.svelte` 的**组件作用域样式**，动态评论弹窗拿不到，头部会塌成竖排贴左、压住页面背景（2026-11-26 实测 `__header` 计算值 `display:block`） | 两个组件是**跨组件复用类名**的关系，不带同款 scoped 哈希：凡是 MomentCommentChat 新用到的 `guestbook-chat__*`，必须同时写进 `guestbook-chat.css`；改这两处要一起验收 |
 | 给第三方数据请求（Waline 评论、统计接口）不设超时 | 请求挂住时 `initialLoading` 永远为 `true`，弹窗一直停在骨架屏，用户只看到"转圈的空壳"（2026-11-26 动态评论事故） | 一律 `AbortController` + `setTimeout`（8~10s）双保险，超时落到可重试的错误态；已有数据时降级为 `syncError`，别把已加载的列表清掉 |
+| `.then()` 回调里调用「本身返回 Promise」的函数却不 `return`（如 `MainGridLayout.astro` 的 `pageviewCount()`） | 那个 Promise 游离在链外，外层 `.catch` 压根接不到它，请求一失败就是控制台红字 `Uncaught (in promise) TypeError: Failed to fetch`（Waline 服务不可达时首页必现，2026-11-30 修复） | 要么 `return pageviewCount(...)` 交给外层 catch，要么在调用处直接 `.catch()`；`.catch` 只兜它所在的那条链，兜不住没返回的兄弟 Promise |
 
 ---
 

@@ -288,16 +288,22 @@ const navLinks = await resolveNavLinks(navBarConfig.links);
   <span id="waline-pageview-config" data-server-url={commentConfig.waline.serverURL} hidden />
 )}
 {commentConfig.type === 'waline' && commentConfig.waline?.visitorCount && <script>
-  // 浏览量统计走本地依赖按需加载；以前从 unpkg 拉，国内直连返回 000，首页统计一直是空的。
+  // 首页浏览量只做「+1」：DOM 里的数字由文章页的 Waline 组件负责更新，首页本身没有
+  // .waline-pageview-count 元素。
+  // 不用 @waline/client 的 pageviewCount：它内部那次 inc 请求没接 catch，评论服务不可达时
+  // 会抛 Uncaught (in promise) TypeError: Failed to fetch；而且它返回的是 abort 函数不是
+  // Promise，调用方也没法补 catch。@waline/api 的 updatePageview 直接返回 Promise，能收干净。
   const pageviewConfig = document.getElementById("waline-pageview-config");
   const serverURL = pageviewConfig?.dataset.serverUrl;
   if (serverURL) {
-    import("@waline/client/full")
-      .then(({ pageviewCount }) => {
-        pageviewCount({ serverURL, path: "/", update: true });
-      })
+    import("@waline/api")
+      .then(({ updatePageview }) =>
+        updatePageview({ serverURL, path: "/", lang: "zh-CN" }).catch((err) => {
+          console.warn("[Waline] 首页浏览量统计失败:", err);
+        }),
+      )
       .catch((err) => {
-        console.warn("[Waline] 浏览量统计加载失败:", err);
+        console.warn("[Waline] 浏览量统计模块加载失败:", err);
       });
   }
 </script>}
