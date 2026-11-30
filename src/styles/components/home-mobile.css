@@ -39,25 +39,132 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	/* 整块（头像+名字+职业+简介）统一下移，压缩与底部信息区的空隙 */
-	margin-top: clamp(6.5rem, 24svh, 12rem);
+	/* 整块（头像+名字+职业+简介+对话框）统一下移；留出的高度要装得下对话框，
+	   原本的 24svh 在 667 高的机器上会把统计条挤出首屏 */
+	margin-top: clamp(5rem, 18svh, 10rem);
+	/* 明确宽度，对话框的 max-width: 100% 才有确定参照 */
+	width: 100%;
+}
+
+/* —— 头像：旋转彩色描边环 + 上班状态胶囊 —— */
+
+.home-mobile-hero__avatar-wrap {
+	/* 描边环的四段取色：粉 → 玫红 → 亮粉 → 淡紫，绕一圈渐变 */
+	--avatar-ring-1: oklch(0.88 0.08 350);
+	--avatar-ring-2: oklch(0.74 0.17 8);
+	--avatar-ring-3: oklch(0.63 0.21 6);
+	--avatar-ring-4: oklch(0.76 0.12 300);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0;
+	/* 悬停态整体像在呼吸：几像素的上下浮动，幅度小才不晃眼 */
+	animation: home-mobile-avatar-breathe 6s ease-in-out infinite;
+}
+
+/* 休息态：环与胶囊一起降饱和，和「上班中」一眼能分开 */
+.home-mobile-hero__avatar-wrap[data-work-status="off"] {
+	--avatar-ring-1: oklch(0.9 0.012 260);
+	--avatar-ring-2: oklch(0.82 0.025 260);
+	--avatar-ring-3: oklch(0.72 0.035 260);
+	--avatar-ring-4: oklch(0.86 0.02 300);
 }
 
 .home-mobile-hero__avatar {
-	width: 7rem;
-	height: 7rem;
-	padding: 4px;
-	border: 2px solid var(--deep-text);
+	position: relative;
+	display: block;
+	width: 7.5rem;
+	height: 7.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	overflow: hidden;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* 渐变环本身缓速自转，静止的头像因此一直在「活」 */
+.home-mobile-hero__avatar-ring {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: conic-gradient(
+		from 0deg,
+		var(--avatar-ring-1),
+		var(--avatar-ring-2) 30%,
+		var(--avatar-ring-3) 55%,
+		var(--avatar-ring-4) 74%,
+		var(--avatar-ring-1)
+	);
+	animation: home-mobile-avatar-ring 8s linear infinite;
+}
+
+/* 内圈：垫一层页面底色当「白边」，头像缩在里面 3px */
+.home-mobile-hero__avatar-frame {
+	position: absolute;
+	inset: 3px;
+	display: block;
 	border-radius: 50%;
 	overflow: hidden;
-	flex-shrink: 0;
+	background: var(--page-bg);
+}
+
+/* astro:assets 的 <Picture> 会包一层 <picture>，两种兜底路径都要缩到内圈里 */
+.home-mobile-hero__avatar-frame > picture,
+.home-mobile-hero__avatar-frame > img {
+	position: absolute;
+	inset: 3px;
+	display: block;
+	width: auto;
+	height: auto;
 }
 
 .home-mobile-hero__avatar-img {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
 	border-radius: 50%;
 	object-fit: cover;
+	transition: opacity 420ms ease;
+}
+
+/* 上下班头像交叉淡入：只有配了两张不同的图时才会渲染 data-avatar-state="off" */
+.home-mobile-hero__avatar-wrap[data-work-status="on"]
+	.home-mobile-hero__avatar-img[data-avatar-state="off"],
+.home-mobile-hero__avatar-wrap[data-work-status="off"]
+	.home-mobile-hero__avatar-img[data-avatar-state="on"] {
+	opacity: 0;
+}
+
+.home-mobile-hero__avatar-status {
+	position: relative;
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.32rem;
+	margin-top: -1.05rem;
+	padding: 0.18rem 0.62rem 0.2rem;
+	border: 1px solid color-mix(in oklch, var(--avatar-ring-2) 55%, transparent);
+	border-radius: 999px;
+	background: color-mix(in oklch, var(--float-panel-bg) 88%, transparent);
+	box-shadow: 0 3px 12px color-mix(in oklch, var(--avatar-ring-3) 24%, transparent);
+	backdrop-filter: blur(8px);
+	font-size: 0.6875rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	line-height: 1.3;
+	color: var(--avatar-ring-3);
+	white-space: nowrap;
+}
+
+.home-mobile-hero__avatar-dot {
+	width: 0.36rem;
+	height: 0.36rem;
+	border-radius: 50%;
+	background: currentColor;
+	animation: home-mobile-status-pulse 1.9s ease-in-out infinite;
 }
 
 .home-mobile-hero__name {
@@ -84,6 +191,152 @@
 	line-height: 1.7;
 	color: var(--content-meta);
 	opacity: 0.9;
+}
+
+/* —— 对话框：名牌页签 + 三个圆钮 + 打字正文 + 右下「下一句」 —— */
+
+.home-mobile-dialogue {
+	position: relative;
+	/* 固定基准宽 + max-width 兜底：用 min(100%, 21rem) 会在收缩的 flex 列里
+	   解析成 max-content，窄屏（320）直接横向溢出 */
+	width: 21rem;
+	max-width: 100%;
+	margin: 1.4rem auto 0.1rem;
+	padding: 1.2rem 1rem 0.85rem;
+	border: 1px solid color-mix(in oklch, var(--deep-text) 22%, transparent);
+	border-radius: 1.1rem;
+	background: color-mix(in oklch, var(--float-panel-bg) 92%, transparent);
+	box-shadow: 0 16px 38px color-mix(in oklch, var(--deep-text) 16%, transparent);
+	backdrop-filter: blur(16px) saturate(1.1);
+	-webkit-backdrop-filter: blur(16px) saturate(1.1);
+	text-align: left;
+}
+
+/* 收起时整块让位，不留下空白凹槽；再点头像重新展开 */
+.home-mobile-dialogue[data-open="false"] {
+	display: none;
+}
+
+/* 名牌：骑在卡片左上角的上边框上，深底浅字 */
+.home-mobile-dialogue__tab {
+	position: absolute;
+	top: -0.78rem;
+	left: 0.9rem;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.18rem 0.6rem;
+	border-radius: 0.55rem;
+	background: var(--deep-text);
+	color: var(--page-bg);
+	font-size: 0.7rem;
+	font-weight: 800;
+	line-height: 1.5;
+	letter-spacing: 0.06em;
+}
+
+.home-mobile-dialogue__star {
+	font-size: 0.62rem;
+	opacity: 0.85;
+}
+
+/* 三个圆钮：分享 / 自动播放 / 收起，压在右上角边框上 */
+.home-mobile-dialogue__tools {
+	position: absolute;
+	top: -0.82rem;
+	right: 0.75rem;
+	display: flex;
+	gap: 0.38rem;
+}
+
+.home-mobile-dialogue__tool {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.6rem;
+	height: 1.6rem;
+	padding: 0;
+	border: 1px solid color-mix(in oklch, var(--deep-text) 18%, transparent);
+	border-radius: 50%;
+	background: color-mix(in oklch, var(--page-bg) 82%, transparent);
+	backdrop-filter: blur(8px);
+	color: var(--deep-text);
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		transform 160ms ease,
+		background-color 160ms ease;
+}
+
+.home-mobile-dialogue__tool svg {
+	width: 0.85rem;
+	height: 0.85rem;
+}
+
+.home-mobile-dialogue__tool:active {
+	transform: scale(0.88);
+}
+
+/* 播放 / 暂停双图标，只显示没在用的那个 */
+.home-mobile-dialogue__icon-pause,
+.home-mobile-dialogue[data-auto="true"] .home-mobile-dialogue__icon-play {
+	display: none;
+}
+
+.home-mobile-dialogue[data-auto="true"] .home-mobile-dialogue__icon-pause {
+	display: block;
+}
+
+.home-mobile-dialogue__text {
+	min-height: 3.05rem;
+	margin: 0 0 1.15rem;
+	font-size: 0.95rem;
+	font-weight: 700;
+	line-height: 1.6;
+	letter-spacing: 0.01em;
+	color: var(--deep-text);
+	text-wrap: pretty;
+}
+
+/* 打字节拍上的光标，只在 data-typing 期间出现 */
+.home-mobile-dialogue[data-typing="true"] .home-mobile-dialogue__text::after {
+	content: "";
+	display: inline-block;
+	width: 0.07em;
+	height: 0.95em;
+	margin-left: 0.12em;
+	background: currentColor;
+	vertical-align: -0.1em;
+	animation: home-mobile-caret 900ms steps(1, end) infinite;
+}
+
+.home-mobile-dialogue__next {
+	position: absolute;
+	right: 0.85rem;
+	bottom: 0.5rem;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.1rem;
+	min-height: 1.7rem;
+	padding: 0.32rem 0.1rem;
+	border: 0;
+	background: transparent;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	color: var(--content-meta);
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.home-mobile-dialogue__next svg {
+	width: 0.7rem;
+	height: 0.7rem;
+	opacity: 0.75;
+}
+
+.home-mobile-dialogue__next:active {
+	opacity: 0.6;
 }
 
 .home-mobile-hero__foot {
@@ -464,6 +717,16 @@
 	transform: scale(0.55);
 }
 
+.home-mobile.is-anim .home-mobile-hero__avatar-status {
+	opacity: 0;
+	transform: translateY(10px) scale(0.85);
+}
+
+.home-mobile.is-anim .home-mobile-dialogue {
+	opacity: 0;
+	transform: translateY(28px) scale(0.96);
+}
+
 .home-mobile.is-anim .home-mobile-hero__occupation,
 .home-mobile.is-anim .home-mobile-hero__bio {
 	opacity: 0;
@@ -514,13 +777,23 @@
 		transition: none;
 	}
 
+	/* 常驻动效全部停住：环停止自转、头像不再浮动、状态点不再呼吸 */
+	.home-mobile-hero__avatar-wrap,
+	.home-mobile-hero__avatar-ring,
+	.home-mobile-hero__avatar-dot,
+	.home-mobile-dialogue[data-typing="true"] .home-mobile-dialogue__text::after {
+		animation: none;
+	}
+
 	/* 双保险：即便误加 .is-anim 也保证内容可见 */
 
 	.home-mobile.is-anim :is(
 			.home-mobile-hero__name-char,
 			.home-mobile-hero__avatar,
+			.home-mobile-hero__avatar-status,
 			.home-mobile-hero__occupation,
 			.home-mobile-hero__bio,
+			.home-mobile-dialogue,
 			.home-mobile-stats-wrap,
 			.home-mobile-social__btn,
 			.home-mobile-head__en,
@@ -532,5 +805,51 @@
 		opacity: 1;
 		transform: none;
 		clip-path: none;
+	}
+}
+
+/* ============================================
+   常驻动效关键帧（头像环 / 呼吸 / 状态点 / 打字光标）
+   ============================================ */
+
+@keyframes home-mobile-avatar-ring {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@keyframes home-mobile-avatar-breathe {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+
+	50% {
+		transform: translateY(-3px);
+	}
+}
+
+@keyframes home-mobile-status-pulse {
+	0%,
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+
+	50% {
+		transform: scale(0.7);
+		opacity: 0.5;
+	}
+}
+
+@keyframes home-mobile-caret {
+	0%,
+	49% {
+		opacity: 1;
+	}
+
+	50%,
+	100% {
+		opacity: 0;
 	}
 }

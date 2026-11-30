@@ -572,6 +572,8 @@ export type HomeConfig = {
 	avatar?: string;
 	avatarOnWork?: string;
 	avatarOffWork?: string;
+	/** 手机端头像状态时段（24 小时制，含起不含止）；跨零点写 start > end，如 22 → 6 */
+	workHours?: { start: number; end: number };
 	name: string;
 	displayName?: string;
 	nameBadge?: string;

@@ -28,6 +28,9 @@ export const homeConfig = {
 	avatar: "assets/images/avatar.webp",
 	avatarOnWork: "assets/images/avatar.webp",
 	avatarOffWork: "assets/images/avatar2.webp",
+	// 手机端头像状态：落在该时段内显示「上班中」，之外显示「休息中」并换上下班头像
+	// （两张头像指向同一张图时不会切换，只变描边与文案）
+	workHours: { start: 9, end: 18 },
 	name: profileConfig.name,
 	displayName,
 	nameBadge: siteConfig.title,

@@ -35,23 +35,39 @@ const bioText = Array.isArray(homeConfig.bio)
 	? homeConfig.bio[0] || ""
 	: homeConfig.bio || "";
 
-let avatarImg: ImageMetadata | null = null;
-const avatarValue = (homeConfig.avatar || "").replace(/^\//, "");
-if (
-	avatarValue &&
-	!avatarValue.startsWith("/") &&
-	!avatarValue.startsWith("http")
-) {
-	const files = import.meta.glob<ImageMetadata>(
-		"../../**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
-		{ import: "default" },
-	);
+const avatarFiles = import.meta.glob<ImageMetadata>(
+	"../../**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
+	{ import: "default" },
+);
+async function resolveAvatar(value: string): Promise<ImageMetadata | null> {
+	if (!value || value.startsWith("/") || value.startsWith("http")) return null;
 	const normalizedPath = path
-		.normalize(path.join("../../", avatarValue))
+		.normalize(path.join("../../", value))
 		.replace(/\\/g, "/");
-	const file = files[normalizedPath];
-	if (file) avatarImg = await file();
+	const loader = avatarFiles[normalizedPath];
+	return loader ? await loader() : null;
 }
+
+// 上下班头像：没配下班头像就沿用同一张，此时只渲染一张图，不做淡入淡出
+const avatarOnValue = homeConfig.avatarOnWork || homeConfig.avatar || "";
+const avatarOffValue = homeConfig.avatarOffWork || avatarOnValue;
+const avatarOnSrc = avatarOnValue.replace(/^\//, "");
+const avatarOffSrc = avatarOffValue.replace(/^\//, "");
+const avatarOnImg = await resolveAvatar(avatarOnValue);
+const avatarOffImg =
+	avatarOffValue !== avatarOnValue ? await resolveAvatar(avatarOffValue) : null;
+const workHours = homeConfig.workHours ?? { start: 9, end: 18 };
+
+// 手机端对话框复用桌面那套台词配置：lines 出文案、speakers.host 出名牌、
+// typingSpeed / autoDelay 出打字节奏，关掉 enabled 就整块不渲染
+const heroDialogue = homeConfig.hero.dialogue;
+const dialogueLines =
+	heroDialogue?.enabled === false ? [] : (heroDialogue?.lines ?? []);
+const hasDialogue = dialogueLines.length > 0;
+const dialogueSpeaker =
+	heroDialogue?.speakers?.host || homeConfig.displayName || homeConfig.name;
+const dialogueTypingSpeed = heroDialogue?.typingSpeed ?? 45;
+const dialogueAutoDelay = heroDialogue?.autoDelay ?? 1600;
 
 const contactItems = homeConfig.links.map((link) => ({
 	name: link.name,
@@ -79,25 +95,78 @@ const statsShareId = umamiConfig?.shareId ?? "";
 	{/* 第一层：个人信息区 */}
 	<section class="home-mobile-hero">
 		<div class="home-mobile-hero__main">
-			<div class="home-mobile-hero__avatar">
-				{avatarImg ? (
-					<Picture
-						src={avatarImg}
-						alt={displayName}
-						class="home-mobile-hero__avatar-img"
-						formats={getImageFormats()}
-						fallbackFormat={getFallbackFormat()}
-						widths={[96, 160, 256]}
-						loading="lazy"
-					/>
-				) : (
-					<img
-						src={avatarValue}
-						alt={displayName}
-						class="home-mobile-hero__avatar-img"
-						loading="lazy"
-					/>
-				)}
+			<div
+				class="home-mobile-hero__avatar-wrap"
+				data-mobile-avatar
+				data-work-status="on"
+				data-work-start={String(workHours.start)}
+				data-work-end={String(workHours.end)}
+				data-label-on={i18n(I18nKey.workStatusOn)}
+				data-label-off={i18n(I18nKey.workStatusOff)}
+			>
+				<button
+					class="home-mobile-hero__avatar"
+					type="button"
+					aria-controls="home-mobile-dialogue"
+					aria-expanded="true"
+					aria-label={i18n(I18nKey.dialogueCollapse)}
+					data-label-collapse={i18n(I18nKey.dialogueCollapse)}
+					data-label-expand={i18n(I18nKey.dialogueExpand)}
+					data-avatar-toggle={hasDialogue ? "" : undefined}
+				>
+					{/* 旋转的彩色描边环：上班粉紫、休息时降饱和（CSS 按 data-work-status 换色） */}
+					<span class="home-mobile-hero__avatar-ring" aria-hidden="true"></span>
+					<span class="home-mobile-hero__avatar-frame">
+						{avatarOnImg ? (
+							<Picture
+								src={avatarOnImg}
+								alt={displayName}
+								class="home-mobile-hero__avatar-img"
+								data-avatar-state="on"
+								formats={getImageFormats()}
+								fallbackFormat={getFallbackFormat()}
+								widths={[96, 160, 256]}
+								loading="lazy"
+							/>
+						) : (
+							<img
+								src={avatarOnSrc}
+								alt={displayName}
+								class="home-mobile-hero__avatar-img"
+								data-avatar-state="on"
+								loading="lazy"
+							/>
+						)}
+						{avatarOffImg ? (
+							<Picture
+								src={avatarOffImg}
+								alt={displayName}
+								class="home-mobile-hero__avatar-img"
+								data-avatar-state="off"
+								formats={getImageFormats()}
+								fallbackFormat={getFallbackFormat()}
+								widths={[96, 160, 256]}
+								loading="lazy"
+							/>
+						) : (
+							avatarOffValue !== avatarOnValue && (
+								<img
+									src={avatarOffSrc}
+									alt={displayName}
+									class="home-mobile-hero__avatar-img"
+									data-avatar-state="off"
+									loading="lazy"
+								/>
+							)
+						)}
+					</span>
+				</button>
+				<span class="home-mobile-hero__avatar-status" data-avatar-status>
+					<span class="home-mobile-hero__avatar-dot" aria-hidden="true"></span>
+					<span class="home-mobile-hero__avatar-status-text" data-avatar-status-text>
+						{i18n(I18nKey.workStatusOn)}
+					</span>
+				</span>
 			</div>
 			<p class="home-mobile-hero__name" aria-label={displayName}>
 				{
@@ -112,6 +181,116 @@ const statsShareId = umamiConfig?.shareId ?? "";
 				<p class="home-mobile-hero__occupation">{homeConfig.occupation}</p>
 			)}
 			{bioText && <p class="home-mobile-hero__bio">{bioText}</p>}
+			{hasDialogue && (
+				<aside
+					class="home-mobile-dialogue"
+					id="home-mobile-dialogue"
+					data-mobile-dialogue
+					data-open="true"
+					data-lines={JSON.stringify(dialogueLines)}
+					data-typing-speed={String(dialogueTypingSpeed)}
+					data-auto-delay={String(dialogueAutoDelay)}
+					data-copied-label={i18n(I18nKey.dialogueShareCopied)}
+					aria-label={i18n(I18nKey.characterDialogue)}
+				>
+					<span class="home-mobile-dialogue__tab">
+						{dialogueSpeaker}
+						<span class="home-mobile-dialogue__star" aria-hidden="true">✦</span>
+					</span>
+					<div class="home-mobile-dialogue__tools">
+						<button
+							type="button"
+							class="home-mobile-dialogue__tool"
+							data-dialogue-action="share"
+							aria-label={i18n(I18nKey.dialogueShare)}
+							title={i18n(I18nKey.dialogueShare)}
+						>
+							<svg
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<path d="M9.6 14.4 14.4 9.6" />
+								<path d="M11.2 7.4 13 5.6a3.9 3.9 0 0 1 5.4 5.4l-1.8 1.8" />
+								<path d="M12.8 16.6 11 18.4a3.9 3.9 0 0 1-5.4-5.4l1.8-1.8" />
+							</svg>
+						</button>
+						<button
+							type="button"
+							class="home-mobile-dialogue__tool"
+							data-dialogue-action="auto"
+							aria-pressed="false"
+							aria-label={i18n(I18nKey.dialogueAutoPlay)}
+							title={i18n(I18nKey.dialogueAutoPlay)}
+						>
+							<svg
+								viewBox="0 0 24 24"
+								fill="currentColor"
+								class="home-mobile-dialogue__icon-play"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<path d="M8.4 5.6a.6.6 0 0 1 .92-.51l9 6.4a.6.6 0 0 1 0 .99l-9 6.4a.6.6 0 0 1-.92-.5z" />
+							</svg>
+							<svg
+								viewBox="0 0 24 24"
+								fill="currentColor"
+								class="home-mobile-dialogue__icon-pause"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<rect x="7.5" y="5.5" width="3.4" height="13" rx="1.2" />
+								<rect x="13.1" y="5.5" width="3.4" height="13" rx="1.2" />
+							</svg>
+						</button>
+						<button
+							type="button"
+							class="home-mobile-dialogue__tool"
+							data-dialogue-action="close"
+							aria-label={i18n(I18nKey.dialogueCollapse)}
+							title={i18n(I18nKey.dialogueCollapse)}
+						>
+							<svg
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<path d="M7 7l10 10M17 7 7 17" />
+							</svg>
+						</button>
+					</div>
+					<p class="home-mobile-dialogue__text" data-dialogue-text></p>
+					<button
+						type="button"
+						class="home-mobile-dialogue__next"
+						data-dialogue-action="next"
+						aria-label={i18n(I18nKey.dialogueNext)}
+					>
+						<span data-dialogue-next-label>{i18n(I18nKey.dialogueNext)}</span>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+							focusable="false"
+						>
+							<path d="M9 6l6 6-6 6" />
+						</svg>
+					</button>
+				</aside>
+			)}
 		</div>
 		<div class="home-mobile-hero__foot">
 			<div class="home-mobile-stats-wrap">
@@ -292,6 +471,8 @@ const statsShareId = umamiConfig?.shareId ?? "";
 	import { createCache } from "@/utils/cache-utils";
 	import { formatCompactNumber } from "@/utils/home-data-layer.js";
 	import { bindHomeLayer } from "@/utils/home-lifecycle";
+	import { initHomeMobileAvatarStatus } from "@/utils/home-mobile-avatar";
+	import { initHomeMobileDialogue } from "@/utils/home-mobile-dialogue";
 
 	type Cleanup = () => void;
 	type ShareData = { websiteId: string; token: string };
@@ -630,6 +811,11 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					0,
 				)
 				.to(
+					q(".home-mobile-hero__avatar-status"),
+					{ y: 0, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(2)" },
+					0.42,
+				)
+				.to(
 					q(".home-mobile-hero__name-char"),
 					{ yPercent: 0, duration: 1.05, ease: "power4.out", stagger: 0.05 },
 					0.2,
@@ -649,6 +835,11 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					q(".home-mobile-hero__bio"),
 					{ y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
 					0.7,
+				)
+				.to(
+					q(".home-mobile-dialogue"),
+					{ y: 0, scale: 1, opacity: 1, duration: 1.05, ease: "expo.out" },
+					0.78,
 				)
 				.to(
 					q(".home-mobile-stats-wrap"),
@@ -756,6 +947,8 @@ const statsShareId = umamiConfig?.shareId ?? "";
 		initVisitStats(root);
 		initStatPopups(root);
 		initDeck(root);
+		cleanups.push(initHomeMobileAvatarStatus(root));
+		cleanups.push(initHomeMobileDialogue(root));
 		// 只等待模块加载与动画登记，不等待入场时间轴或滚动动画播放结束。
 		if (!reduceMotion) await initEntrance(root, generation);
 	}
