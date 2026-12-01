@@ -1,0 +1,27 @@
+---
+/**
+ * 全站访问采集：放在 Swup 容器内（MainGridLayout 的 #content-wrapper 里），
+ * 每次换页重新挂载 → connectedCallback 触发一次上报。
+ *
+ * 区县地址复用 xxapi（visit-client 里 sessionStorage 缓存，同一会话只查一次），
+ * 不存原始 IP；上报失败完全静默，不影响页面。/admin 等后台路径在 visit-client
+ * 里已排除，不会污染统计。
+ */
+---
+<visit-logger hidden></visit-logger>
+
+<script>
+	import { reportVisit } from "@/utils/visit-client";
+
+	class VisitLogger extends HTMLElement {
+		connectedCallback() {
+			const path = location.pathname + location.search;
+			const title = document.title || path;
+			void reportVisit(path, title);
+		}
+	}
+
+	if (!customElements.get("visit-logger")) {
+		customElements.define("visit-logger", VisitLogger);
+	}
+</script>

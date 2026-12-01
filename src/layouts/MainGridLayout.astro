@@ -11,6 +11,7 @@ import SideBar from "@components/layout/SideBar.astro";
 import UnifiedDock from "@components/layout/UnifiedDock.astro";
 import type { MarkdownHeading } from "astro";
 import MobileMenuSheet from "@/components/layout/MobileMenuSheet.astro";
+import VisitLogger from "@/components/misc/VisitLogger.astro";
 import {
 	commentConfig,
 	live2dModelConfig,
@@ -236,7 +237,8 @@ const navLinks = await resolveNavLinks(navBarConfig.links);
                 {isPostPage && <ArticleTocPanel relatedCards={relatedCards} />}
                 <div id="content-wrapper" class="onload-animation" data-no-sidebar={noSidebarPageType}>
                     <slot></slot>
-
+                    {/* 访问采集：放 Swup 容器内，每次换页重新挂载 → 上报一次（区县+时间+页面） */}
+                    <VisitLogger />
                 </div>
                 <UnifiedDock headings={headings} />
             </main>

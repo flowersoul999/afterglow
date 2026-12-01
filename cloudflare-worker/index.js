@@ -42,6 +42,14 @@
  * 私有通道走独立的**私有仓库**，用 PRIVATE_TOKEN（fine-grained PAT）读写，
  * 不复用 OAuth token —— 因为 `public_repo` scope 碰不到私有仓库，
  * 而把 scope 提到 `repo` 等于把账号下所有私有仓库的读写权都交出去。
+ *
+ * 访问记录通道（后台「访问统计」看板的区县级流水，见 src/utils/umami-client.ts
+ * 的 fetchVisitLogs）：
+ *   POST /api/visit/log   → 立即记录访问时间、页面和设备，存 KV
+ *   PATCH /api/visit/log  → 后补区县归属地，不重复计数
+ *   GET  /api/visit/list  → 站长读取流水（时间范围 / 区县筛选 / 分页）
+ * 上报不鉴权，读取必须站长（requireOwner）。KV namespace 绑在 env.VISIT_LOG，
+ * 不存原始 IP。需在 Triggers → Routes 加一条 jojocode.cn/api/visit/*。
  */
 
 /* ------------------------------------------------------------------ 常量 */
@@ -96,11 +104,12 @@ export default {
 		const owned =
 			path.startsWith("/api/auth/") ||
 			path.startsWith("/api/github/") ||
-			path.startsWith("/api/private/");
+			path.startsWith("/api/private/") ||
+			path.startsWith("/api/visit/");
 		if (!owned) {
 			return new Response(
-				`这个 Worker 只接管 /api/auth/*、/api/github/* 和 /api/private/*，收到的是 ${path}\n` +
-					"请检查 Cloudflare 的 Route：应该是 jojocode.cn/api/auth/*、jojocode.cn/api/github/* 和 jojocode.cn/api/private/*；\n" +
+				`这个 Worker 只接管 /api/auth/*、/api/github/*、/api/private/* 和 /api/visit/*，收到的是 ${path}\n` +
+					"请检查 Cloudflare 的 Route：应该是 jojocode.cn/api/auth/*、jojocode.cn/api/github/*、jojocode.cn/api/private/* 和 jojocode.cn/api/visit/*；\n" +
 					"不要用 jojocode.cn/api/*（会吞掉站点自己的 /api/*.json），更不要用 jojocode.cn/*",
 				{
 					status: 404,
@@ -109,10 +118,42 @@ export default {
 			);
 		}
 
+		const method = request.method;
+
+		// 访问记录不依赖 GitHub OAuth；访客上报与站长读取都应独立工作。
+		if (path.startsWith("/api/visit/")) {
+			if (!env.VISIT_LOG)
+				return json(
+					{
+						ok: false,
+						message:
+							"访问统计还没绑 KV：请在 Worker 的 Variables → KV Namespace Bindings 里加 VISIT_LOG",
+					},
+					501,
+				);
+
+			if (path === "/api/visit/log" && method === "POST")
+				return logVisit(request, env);
+			if (path === "/api/visit/log" && method === "PATCH")
+				return updateVisit(request, env);
+
+			if (path === "/api/visit/list" && method === "GET") {
+				const auth = await requireOwner(request, env);
+				if (auth.error) return auth.error;
+				return listVisits(request, env);
+			}
+
+			if (path === "/api/visit/stats" && method === "GET") {
+				const auth = await requireOwner(request, env);
+				if (auth.error) return auth.error;
+				return statsVisits(request, env);
+			}
+
+			return json({ ok: false, message: "未知接口" }, 404);
+		}
+
 		if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET)
 			return notConfigured();
-
-		const method = request.method;
 
 		if (path === "/api/auth/login" && method === "GET")
 			return login(request, env);
@@ -1382,4 +1423,206 @@ function notConfigured() {
 		},
 		501,
 	);
+}
+
+/* ----------------------------------------------------------- 访问记录（区县级） */
+
+/**
+ * 区县级访问流水。前端先记录访问，随后用 xxapi 查访客当前区县并补充到 KV；
+ * 后台看板（AdminAnalyticsBoard）读出来做「某区县的人几点访问过」的统计。
+ *
+ * 隐私：不存原始 IP，只存区县地址字符串 + 时间 + 页面 + 设备类型。
+ * 上报接口公开（访客都能报），读取接口必须站长（requireOwner 验 Cookie）。
+ *
+ * 部署：在 Worker 的 Settings → Variables → KV Namespace Bindings 里绑一个
+ * namespace，变量名固定 **VISIT_LOG**；并在 Triggers → Routes 加一条
+ * `jojocode.cn/api/visit/*`。
+ */
+
+/** 单天最多存多少条，超出丢最旧的（KV 单 value 25MB，留足余量） */
+const VISIT_DAY_LIMIT = 20000;
+/** 后台一次最多拉多少天，避免误传超大范围打爆 KV get */
+const VISIT_MAX_DAYS = 90;
+
+/** 当天的 KV key，按 UTC 日期分桶 */
+function visitDayKey(ts) {
+	const d = new Date(ts);
+	const y = d.getUTCFullYear();
+	const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+	const day = String(d.getUTCDate()).padStart(2, "0");
+	return `visit:${y}-${m}-${day}`;
+}
+
+/** 安全地把 KV value 解析成数组 */
+function parseVisitList(raw) {
+	if (!raw) return [];
+	try {
+		const arr = JSON.parse(raw);
+		return Array.isArray(arr) ? arr : [];
+	} catch {
+		return [];
+	}
+}
+
+/** 上报一条访问记录。不存原始 IP，只存区县地址 + 时间 + 页面 + 设备 */
+async function logVisit(request, env) {
+	const body = await readJson(request);
+	if (!body || typeof body !== "object")
+		return json({ ok: false, message: "请求体无效" }, 400);
+
+	const address =
+		typeof body.address === "string" ? body.address.slice(0, 100) : "";
+	const pagePath =
+		typeof body.path === "string" ? body.path.slice(0, 500) : "";
+	const title = typeof body.title === "string" ? body.title.slice(0, 200) : "";
+	const device =
+		typeof body.device === "string" ? body.device.slice(0, 30) : "";
+	const browser =
+		typeof body.browser === "string" ? body.browser.slice(0, 30) : "";
+	const os = typeof body.os === "string" ? body.os.slice(0, 30) : "";
+	if (!pagePath) return json({ ok: false, message: "缺少 path" }, 400);
+
+	const record = {
+		ts: Date.now(),
+		address,
+		path: pagePath,
+		title,
+		device,
+		browser,
+		os,
+	};
+
+	const key = visitDayKey(record.ts);
+	try {
+		const existing = parseVisitList(await env.VISIT_LOG.get(key));
+		existing.push(record);
+		const trimmed =
+			existing.length > VISIT_DAY_LIMIT
+				? existing.slice(existing.length - VISIT_DAY_LIMIT)
+				: existing;
+		await env.VISIT_LOG.put(key, JSON.stringify(trimmed));
+	} catch {
+		// KV 写入失败不打扰访客，静默
+	}
+	return json({ ok: true });
+}
+
+/** 异步补充地区：匹配最近一条空地区记录，不新增访问计数 */
+async function updateVisit(request, env) {
+	const body = await readJson(request);
+	if (!body || typeof body !== "object")
+		return json({ ok: false, message: "请求体无效" }, 400);
+	const address =
+		typeof body.address === "string" ? body.address.slice(0, 100) : "";
+	const pagePath =
+		typeof body.path === "string" ? body.path.slice(0, 500) : "";
+	const title =
+		typeof body.title === "string" ? body.title.slice(0, 200) : "";
+	if (!address || !pagePath) return json({ ok: false, message: "缺少 address 或 path" }, 400);
+
+	const now = Date.now();
+	const key = visitDayKey(now);
+	try {
+		const records = parseVisitList(await env.VISIT_LOG.get(key));
+		const match = [...records].reverse().find(
+			(r) =>
+				r.ts >= now - 120_000 &&
+				!r.address &&
+				r.path === pagePath &&
+				r.title === title,
+		);
+		if (!match) return json({ ok: true, updated: false });
+		match.address = address;
+		await env.VISIT_LOG.put(key, JSON.stringify(records));
+		return json({ ok: true, updated: true });
+	} catch {
+		return json({ ok: false, message: "更新访问地区失败" }, 500);
+	}
+}
+
+/** 拉取时间范围内的所有访问记录（按 UTC 天遍历 KV 桶），list 与 stats 共用 */
+async function collectVisitRecords(startAt, endAt, env) {
+	const e = new Date(endAt);
+	if (!Number.isFinite(startAt) || !Number.isFinite(endAt) || endAt <= startAt)
+		return [];
+	if (endAt - startAt > VISIT_MAX_DAYS * 86400000)
+		startAt = endAt - VISIT_MAX_DAYS * 86400000;
+	const boundedStart = new Date(startAt);
+	const startDay = Date.UTC(
+		boundedStart.getUTCFullYear(),
+		boundedStart.getUTCMonth(),
+		boundedStart.getUTCDate(),
+	);
+	const endDay = Date.UTC(e.getUTCFullYear(), e.getUTCMonth(), e.getUTCDate());
+	const dayMs = 86400000;
+	const keys = [];
+	for (
+		let t = startDay;
+		t <= endDay && keys.length < VISIT_MAX_DAYS;
+		t += dayMs
+	) {
+		keys.push(visitDayKey(t));
+	}
+	const raws = await Promise.all(keys.map((k) => env.VISIT_LOG.get(k)));
+	let all = [];
+	for (const raw of raws) all = all.concat(parseVisitList(raw));
+	return all.filter((r) => r.ts >= startAt && r.ts <= endAt);
+}
+
+/** 站长读取访问记录：按时间范围拉取，支持区县筛选 + 分页 */
+async function listVisits(request, env) {
+	const url = new URL(request.url);
+	const params = url.searchParams;
+	const startAt = Number(params.get("startAt")) || 0;
+	const endAt = Number(params.get("endAt")) || Date.now();
+	const page = Math.max(1, Number(params.get("page")) || 1);
+	const pageSize = Math.min(
+		100,
+		Math.max(1, Number(params.get("pageSize")) || 20),
+	);
+	const filterAddress = (params.get("address") || "").trim();
+
+	if (!startAt || endAt <= startAt)
+		return json({ ok: false, message: "时间范围无效" }, 400);
+
+	const all = await collectVisitRecords(startAt, endAt, env);
+	let filtered = all;
+	// 区县筛选：address 包含子串（不区分大小写）
+	if (filterAddress) {
+		const q = filterAddress.toLowerCase();
+		filtered = filtered.filter((r) =>
+			(r.address || "").toLowerCase().includes(q),
+		);
+	}
+	// 按时间倒序
+	filtered.sort((a, b) => b.ts - a.ts);
+
+	const count = filtered.length;
+	const start = (page - 1) * pageSize;
+	const data = filtered.slice(start, start + pageSize);
+
+	return json({ count, data, page, pageSize });
+}
+
+/** 按区县聚合统计，返回访问次数 top N（看板的区县排行用） */
+async function statsVisits(request, env) {
+	const params = new URL(request.url).searchParams;
+	const startAt = Number(params.get("startAt")) || 0;
+	const endAt = Number(params.get("endAt")) || Date.now();
+	const limit = Math.min(50, Math.max(1, Number(params.get("limit")) || 20));
+
+	if (!startAt || endAt <= startAt)
+		return json({ ok: false, message: "时间范围无效" }, 400);
+
+	const all = await collectVisitRecords(startAt, endAt, env);
+	const counts = new Map();
+	for (const r of all) {
+		const addr = (r.address || "").trim();
+		counts.set(addr, (counts.get(addr) || 0) + 1);
+	}
+	const result = [...counts.entries()]
+		.map(([address, count]) => ({ address, count }))
+		.sort((a, b) => b.count - a.count)
+		.slice(0, limit);
+	return json(result);
 }

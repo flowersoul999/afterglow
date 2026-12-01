@@ -62,6 +62,19 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
 
 清单来源见根目录 `.env.example`。评论与留言统一走 Waline，服务端部署和数据库初始化见「四、评论与留言」。
 
+## 访问统计的区县级流水（可选）
+
+后台 `/admin` 的「访问统计」包含匿名访问流水：记录时间、页面、设备和 IP 归属地查询返回的区县，不采集原始 IP、真实姓名或账号。区县结果可能因运营商登记、代理/VPN 而有偏差，不能代表 GPS 位置。前端先记录访问，再异步补充区县；第三方定位服务不可用时仍能保留访问时间和页面。
+
+启用步骤：
+
+1. Cloudflare 控制台 → Workers & Pages → 对应 Worker → Settings → Bindings，为 `VISIT_LOG` 绑定一个 KV Namespace。
+2. Triggers → Routes 添加 `jojocode.cn/api/visit/*`。该 Route 与 `/api/auth/*`、`/api/github/*`、`/api/private/*` 分开；不要配置成整段 `/api/*`。
+3. 将仓库 `cloudflare-worker/index.js` 全文重新部署到 Worker。
+4. 访问博客任一非后台页面，再登录 `/admin` →「访问统计」查看流水。列表读取仍由站长登录 Cookie 保护。
+
+KV 未绑定时，后台会提示缺少 `VISIT_LOG`。首次启用前的访问不会补录。
+
 ## 二、EdgeOne 侧
 
 ### 站点加速配置
