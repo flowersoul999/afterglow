@@ -73,6 +73,12 @@ const CATEGORY_META: Record<
 		icon: "material-symbols:smart-toy",
 		tagline: "从对话到画图，一网打尽",
 	},
+	"AI 工具网站": {
+		display: "AI 工具网站",
+		order: 5.5,
+		icon: "material-symbols:auto-awesome",
+		tagline: "模型排行、开源社区、本地部署",
+	},
 	学习网站: {
 		display: "学习网站",
 		order: 6,
@@ -97,6 +103,12 @@ const CATEGORY_META: Record<
 		icon: "material-symbols:deployed-code",
 		tagline: "自己动手，够用就好",
 	},
+	"BOT 框架": {
+		display: "BOT 框架",
+		order: 9.5,
+		icon: "material-symbols:smart-button",
+		tagline: "QQ、Discord 机器人，自己养一个",
+	},
 	API: {
 		display: "API",
 		order: 10,
@@ -108,6 +120,12 @@ const CATEGORY_META: Record<
 		order: 11,
 		icon: "material-symbols:folder",
 		tagline: "找资源先来这儿翻翻",
+	},
+	二次元资源: {
+		display: "二次元资源",
+		order: 11.5,
+		icon: "material-symbols:auto-stories",
+		tagline: "追番看漫，这儿管够",
 	},
 	影视网站: {
 		display: "影视网站",
@@ -236,7 +254,7 @@ const hostOf = (url: string): string => {
 
 <MainGridLayout title="网站导航" description="收录个人网站、常用工具和收藏网站">
 
-  <!-- 左栏分类 + 搜索（纯前端筛选：52 条链接本来就渲染在页面里，不发请求） -->
+  <!-- 左栏分类 + 搜索（纯前端筛选：全部链接本来就渲染在页面里，不发请求） -->
   <script slot="head" is:inline>
     (function () {
       /* 一次性绑定 document 级监听（head 脚本在 Swup 换页时可能被重新插入，重复绑定会跑两遍） */
