@@ -57,7 +57,7 @@
 src/
 ├── assets/images/       # 头像、封面等构建时图片
 ├── components/          # 按功能域组织的组件（165 个文件）
-│   ├── admin/           # 站内后台 /admin：AdminApp 星轨工作台 / AdminUniverse 创作首页 / AdminList 内容列表 / AdminEditor 编辑器 / AdminBatchQueue 待提交队列 / AdminStatusBoard 私有状态面板 / AdminStarfield 星尘 / AdminMascot 看板娘 (9)
+│   ├── admin/           # 站内后台 /admin：AdminApp 星轨工作台 / AdminUniverse 创作首页 / AdminList 内容列表 / AdminEditor 编辑器 / AdminBatchQueue 待提交队列 / AdminStatusBoard 私有状态面板 / AdminAnalyticsBoard 访问统计看板（Umami 聚合 + Cloudflare KV 匿名区县流水）/ AdminStarfield 星尘 / AdminMascot 看板娘 (10)
 │   ├── analytics/       # GA, Clarity, Umami (3)
 │   ├── comment/         # 评论系统：index + 5 种后端 + 2 个弹窗组件（Waline 树形回复 pid/rid/at + 表情 :item: 标记，昵称/邮箱必填） (9)
 │   ├── common/          # 跨域共享基础组件 (17)
@@ -307,9 +307,9 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 
 与「文章」并列的**第二个内容板块**，路由前缀 `/interview/`，内容存在 `src/content/面经/`，集合键 `interview`。**不参与**文章列表、分类页、归档、RSS —— 想引用面经数据一律 `getCollection("interview")`，别往 posts 里塞。
 
-- **目录即分类，两级**：`面经/<大类>/<子分类>/<题号-标题>.md`，例如 `面经/八股文/智能体/01-什么是-Agent.md`。当前只有「八股文」一个大类（108 篇）。**加新大类（如「算法」）只需新建文件夹**，首页自动多出区块。
-- **路由只有两个文件**：`src/pages/interview/index.astro`（板块首页：大类区块 + 子分类卡片）与 `src/pages/interview/[...path].astro`（catch-all，按路径段数分发：2 段=题目列表、3 段=题目详情）。**不要**改成 `[major]/[sub]/index.astro` 那种双层动态目录——会和 `[major]` 争抢路由。
-- **视图组件**：`src/components/pages/interview/InterviewList.astro`（列表）、`InterviewArticle.astro`（详情，含面包屑/题号/字数/上下题）。样式在 `src/styles/features/interview.css`（类名 `iv-` 前缀）。
+- **目录即分类，两级**：`面经/<大类>/<子分类>/<题号-标题>.md`。首页优先展示八股文、算法题、数据库题、面试总结，其他大类按目录追加。点分类列题，点题打开右侧原生对话框，窄屏全宽。练习组件为 `PracticeDesk.svelte`，从正文「快速背诵」段提取答案；算法、数据库的 description 写题面。进度与待复习记录使用浏览器本地存储。
+- **路由只有两个文件**：`src/pages/interview/index.astro`（分类与练习入口）与 `src/pages/interview/[...path].astro`（catch-all，按路径段数分发：2 段=题目列表、3 段=题目详情）。**不要**改成 `[major]/[sub]/index.astro` 那种双层动态目录——会和 `[major]` 争抢路由。
+- **视图组件**：`src/components/pages/interview/PracticeDesk.svelte`（首页刷题台）、`InterviewList.astro`（列表）、`InterviewArticle.astro`（详情，含面包屑/题号/字数/上下题）。`interview.css` 统一由 `src/styles/main.css` 导入（类名 `iv-` 前缀），页面/组件内不要再单独 import，否则 Swup 导航后样式会重复注入。
 - **分类树逻辑**：`src/utils/interview-tree.ts` 的 `getInterviewTree()` / `getInterviewItems()`，排序用**题号自然序**（`localeCompare(..., { numeric: true })`，避免 10 排在 2 前面）。URL **不做 encodeURIComponent**，与 posts 一致直出中文（dist 目录本身就是中文名）。
 - **`.gitignore` 必须放行**：`src/content/*/` 默认忽略所有内容目录，新增内容目录要在 `.gitignore` 补 `!src/content/面经/`，否则文件不进仓库、线上构建不到。
 - **入口在「文章」下拉**（2026-10-29 晚定稿）：面经归入「文章」这一类，下拉顺序为 **文章列表 → 图谱 → 面经 → 归档**。此前短暂挂在 `/categories/` 页顶部的浮层卡片（`.iv-hub--overlay`）已撤掉（浮层与 `.iv-hub*` 样式一并从 `interview.css` 删除），因为导航里已有直达项，两处入口会重复 —— **别再往分类页加浮层入口**。
@@ -1191,6 +1191,7 @@ return controller;
 | 在 Svelte/astro 的 `<style>` 里**手写** `-webkit-backdrop-filter` 与 `backdrop-filter` 成对声明 | 构建只保留 webkit 前缀那条，Chrome 里 `backdrop-filter` 计算值变成 `none`，毛玻璃退化成「半透明白膜」，背后页面内容清晰可见（2026-11-26 动态评论弹窗"面板透明"事故） | 组件 `<style>` 里只写**无前缀** `backdrop-filter`，让构建按目标补前缀；纯 `.css` 文件（如 `guestbook-chat.css`）由构建统一去前缀，不受影响 |
 | 在 `MomentCommentChat.svelte` 里用 `guestbook-chat__*` 类，却没在 `guestbook-chat.css` 里给同名规则 | 留言板的 `.guestbook-chat__header/__channel/__actions/__sync…` 若只存在于 `GuestbookChat.svelte` 的**组件作用域样式**，动态评论弹窗拿不到，头部会塌成竖排贴左、压住页面背景（2026-11-26 实测 `__header` 计算值 `display:block`） | 两个组件是**跨组件复用类名**的关系，不带同款 scoped 哈希：凡是 MomentCommentChat 新用到的 `guestbook-chat__*`，必须同时写进 `guestbook-chat.css`；改这两处要一起验收 |
 | 给第三方数据请求（Waline 评论、统计接口）不设超时 | 请求挂住时 `initialLoading` 永远为 `true`，弹窗一直停在骨架屏，用户只看到"转圈的空壳"（2026-11-26 动态评论事故） | 一律 `AbortController` + `setTimeout`（8~10s）双保险，超时落到可重试的错误态；已有数据时降级为 `syncError`，别把已加载的列表清掉 |
+| `.then()` 回调里调用「本身返回 Promise」的函数却不 `return`（如 `MainGridLayout.astro` 的 `pageviewCount()`） | 那个 Promise 游离在链外，外层 `.catch` 压根接不到它，请求一失败就是控制台红字 `Uncaught (in promise) TypeError: Failed to fetch`（Waline 服务不可达时首页必现，2026-11-30 修复） | 要么 `return pageviewCount(...)` 交给外层 catch，要么在调用处直接 `.catch()`；`.catch` 只兜它所在的那条链，兜不住没返回的兄弟 Promise |
 | `.then()` 回调里调用「本身返回 Promise」的函数却不 `return`（如 `MainGridLayout.astro` 的 `pageviewCount()`） | 那个 Promise 游离在链外，外层 `.catch` 压根接不到它，请求一失败就是控制台红字 `Uncaught (in promise) TypeError: Failed to fetch`（Waline 服务不可达时首页必现，2026-11-30 修复） | 要么 `return pageviewCount(...)` 交给外层 catch，要么在调用处直接 `.catch()`；`.catch` 只兜它所在的那条链，兜不住没返回的兄弟 Promise |
 
 ---
