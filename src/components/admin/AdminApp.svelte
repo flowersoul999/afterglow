@@ -24,6 +24,7 @@ import {
 	X,
 } from "lucide-svelte";
 import { onMount } from "svelte";
+import AdminAnalyticsBoard from "@/components/admin/AdminAnalyticsBoard.svelte";
 import AdminBatchQueue from "@/components/admin/AdminBatchQueue.svelte";
 import AdminEditor from "@/components/admin/AdminEditor.svelte";
 import AdminList from "@/components/admin/AdminList.svelte";
@@ -62,7 +63,7 @@ import "@/styles/pages/admin-universe.css";
 
 let collectionId = $state(adminCollections[0].id);
 const collection = $derived(findCollection(collectionId));
-/** 私有集合（目前只有「状态」）走自己的面板，不读 src/content */
+/** 私有集合（「状态」时间轴、「访问统计」看板）走自己的面板，不读 src/content */
 const isPrivateBoard = $derived(collection.privateBoard === true);
 
 let entries = $state<AdminEntry[]>([]);
@@ -305,10 +306,11 @@ function currentDraftMeta(): {
 	path: string;
 } | null {
 	if (!doc) return null;
-	const titleValue = readField(doc, "title");
+	const titleValue = readField(doc, collection.titleField ?? "title");
 	const title =
 		(typeof titleValue === "string" && titleValue.trim()) || "未命名";
-	const dateValue = readField(doc, collection.dateField);
+	const dateValue =
+		collection.dateField && readField(doc, collection.dateField);
 	const stamp =
 		typeof dateValue === "string" && dateValue
 			? dateValue
@@ -335,6 +337,31 @@ function enqueueCurrentDraft(mode: "create" | "update"): void {
 	docError = "";
 	const meta = currentDraftMeta();
 	if (!meta) return;
+	if (collection.id === "daohang") {
+		const name = readField(doc, "name");
+		const url = readField(doc, "url");
+		if (typeof name !== "string" || !name.trim()) {
+			docError = "请填写网站名称";
+			return;
+		}
+		if (
+			typeof url !== "string" ||
+			!URL.canParse(url) ||
+			!/^https?:\/\//i.test(url)
+		) {
+			docError = "请填写以 https:// 或 http:// 开头的完整网址";
+			return;
+		}
+		if (
+			mode === "create" &&
+			(!draftCategory.trim() ||
+				/[\\/]|\.\./.test(draftCategory) ||
+				draftCategory === ".")
+		) {
+			docError = "请填写单个分类文件夹名";
+			return;
+		}
+	}
 
 	const path = mode === "update" ? selectedPath : meta.path;
 	if (!path) return;
@@ -664,7 +691,11 @@ $effect(() => {
 			<div class="admin-universe__workspace">
 				{#if isPrivateBoard}
 					<div class="admin-universe__board">
-						{#if collectionId === "status"}<AdminStatusBoard onNotify={notify} />{/if}
+						{#if collectionId === "status"}
+							<AdminStatusBoard onNotify={notify} />
+						{:else if collectionId === "analytics"}
+							<AdminAnalyticsBoard />
+						{/if}
 					</div>
 				{:else}
 					{#key collectionId}

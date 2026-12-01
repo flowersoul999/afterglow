@@ -176,7 +176,8 @@ $effect(() => {
 	confirmDelete = false;
 });
 
-const title = $derived(typeof form.title === "string" ? form.title : "");
+const titleKey = $derived(collection.titleField ?? "title");
+const title = $derived(String(form[titleKey] ?? ""));
 const tags = $derived((form.tags as string[]) ?? []);
 /** 有它就是「文字 + 末尾配图」的集合（说说），没有就是纯文字 */
 const bodyMedia = $derived(collection.mediaInBody);
@@ -215,7 +216,7 @@ const previewHtml = $derived(
 
 /** 表单里没被单独提到网格顶部的字段（title 固定放最上面） */
 const gridFields = $derived(
-	collection.fields.filter((field) => field.key !== "title"),
+	collection.fields.filter((field) => field.key !== titleKey),
 );
 
 function syncForm(): void {
@@ -443,10 +444,11 @@ function askDelete(): void {
 		<div class="admin-editor__title-wrap">
 			<input
 				class="admin-editor__title"
-				placeholder="未命名"
+				aria-label={collection.fields.find((field) => field.key === titleKey)?.label ?? "标题"}
+				placeholder={collection.titleField ? "网站名称" : "未命名"}
 				value={title}
 				oninput={(event) => {
-					form.title = event.currentTarget.value;
+					form[titleKey] = event.currentTarget.value;
 				}}
 			/>
 			<div class="admin-editor__path">
@@ -500,6 +502,7 @@ function askDelete(): void {
 		</div>
 	</div>
 
+	{#if !collection.fieldsOnly}
 	<div class="admin-editor__tabs">
 		<button
 			type="button"
@@ -519,6 +522,7 @@ function askDelete(): void {
 		</button>
 	</div>
 
+	{/if}
 	<div class="admin-editor__body">
 		{#if mode === "edit"}
 			<div class="admin-form">
@@ -630,12 +634,13 @@ function askDelete(): void {
 							id="f-category"
 							class="admin-input"
 							bind:value={category}
-							placeholder="随笔"
+							placeholder={collection.defaultCategory}
 						/>
 					</div>
 				{/if}
 			</div>
 
+			{#if !collection.fieldsOnly}
 			<div class="admin-editor__body-head">
 				<span>正文 · Markdown</span>
 				{#if bodyMedia}
@@ -650,6 +655,7 @@ function askDelete(): void {
 				placeholder={bodyMedia ? "此刻在想什么…" : "正文…"}
 				bind:value={bodyText}
 			></textarea>
+			{/if}
 
 			{#if bodyMedia}
 				<div class="admin-media">
@@ -804,8 +810,10 @@ function askDelete(): void {
 	</div>
 
 	<footer class="admin-editor__foot">
+		{#if !collection.fieldsOnly}
 		<span class="admin-editor__stat">{bodyLength} 字</span>
 		<span class="admin-editor__dot"></span>
+		{/if}
 		<span class="admin-editor__stat">{doc.entries.length} 个字段</span>
 		<span class="admin-editor__hint">存入草稿箱，提交全部后 1~3 分钟上线</span>
 	</footer>

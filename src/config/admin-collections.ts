@@ -65,7 +65,11 @@ export interface AdminCollection {
 	/** 相对仓库根的目录，不带结尾斜杠 */
 	dir: string;
 	/** 列表排序与显示用的日期字段 */
-	dateField: string;
+	dateField?: string;
+	/** 以其他字段作为编辑器标题和文件名 */
+	titleField?: string;
+	/** 只编辑元数据，保留原文件正文 */
+	fieldsOnly?: boolean;
 	/** true = 只到天（`2026-11-04`），false = 到分钟（`2026-11-04 21:40`） */
 	dateOnly: boolean;
 	fields: AdminField[];
@@ -236,10 +240,57 @@ const status: AdminCollection = {
 	privateBoard: true,
 };
 
+/**
+ * 访问统计：不读 src/content，由 AdminAnalyticsBoard 直连 Umami 分享接口取数。
+ * 和「状态」一样是 privateBoard，左栏选中后右栏渲染专属看板，不走通用表单。
+ */
+const analytics: AdminCollection = {
+	id: "analytics",
+	label: "访问统计",
+	icon: "统",
+	dir: "analytics",
+	dateField: "date",
+	dateOnly: true,
+	pathTemplate: "{yyyy}-{mm}-{dd}",
+	fields: [],
+	privateBoard: true,
+};
+
 export const adminCollections: AdminCollection[] = [
 	posts,
 	moments,
+	{
+		id: "daohang",
+		label: "网站导航",
+		icon: "导",
+		dir: "src/content/导航",
+		titleField: "name",
+		fieldsOnly: true,
+		dateOnly: true,
+		defaultCategory: "工具网站",
+		categoryEditable: true,
+		pathTemplate: "{category}/{slug}",
+		fields: [
+			{ key: "name", label: "网站名称", type: "text", required: true },
+			{
+				key: "url",
+				label: "网址",
+				type: "text",
+				required: true,
+				placeholder: "https://…",
+			},
+			{ key: "description", label: "简介", type: "textarea" },
+			{
+				key: "icon",
+				label: "图标",
+				type: "text",
+				placeholder: "例如 simple-icons:github",
+			},
+			{ key: "tags", label: "标签", type: "tags", hint: "回车添加" },
+		],
+	},
 	status,
+	analytics,
 	changelog,
 ];
 
