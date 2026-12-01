@@ -101,13 +101,13 @@ export const homeConfig = {
 		backgroundImageMobilePool: _mobImgs.length > 0 ? _mobImgs : [],
 		speechAccentImage: `${replicaRoot}/main/home2-1.webp`,
 		dialogue: {
-			// 参考站版式：点击左下角角色逐句弹出的气泡台词
+			// 桌面左下角气泡与手机端对话框共用这批台词，逐句轮播（末句后回到首句）
 			lines: [
-				"欸——来客人了喵～随便坐，别客气。",
-				`我是喵墩，${profileConfig.name} 在摸鱼，这儿归我管了喵～`,
-				"整站基本是 AI 搓出来的，他喵爪都没动几下，还搁那儿邀功喵。",
-				"角落里藏着不少彩蛋，站点还热乎着，刚出锅的，小心烫爪喵。",
-				"感兴趣可以加 QQ 群喵，放心，傻爸爸不咬人的。",
+				"来了？随便坐，本店唯一员工正在假装很忙。",
+				"页面我搭的，代码 AI 写的，审美属于玄学范畴。",
+				"更新慢是常态，排版从不含糊——内容不够，格式来凑。",
+				"角落埋了彩蛋，找到算你厉害，找不到算我藏得好。",
+				"拷打站长请发邮件，我保证已读不回，但会偷偷更新。",
 			],
 			enabled: true as boolean,
 			speakers: {
