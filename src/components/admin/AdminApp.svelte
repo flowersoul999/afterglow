@@ -2,7 +2,7 @@
 /**
  * 站内后台（/admin）
  *
- * 三栏：集合 → 条目 → 编辑。所有数据都走 Cloudflare Worker 代理的 GitHub
+ * 星轨首页 → 内容列表 / 编辑抽屉。所有数据都走 Cloudflare Worker 代理的 GitHub
  * Contents API，没有第二套存储 —— 「存入草稿箱」只把内容攒进本地队列，
  * 「提交全部」才合成一次 commit，所以「提交 ≠ 上线」这条得一直摆在界面上。
  *
@@ -13,7 +13,6 @@
  * bootstrap 一次登录态（正常页面是 EditorRoot 干的活）。
  */
 import {
-	ArrowLeft,
 	BarChart3,
 	ExternalLink,
 	Files,
@@ -22,14 +21,15 @@ import {
 	Moon,
 	RefreshCw,
 	Sun,
+	X,
 } from "lucide-svelte";
 import { onMount } from "svelte";
 import AdminBatchQueue from "@/components/admin/AdminBatchQueue.svelte";
 import AdminEditor from "@/components/admin/AdminEditor.svelte";
 import AdminList from "@/components/admin/AdminList.svelte";
-import AdminMascot from "@/components/admin/AdminMascot.svelte";
 import AdminStarfield from "@/components/admin/AdminStarfield.svelte";
 import AdminStatusBoard from "@/components/admin/AdminStatusBoard.svelte";
+import AdminUniverse from "@/components/admin/AdminUniverse.svelte";
 import { adminCollections, findCollection } from "@/config/admin-collections";
 import {
 	BATCH_QUEUE_STORAGE_KEY,
@@ -58,6 +58,7 @@ import {
 import { editor } from "@/utils/editor/editor-store";
 import { EditorApiError, writeBatch } from "@/utils/editor/github-client";
 import "@/styles/pages/admin.css";
+import "@/styles/pages/admin-universe.css";
 
 let collectionId = $state(adminCollections[0].id);
 const collection = $derived(findCollection(collectionId));
@@ -79,13 +80,13 @@ let saving = $state(false);
 let queuedDrafts = $state<QueuedDraft[]>([]);
 let editingQueueId = $state("");
 let queueOpen = $state(false);
+let listOpen = $state(false);
 let batchSubmitting = $state(false);
 let batchError = $state("");
 let listRequestSeq = 0;
 let entryRequestSeq = 0;
 /** 新建时的分类（目录名），保存时决定文件落在哪 */
 let draftCategory = $state("");
-let mobileListMode = $state(true);
 
 let toast = $state("");
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -96,6 +97,13 @@ let confettiTimer: ReturnType<typeof setTimeout> | null = null;
 const ADMIN_THEME_KEY = "admin-theme";
 type AdminTheme = "day" | "night";
 let adminTheme = $state<AdminTheme>("day");
+
+function handleEscape(event: KeyboardEvent): void {
+	if (event.key !== "Escape") return;
+	if (queueOpen) return;
+	if (docLoading || doc || docError) closeEditor();
+	else if (listOpen) listOpen = false;
+}
 
 function toggleTheme(): void {
 	adminTheme = adminTheme === "day" ? "night" : "day";
@@ -212,7 +220,7 @@ async function refreshList(force = false): Promise<void> {
 }
 
 async function openEntry(path: string): Promise<void> {
-	mobileListMode = false;
+	listOpen = false;
 	if (path === selectedPath && !isNew) return;
 	const requestSeq = ++entryRequestSeq;
 	selectedPath = path;
@@ -243,8 +251,8 @@ async function openEntry(path: string): Promise<void> {
 }
 
 function startCreate(): void {
+	listOpen = false;
 	entryRequestSeq += 1;
-	mobileListMode = false;
 	isNew = true;
 	selectedPath = "";
 	sha = "";
@@ -282,7 +290,6 @@ function startCreate(): void {
 
 function closeEditor(): void {
 	entryRequestSeq += 1;
-	mobileListMode = true;
 	selectedPath = "";
 	docLoading = false;
 	isNew = false;
@@ -374,7 +381,6 @@ function editQueuedDraft(item: QueuedDraft): void {
 		void refreshList();
 	}
 	entryRequestSeq += 1;
-	mobileListMode = false;
 	// 更新类草稿要回到「编辑已有条目」的形态：路径固定成草稿里的 path，
 	// 再存一次才不会被当成新建而换到另一个文件名
 	isNew = item.mode === "create";
@@ -470,8 +476,8 @@ async function handleDelete(): Promise<void> {
 
 function switchCollection(id: string): void {
 	if (id === collectionId) return;
+	listOpen = false;
 	listRequestSeq += 1;
-	mobileListMode = true;
 	collectionId = id;
 	query = "";
 	closeEditor();
@@ -519,6 +525,7 @@ $effect(() => {
 });
 </script>
 
+<svelte:window onkeydown={handleEscape} />
 <div class="admin" data-admin-theme={adminTheme}>
 	<AdminStarfield theme={adminTheme} />
 	<header class="admin__top">
@@ -639,87 +646,58 @@ $effect(() => {
 			</div>
 		</div>
 	{:else}
-		<div
-			class="admin__body"
-			class:admin__body--editing={!mobileListMode}
-			class:admin__body--board={isPrivateBoard}
-		>
-			<aside class="admin__collections">
-				<div class="admin__group-label">内容</div>
+		<div class="admin__body admin__body--universe" class:admin__body--board={isPrivateBoard}>
+			<aside class="admin__collections" aria-label="后台内容分类">
+				<div class="admin__group-label">创作目录</div>
 				{#each adminCollections as item (item.id)}
-					<button
-						type="button"
-						class="admin__collection"
-						class:is-active={item.id === collectionId}
-						onclick={() => switchCollection(item.id)}
-					>
+					<button type="button" class="admin__collection" class:is-active={item.id === collectionId} onclick={() => switchCollection(item.id)} aria-label={item.label} title={item.label}>
 						<span class="admin__collection-icon">{item.icon}</span>
 						<span class="admin__collection-label">{item.label}</span>
 					</button>
 				{/each}
+				<div class="admin-universe__rail-spacer"></div>
+				<button type="button" class="admin-universe__rail-queue" onclick={() => (queueOpen = true)} aria-label={`待提交队列，共 ${queuedDrafts.length} 条`} title="待提交队列">
+					<Files size={18} aria-hidden="true" /><span>{queuedDrafts.length}</span>
+				</button>
 			</aside>
 
-			{#if isPrivateBoard}
-				<!-- 状态：横跨列表与编辑两栏，自己管时间轴、上传与对比 -->
-				<AdminStatusBoard onNotify={notify} />
-			{:else}
-				<AdminList
-					{collection}
-					entries={filtered}
-					loading={listLoading}
-					error={listError}
-					selectedPath={selectedPath}
-					bind:query
-					onSelect={openEntry}
-					onCreate={startCreate}
-					onRetry={() => refreshList(true)}
-				/>
-
-				{#if docLoading}
-					<main class="admin__editor admin__editor--state">
-						<span class="admin__state"
-							><Loader2 size={16} class="spin" /> 正在读取…</span
-						>
-					</main>
-				{:else if doc}
-					<AdminEditor
-						{collection}
-						{doc}
-						{isNew}
-						path={selectedPath}
-						error={docError}
-						saving={saving}
-						bind:category={draftCategory}
-						onSave={isNew ? handleQueue : handleSave}
-						onDelete={handleDelete}
-						onClose={closeEditor}
-						onMobileBack={() => (mobileListMode = true)}
-					/>
+			<div class="admin-universe__workspace">
+				{#if isPrivateBoard}
+					<div class="admin-universe__board">
+						{#if collectionId === "status"}<AdminStatusBoard onNotify={notify} />{/if}
+					</div>
 				{:else}
-					<main class="admin__editor admin__editor--state">
-						{#if docError}
-							<button
-								type="button"
-								class="admin-editor__mobile-back"
-								onclick={() => (mobileListMode = true)}
-								aria-label="返回内容列表"
-							>
-								<ArrowLeft size={16} aria-hidden="true" />
-							</button>
-						{/if}
-						{#if docError}
-							<span class="admin__state is-error">{docError}</span>
-						{:else}
-						<div class="admin__empty">
-							<AdminMascot />
-							<p>左边选一条，或者新建一篇</p>
-							<code>{collection.dir}</code>
-						</div>
-						{/if}
-					</main>
+					{#key collectionId}
+						<AdminUniverse {collection} {entries} loading={listLoading} error={listError} queuedCount={queuedDrafts.length} onSelect={openEntry} onCreate={startCreate} onOpenList={() => (listOpen = true)} />
+					{/key}
 				{/if}
-			{/if}
+			</div>
 		</div>
+
+		{#if listOpen && !isPrivateBoard}
+			<div class="admin-universe__overlay" role="presentation">
+				<button type="button" class="admin-universe__backdrop" aria-label="关闭内容列表" onclick={() => (listOpen = false)}></button>
+				<div class="admin-universe__list-sheet" role="dialog" aria-modal="true" aria-label={`${collection.label}内容列表`}>
+					<button type="button" class="admin-universe__sheet-close" aria-label="关闭内容列表" onclick={() => (listOpen = false)}><X size={17} /></button>
+					<AdminList {collection} entries={filtered} loading={listLoading} error={listError} {selectedPath} bind:query onSelect={openEntry} onCreate={startCreate} onRetry={() => refreshList(true)} />
+				</div>
+			</div>
+		{/if}
+
+		{#if (docLoading || doc || docError) && !isPrivateBoard}
+			<div class="admin-universe__overlay admin-universe__overlay--editor" role="presentation">
+				<button type="button" class="admin-universe__backdrop" aria-label="关闭编辑器" onclick={closeEditor}></button>
+				<div class="admin-universe__editor-sheet" role="dialog" aria-modal="true" aria-label={`${collection.label}编辑器`}>
+					{#if docLoading}
+						<div class="admin-universe__sheet-state"><Loader2 size={18} class="spin" /> 正在读取内容…</div>
+					{:else if doc}
+						<AdminEditor {collection} {doc} {isNew} path={selectedPath} error={docError} {saving} bind:category={draftCategory} onSave={isNew ? handleQueue : handleSave} onDelete={handleDelete} onClose={closeEditor} onMobileBack={closeEditor} />
+					{:else}
+						<div class="admin-universe__sheet-state is-error">{docError}<button type="button" onclick={closeEditor}>返回星轨</button></div>
+					{/if}
+				</div>
+			</div>
+		{/if}
 	{/if}
 
 	{#if confettiOn}
