@@ -1,5 +1,5 @@
 ---
-version: "v6.37.3"
+version: "v6.37.4"
 date: 2026-12-01
 time: "21:05"
 type: improvement
