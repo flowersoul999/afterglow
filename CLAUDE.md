@@ -56,8 +56,8 @@
 ```
 src/
 ├── assets/images/       # 头像、封面等构建时图片
-├── components/          # 按功能域组织的组件（163 个文件）
-│   ├── admin/           # 站内后台 /admin（2026-11-04，11-07 补混合内容批量提交，11-24 补「状态」面板，11-25 双主题：默认晴空白天 / 可切深空夜色）：AdminApp 三栏骨架 / AdminList 条目列表+统计卡 / AdminEditor 表单+Markdown 编辑+预览 / AdminBatchQueue 待提交队列 / AdminStatusBoard 我的状态（私有仓库时间轴+两日对比，横跨中右两栏）/ AdminStarfield canvas 星尘 / AdminMascot 看板娘小曜 (7)
+├── components/          # 按功能域组织的组件（164 个文件）
+│   ├── admin/           # 站内后台 /admin（2026-11-04，11-07 补混合内容批量提交，11-24 补「状态」面板，11-25 双主题：默认晴空白天 / 可切深空夜色，11-30 补「访问统计」看板）：AdminApp 三栏骨架 / AdminList 条目列表+统计卡 / AdminEditor 表单+Markdown 编辑+预览 / AdminBatchQueue 待提交队列 / AdminStatusBoard 我的状态（私有仓库时间轴+两日对比，横跨中右两栏）/ AdminAnalyticsBoard 访问统计（Umami 聚合数据 + Cloudflare KV 匿名区县访问流水，privateBoard）/ AdminStarfield canvas 星尘 / AdminMascot 看板娘小曜 (8)
 │   ├── analytics/       # GA, Clarity, Umami (3)
 │   ├── comment/         # 评论系统：index + 5 种后端 + 2 个弹窗组件（Waline 树形回复 pid/rid/at + 表情 :item: 标记，昵称/邮箱必填） (9)
 │   ├── common/          # 跨域共享基础组件 (17)
@@ -109,7 +109,7 @@ src/
 │   ├── transitions/     # Swup 过渡动画
 │   └── vendor/          # 第三方覆盖
 ├── types/               # TypeScript 类型：config.ts, bangumi.ts, guestbook-chat.ts
-└── utils/               # 工具函数（102 个文件，含 local-album 本地相册扫描 / changelog / tag-graph / tts-text / music-player-controller / home-hero-* / home-blinds-* / dynamic-island-controller / island-physics / island-pet / swup-lifecycle 等；旧 navbar-dynamic-island 已删除）
+└── utils/               # 工具函数（103 个文件，含 local-album 本地相册扫描 / changelog / tag-graph / tts-text / umami-client（Umami 分享接口读数封装，后台访问统计看板与首页数据卡片共用）/ visit-client（匿名区县流水上报与后台读取）/ music-player-controller / home-hero-* / home-blinds-* / dynamic-island-controller / island-physics / island-pet / swup-lifecycle 等；旧 navbar-dynamic-island 已删除）
     ├── 8 个控制器模块   # 见第 10 节
     ├── editor/          # 站长编辑（2026-11-03，11-04 后台化）：github-client.ts（会话 + Contents 读写删 + 列目录，全走 /api 代理）、editor-store.ts（登录态，store 契约）、editor-ui.ts（弹窗开合）、moment-serializer.ts（说说 md 解析/序列化，抽屉专用）、content-serializer.ts（**通用 frontmatter，保序保留**，后台用）、content-repo.ts（列集合/生成路径/撞名重试）、private-client.ts（**私有仓库通道**，`/api/private/*`，「状态」专用）、status-serializer.ts（状态 json ↔ 记录，photos 存相对路径）
     └── 33 个业务工具    # content-utils, category-tree（文件夹即分类，多级 `a/b` 推导 + CategoryNode 树）, date-utils, image-utils, url-utils, tts-text（朗读正文提取）...
@@ -1565,6 +1565,12 @@ cloudflare-worker/index.js   # 单文件 Worker（唯一有服务端逻辑的地
                              # 靠控制台粘贴部署，不是 npm 依赖、不参与构建
 ```
 
+### 后台访问流水（2026-12-01）
+
+- `src/components/misc/VisitLogger.astro` 放在 `MainGridLayout` 的 Swup 内容容器内；页面切换时上报匿名访问时间、页面和设备信息，`/admin` 不计入。
+- `src/utils/visit-client.ts` 先写访问记录，再通过 `visitorLocationConfig` 查询 IP 归属地区县并补到原记录。只存区县文字，不存原始 IP、真实姓名或账号；区县可能受运营商、代理/VPN 影响，不能当作 GPS 位置。
+- Worker 的 `/api/visit/*` 路由不依赖 GitHub OAuth 配置；访客上报公开，访问列表/聚合只允许站长 Cookie 读取。Cloudflare 需绑定 `VISIT_LOG` KV 并单独配置 `jojocode.cn/api/visit/*`，部署步骤见 `docs/deploy-github-pages.md`。
+
 ⚠️ **EditorRoot 不能挂回 `Navbar.astro` 里。** `#navbar-wrapper` 滚动时会被加上 `.navbar-visible`（`transform: translateY(0)`），带 transform 的元素会成为内部 `position: fixed` 后代的 containing block —— 抽屉的 `inset: 0` 会退化成「导航条那个盒子」（54px 高），整条抽屉塌成一条。2026-11-04 修过一次，别再挪回去。
 
 | 文件 | 职责 |
@@ -1584,7 +1590,7 @@ cloudflare-worker/index.js   # 单文件 Worker（唯一有服务端逻辑的地
 | `src/config/admin-collections.ts` | 后台的集合配置表：加一个集合只改这里（目录 / 字段 / 路径模板 / 正文图片区 `mediaInBody`） |
 | `src/components/editor/EditorMobileMenuEntry.svelte` | 手机菜单弹窗底部账号入口；三态（登录 / 访客身份 + 退出 / 站长三项）；打开登录/说说弹层前先发 `mobile-menu-sheet:close` 收起菜单 |
 | `src/components/editor/IslandAdminEntry.svelte` | 灵动岛个人信息面板里的账号入口；与社交图标同形制（未登录 `LogIn` 用强调色、访客显示 GitHub 头像、站长 `LayoutGrid` 带绿点 + 新建 + 退出），挂 `data-di-tooltip-label` 复用灵动岛浮层 |
-| `src/components/admin/` | AdminApp（三栏骨架 + 状态）、AdminList（列表）、AdminEditor（表单 + Markdown + 预览）、AdminBatchQueue（混合内容待提交抽屉）、AdminStatusBoard（我的状态：时间轴 + 上传 + 两日对比，选中 `privateBoard` 集合时替换「列表 + 编辑」两栏） |
+| `src/components/admin/` | AdminApp（三栏骨架 + 状态）、AdminList（列表）、AdminEditor（表单 + Markdown + 预览）、AdminBatchQueue（混合内容待提交抽屉）、AdminStatusBoard（我的状态：时间轴 + 上传 + 两日对比，选中 `privateBoard` 集合时替换「列表 + 编辑」两栏）、AdminAnalyticsBoard（访问统计：直连 Umami 分享接口的聚合看板，同为 `privateBoard`，选中「访问统计」集合时渲染；取数封装在 `src/utils/umami-client.ts`） |
 | `src/pages/admin.astro` | 后台路由；静态 shell 里**不含任何内容**，放一个空的 `#swup-container` 只为满足 Swup 初始化 |
 | `src/styles/components/editor.css` | 桌面资料卡入口、手机菜单入口、抽屉与登录弹窗样式，**只由 EditorRoot import 一次** |
 | `src/styles/pages/admin.css` | 后台样式，只由 AdminApp import |
@@ -1701,7 +1707,7 @@ editor-store.bootstrap() → GET /api/auth/me → 前端只拿到「我是谁 + 
      加了后缀会在仓库里多出一份重复文件。校验层 `validateBatchItems()` 只认这两个值，其余归一到 `create`。
    - 改这块要同步两边：`cloudflare-worker/index.js`（服务端语义）与 `src/utils/editor/github-client.ts` 的 `BatchWriteItem`；
      旧的 Worker 收到 update 仍会加后缀，所以**前端与 Worker 必须同批上线**。
-5. **视觉主题只在 `.admin` 作用域内覆盖令牌（2026-11-25 双主题）。** 后台是独立全屏页，不参与站点明暗切换；**默认「晴空晨曦」浅色主题**（站长嫌深空太黑看不清），顶栏月亮/太阳按钮切「深空星尘」，选择存 `localStorage.admin-theme`。配色集中在 `src/styles/pages/admin.css` 末尾：`.admin` 定义白天令牌、`.admin[data-admin-theme="night"]` 覆盖夜间令牌，两套共用同一批语义变量（`--admin-*`）。新增后台组件一律读这些变量，才能跟着主题和编辑器/状态板/队列抽屉一起变。不写进 `main.css`、不新增 `!important`、不硬编码黑白。canvas 星尘组件靠 `theme` prop 触发 `$effect` 重读 `--admin-star`，别在 `onMount` 里只读一次。
+5. **视觉主题只在 `.admin` 作用域内覆盖令牌（2026-11-25 双主题，2026-12-01 工作台重设计）。** 后台是独立全屏页，不参与站点明暗切换；默认浅色，顶栏月亮/太阳按钮切换夜间，选择存 `localStorage.admin-theme`。配色集中在 `src/styles/pages/admin.css`：`.admin` 定义白天令牌、`.admin[data-admin-theme="night"]` 覆盖夜间令牌，两套共用语义变量（`--admin-*`）。整体采用低装饰、清晰分栏的编辑工作台布局；新增后台组件一律读取这些令牌。不写进 `main.css`、不新增 `!important`、不硬编码黑白。canvas 星尘组件靠 `theme` prop 触发 `$effect` 重读 `--admin-star`，别在 `onMount` 里只读一次。
 
 ### 后台「草稿箱」= 待提交队列（2026-11-26 起）
 
