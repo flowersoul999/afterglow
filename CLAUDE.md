@@ -307,7 +307,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 
 与「文章」并列的**第二个内容板块**，路由前缀 `/interview/`，内容存在 `src/content/面经/`，集合键 `interview`。**不参与**文章列表、分类页、归档、RSS —— 想引用面经数据一律 `getCollection("interview")`，别往 posts 里塞。
 
-- **目录即分类，两级**：`面经/<大类>/<子分类>/<题号-标题>.md`。首页优先展示八股文、算法题、数据库题、面试总结，其他大类按目录追加。点分类列题，点题打开右侧原生对话框，窄屏全宽。练习组件为 `PracticeDesk.svelte`，从正文「快速背诵」段提取答案；算法、数据库的 description 写题面。进度与待复习记录使用浏览器本地存储。
+- **目录即分类，两级**：`面经/<大类>/<子分类>/<题号-标题>.md`。首页优先展示八股文、算法题、数据库题、面试总结，其他大类按目录追加。点分类列题，点题打开居中的圆角对话框。手机端四周留白，长内容在框内滚动。练习组件为 `PracticeDesk.svelte`，从正文「快速背诵」段提取答案；算法、数据库的 description 写题面。进度与待复习记录使用浏览器本地存储。
 - **路由只有两个文件**：`src/pages/interview/index.astro`（分类与练习入口）与 `src/pages/interview/[...path].astro`（catch-all，按路径段数分发：2 段=题目列表、3 段=题目详情）。**不要**改成 `[major]/[sub]/index.astro` 那种双层动态目录——会和 `[major]` 争抢路由。
 - **视图组件**：`src/components/pages/interview/PracticeDesk.svelte`（首页刷题台）、`InterviewList.astro`（列表）、`InterviewArticle.astro`（详情，含面包屑/题号/字数/上下题）。`interview.css` 统一由 `src/styles/main.css` 导入（类名 `iv-` 前缀），页面/组件内不要再单独 import，否则 Swup 导航后样式会重复注入。
 - **分类树逻辑**：`src/utils/interview-tree.ts` 的 `getInterviewTree()` / `getInterviewItems()`，排序用**题号自然序**（`localeCompare(..., { numeric: true })`，避免 10 排在 2 前面）。URL **不做 encodeURIComponent**，与 posts 一致直出中文（dist 目录本身就是中文名）。
