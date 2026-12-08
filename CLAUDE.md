@@ -1816,3 +1816,21 @@ Contents 权限，或者 `PRIVATE_TOKEN` 过期（fine-grained PAT 有有效期�
 - 提交 GitHub 只会触发 GitHub Actions 构建；机器人不得声称网站已部署完成。
 - 插件目录被主仓 gitignore：改完要运行插件完整 unittest、使用 Python `zipfile` 重打 `plug-in/AstrBot/打包/astrbot_plugin_blog_writer-v1.0.0.zip`，并自行另存备份。
 - 适配说明以 `plug-in/AstrBot/astrbot_plugin_blog_writer/README.md` 和 `安装说明.md` 为准；部署目标是 GitHub Pages，不是残留文档中的 EdgeOne Pages。
+
+### 米塔写作互动（2026-12-08，插件 v1.0.66）
+
+- 帮助短版和详细版使用米塔口吻，不加角色手札标题；写作开稿、追加、收图、重写、撤销、预览、取消、状态和提交反馈同步调整，称呼统一为「你」。
+- 已授权的微信 ClawBot / NapCat QQ 好友私聊支持纯文字「不知道写什么」「随便问问我」「谢谢米塔」「写完啦」（兼容结尾常用标点）。前三句只回应；「写完啦」仅预览当前动态，没有草稿时提示先开稿。互动不入正文、不改撤销历史、不推进向导、不调用提交；向导必须完成后显式发布。
+- 互动不接管群聊、其他平台、其他类型会话，以及携带图片/视频或微信原始媒体的消息。互动短语需要作为正文保存时，用带参数的 /动态 或对话草稿的「重写：正文」。继续保留白名单和事件传播拦截。
+- 提交结果只写「已提交，正在构建」，不宣称网站已部署。插件完整 unittest 当前为 172 项；使用 Python zipfile 打包中文文件名，产物位于 plug-in/AstrBot/打包/，备份放其备份子目录，更新运行中的插件后需重载。
+
+### 微信表情与动图（2026-12-08，插件 v1.0.67）
+
+- 微信正文优先读 raw_message.item_list 的 text_item 与 Plain 组件，保留 Unicode 组合表情、肤色和微信自带表情名称；原生微信图标不做近似替换。extract_tags 必须排除 #️⃣ / #⃣ 键帽表情。
+- 非向导动态中同条媒体附言也要入正文，撤销历史按文字、媒体顺序记录。File 组件以原文件名识别 GIF 等图片，URL 后缀检查只看路径、不含查询参数；支持已有资源地址的 sticker/emoji/mface 组件。raw file_item 只接收明确的图片文件名，不误收 PDF 等附件。
+- 上传命名按文件头纠正扩展名，GIF 原字节保留，不转码为静态图片。微信原始图片文件支持 CDN 加密参数兜底；腾讯接口未交付的原生表情包不能恢复，说明中提示保存后发 GIF 文件。当前完整 unittest 181 项，安装包及独立备份均已生成，重载前先处理内存草稿。
+
+### 机器人更新与收尾（2026-12-08）
+
+- 最新插件 v1.0.67 已通过本地与服务器容器各 181 项 unittest；生产构建、类型检查和 Biome 检查通过。此前并行开发中的首页缺失依赖/翻译键已补齐，格式问题已修复，其他功能改动留给原会话提交。
+- 按部署手册同时同步 /opt/astrbot/data/plugins/astrbot_plugin_blog_writer 与 /opt/astrbot/plugins/astrbot_plugin_blog_writer，旧版备份在 /opt/astrbot/backup/blogwriter-before-1.0.67-20261208-ETnWuj；配置文件校验值在替换前后保持一致。主仓按约定不包含插件本体，只提交本次规范和更新记录。
