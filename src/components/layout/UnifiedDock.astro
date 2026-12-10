@@ -23,15 +23,12 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
 <div class="ud-dock" id="unified-dock" aria-label="快捷工具">
   <button class="ud-btn hide" id="ud-toc-btn" type="button" aria-label="目录">
     <Icon name="material-symbols:format-list-bulleted" is:inline />
-    <span class="ud-tooltip">目录</span>
   </button>
   <button class="ud-btn hide" id="ud-posts-btn" type="button" aria-label="文章">
     <Icon name="material-symbols:list-alt-outline" is:inline />
-    <span class="ud-tooltip">文章</span>
   </button>
   <button class="ud-btn hide" id="ud-comment-btn" type="button" aria-label="评论">
     <Icon name="material-symbols:chat-bubble-outline-rounded" is:inline />
-    <span class="ud-tooltip">评论</span>
   </button>
 
   <!-- 主题（白天/黑夜）与背景风格（暖纸/毛玻璃/黑白）已于 2026-11-25
@@ -40,13 +37,14 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
 
   <button class="ud-btn hide" id="ud-top-btn" type="button" aria-label="回顶部">
     <Icon name="material-symbols:keyboard-arrow-up-rounded" is:inline />
-    <span class="ud-tooltip">回顶部</span>
   </button>
 
   <button class="ud-btn hide" id="ud-friends-plus-btn" type="button" aria-label="加友链">
     <Icon name="material-symbols:add-rounded" is:inline />
-    <span class="ud-tooltip">加友链</span>
   </button>
+  <div class="ud-tooltip" id="ud-shared-tooltip" role="tooltip" aria-hidden="true">
+    <span class="ud-tooltip__text"></span>
+  </div>
 </div>
 
 <div class="dock-drawer-overlay" id="dock-drawer-overlay"></div>
@@ -136,32 +134,40 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
 
 .ud-tooltip {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  top: 0;
+  right: calc(100% + 0.875rem);
+  width: var(--ud-tip-width, 5rem);
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--deep-text);
+  color: var(--page-bg);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--deep-text) 40%, transparent);
   font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1;
   white-space: nowrap;
-  background: transparent;
-  border: none;
-  border-radius: 1.25rem;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transform: translateY(4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  translate: 0 var(--ud-tip-y, 0px);
+  scale: 0.94;
+  transform-origin: right center;
+  transition: translate 360ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease, scale 200ms ease, visibility 0s linear 150ms;
 }
-.ud-btn:hover .ud-tooltip {
+.ud-tooltip[data-visible] {
   opacity: 1;
-  transform: translateY(0);
+  visibility: visible;
+  scale: 1;
+  transition-delay: 0s;
 }
-.ud-btn:hover :global(svg) {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-.ud-btn :global(svg) {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+.ud-tooltip__text { display: block; width: max-content; padding-inline: 0.875rem; }
+.ud-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .ud-tooltip { transition: none; }
+  .ud-btn { transition: none; }
 }
 
 </style>
@@ -176,6 +182,96 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
 
     const dock = document.getElementById("unified-dock");
     if (!dock) return;
+
+    const tooltip = dock.querySelector<HTMLElement>("#ud-shared-tooltip");
+    const tooltipText = tooltip?.querySelector<HTMLElement>(".ud-tooltip__text");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let activeButton: HTMLButtonElement | null = null;
+    let textAnimation: Animation | undefined;
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+    function hideTooltip() {
+      clearTimeout(hideTimer);
+      tooltip?.removeAttribute("data-visible");
+      tooltip?.setAttribute("aria-hidden", "true");
+      activeButton?.removeAttribute("aria-describedby");
+      activeButton = null;
+      textAnimation?.cancel();
+    }
+
+    function positionTooltip() {
+      if (!tooltip || !tooltipText || !activeButton) return;
+      if (!activeButton.isConnected || !activeButton.getClientRects().length || !dock?.getClientRects().length) {
+        hideTooltip();
+        return;
+      }
+      const buttonRect = activeButton.getBoundingClientRect();
+      const dockRect = dock.getBoundingClientRect();
+      tooltip.style.setProperty("--ud-tip-y", (buttonRect.top - dockRect.top + (buttonRect.height - tooltip.offsetHeight) / 2) + "px");
+      tooltip.style.setProperty("--ud-tip-width", tooltipText.offsetWidth + "px");
+    }
+
+    function showTooltip(button: HTMLButtonElement) {
+      clearTimeout(hideTimer);
+      if (!tooltip || !tooltipText || activeButton === button) return;
+      const label = button.getAttribute("aria-label");
+      if (!label) return;
+      const moving = tooltip.hasAttribute("data-visible");
+      activeButton?.removeAttribute("aria-describedby");
+      activeButton = button;
+      textAnimation?.cancel();
+      tooltipText.textContent = label;
+      button.setAttribute("aria-describedby", "ud-shared-tooltip");
+      tooltip.setAttribute("aria-hidden", "false");
+      // 首次直接定位；按钮间移动时保留同一个气泡，从当前位置补间。
+      if (!moving) tooltip.style.transition = "none";
+      positionTooltip();
+      if (!moving) { void tooltip.offsetWidth; tooltip.style.removeProperty("transition"); }
+      tooltip.setAttribute("data-visible", "");
+      if (!reducedMotion.matches) {
+        textAnimation = tooltipText.animate([
+          { opacity: 0, transform: "translateY(5px)", filter: "blur(2px)" },
+          { opacity: 1, transform: "translateY(0)", filter: "blur(0px)" },
+        ], { duration: 180, easing: "ease-out" });
+      }
+    }
+
+    function tooltipButton(target: EventTarget | null) {
+      return target instanceof Element ? target.closest<HTMLButtonElement>(".ud-btn") : null;
+    }
+    dock.addEventListener("pointerover", (event) => {
+      if (event.pointerType === "touch") return;
+      const button = tooltipButton(event.target);
+      if (button) showTooltip(button);
+    }, { signal });
+    dock.addEventListener("pointerout", (event) => {
+      const button = tooltipButton(event.target);
+      if (!button || (event.relatedTarget instanceof Node && button.contains(event.relatedTarget))) return;
+      // 给按钮间的空隙留一点经过时间，连续移动时不反复闪灭。
+      hideTimer = setTimeout(() => {
+        const focused = dock.querySelector<HTMLButtonElement>(".ud-btn:focus-visible");
+        if (focused) showTooltip(focused); else hideTooltip();
+      }, 120);
+    }, { signal });
+    dock.addEventListener("focusin", (event) => {
+      const button = tooltipButton(event.target);
+      if (button?.matches(":focus-visible")) showTooltip(button);
+    }, { signal });
+    dock.addEventListener("focusout", (event) => {
+      if (!(event.relatedTarget instanceof Node && dock.contains(event.relatedTarget))) hideTooltip();
+    }, { signal });
+    dock.addEventListener("keydown", (event) => { if (event.key === "Escape") hideTooltip(); }, { signal });
+    window.addEventListener("blur", hideTooltip, { signal });
+    const tooltipResize = new ResizeObserver(positionTooltip);
+    tooltipResize.observe(dock);
+    const tooltipVisibility = new MutationObserver(positionTooltip);
+    dock.querySelectorAll(".ud-btn").forEach((button) => tooltipVisibility.observe(button, { attributes: true, attributeFilter: ["class"] }));
+    signal.addEventListener("abort", () => {
+      hideTooltip();
+      tooltipResize.disconnect();
+      tooltipVisibility.disconnect();
+    }, { once: true });
+
 
     function closeAllDrawers() {
       document.querySelectorAll(".dock-drawer").forEach((d) => d.classList.add("dock-drawer-closed"));
@@ -203,12 +299,12 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
         const isOpen = !drawer.classList.contains("dock-drawer-closed");
         closeAllDrawers();
         if (!isOpen) openDrawer(drawer);
-      });
+      }, { signal });
     });
 
     document.getElementById("dock-drawer-overlay")?.addEventListener("click", () => {
       closeAllDrawers();
-    });
+    }, { signal });
 
     document.addEventListener("click", (e) => {
       const target = e.target as Node;
@@ -223,19 +319,19 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
     document.getElementById("ud-top-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
       window.scroll({ top: 0, behavior: "smooth" });
-    });
+    }, { signal });
 
     document.getElementById("ud-friends-plus-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
       const target = document.querySelector('.comment-container, #waline, #tcomment, .giscus, #post-comments');
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    }, { signal });
 
     document.getElementById("ud-comment-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
       const target = document.getElementById("scissor-divider") || document.getElementById("post-comments");
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    }, { signal });
 
     document.getElementById("ud-toc-btn")?.addEventListener("click", () => {
       import("@/utils/tocUtils").then(({ TOCManager }) => {
@@ -250,7 +346,7 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
           console.error("TOC init failed:", err);
         }
       });
-    });
+    }, { signal });
 
     function updateVisibility() {
       const scrolled = window.scrollY > 200;
@@ -282,12 +378,19 @@ const isPostDetailPage = /^\/posts\/(?!\d+\/?$)[^/]+\//.test(
     window.addEventListener("scroll", () => { updateVisibility(); syncWithMobileDock(); }, { passive: true, signal });
     const mobileDockEl = document.getElementById("mobile-dock");
     if (mobileDockEl) {
-      new MutationObserver(syncWithMobileDock).observe(mobileDockEl, { attributes: true, attributeFilter: ["class"] });
+      const mobileObserver = new MutationObserver(syncWithMobileDock);
+      mobileObserver.observe(mobileDockEl, { attributes: true, attributeFilter: ["class"] });
+      signal.addEventListener("abort", () => mobileObserver.disconnect(), { once: true });
     }
     window.addEventListener("resize", syncWithMobileDock, { passive: true, signal });
-    document.addEventListener("astro:page-load", () => bindUnifiedDock(), { signal });
-    document.addEventListener("swup:content:replaced", () => bindUnifiedDock(), { signal });
+
   }
 
-  bindUnifiedDock();
+  const dockWindow = window as Window & { __unifiedDockBound?: boolean };
+  if (!dockWindow.__unifiedDockBound) {
+    dockWindow.__unifiedDockBound = true;
+    window.addEventListener("swup:content:replaced", bindUnifiedDock);
+    document.addEventListener("astro:before-swap", () => _udAbort?.abort());
+    bindUnifiedDock();
+  }
 </script>

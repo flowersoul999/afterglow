@@ -2,7 +2,7 @@
    灵动岛本站适配层
    参考站源码保持原样，这里只放本站特有的两处调整：
    1) 恢复本站原有的背景风格 / 配色预设入口
-   2) 把目录子菜单的 4:3 方块卡片换成更轻的列表式卡片
+   2) 目录二级入口采用紧凑横排与共用滑动高光
    ============================================================ */
 
 /* ---------------------------------------------------------- 设置面板 */
@@ -17,17 +17,20 @@
 	padding: 6px 10px;
 }
 
-/* 背景风格：沿用主题行的三段滑块，滑块位置由根节点 data-di-backdrop-current 驱动 */
+/* 背景风格：四段滑块，滑块位置由根节点 data-di-backdrop-current 驱动 */
 .dynamic-island[data-di-backdrop-current="glass"] .di-settings__segment--backdrop .di-settings__segment-thumb {
-	--di-seg-index: 1;
+	--di-seg-index: 2;
 }
 .dynamic-island[data-di-backdrop-current="classic"] .di-settings__segment--backdrop .di-settings__segment-thumb {
-	--di-seg-index: 2;
+	--di-seg-index: 3;
 }
 .dynamic-island .di-settings__segment--backdrop .di-settings__segment-btn {
 	min-width: 32px;
 	padding: 0 8px;
 }
+
+ .dynamic-island[data-di-backdrop-current="warm"] .di-settings__segment--backdrop .di-settings__segment-thumb { --di-seg-index: 1; }
+.dynamic-island .di-settings__segment--backdrop .di-settings__segment-thumb { width: calc((100% - 4px) / 4); }
 
 /* 配色预设：双色圆点 + 随机骰子，选中用外圈高亮而不是方块 */
 .dynamic-island .di-settings__swatches {
@@ -85,7 +88,52 @@
 	height: 14px;
 }
 
-/* ---------------------------------------------------------- 目录子菜单卡片 */
+/* 二级目录：紧凑横排，共用高光，图标与文字直接呈现。 */
+.di-subnav-grid {
+ position: relative;
+ isolation: isolate;
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+ gap: 4px;
+ padding: 2px 0 4px;
+}
+.di-subnav-light {
+ position: absolute;
+ z-index: -1;
+ top: 0;
+ left: 0;
+ width: var(--subnav-w, 0px);
+ height: var(--subnav-h, 0px);
+ transform: translate(var(--subnav-x, 0px), var(--subnav-y, 0px));
+ border-radius: 10px;
+ background: color-mix(in oklab, var(--di-text) 6%, transparent);
+ opacity: 0;
+ pointer-events: none;
+ transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+}
+.di-subnav-grid[data-lit] .di-subnav-light { opacity: 1; }
+.di-subnav-link {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 9px;
+ min-width: 0;
+ min-height: 44px;
+ padding: 8px 12px;
+ border-radius: 10px;
+ color: var(--di-text);
+ text-decoration: none;
+ outline-offset: -2px;
+}
+.di-subnav-link:focus-visible { outline: 2px solid var(--di-accent); }
+.di-subnav-icon { flex: 0 0 20px; width: 20px; height: 20px; color: var(--di-text-dim); transition: color 150ms ease; }
+.di-subnav-link:is(:hover, :focus-visible) .di-subnav-icon { color: var(--di-accent); }
+.di-subnav-name { min-width: 0; font-size: 13px; font-weight: 550; line-height: 1.4; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+ .di-subnav-light, .di-subnav-icon { transition: none; }
+}
+
+/* ---------------------------------------------------------- 其他导航卡片 */
 
 .dynamic-island .di-links__card-grid,
 .dynamic-island .di-menu-panel__group .di-links__card-grid {

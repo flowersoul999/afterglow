@@ -626,6 +626,7 @@ enum I18nKey {
 	workStatusOn = "workStatusOn",
 	// ===== 参考站灵动岛文案 =====
 	islandBackdrop = "islandBackdrop",
+	islandBackdropNeutral = "islandBackdropNeutral",
 	islandBackdropClassic = "islandBackdropClassic",
 	islandBackdropGlass = "islandBackdropGlass",
 	islandBackdropWarm = "islandBackdropWarm",
@@ -664,6 +665,9 @@ enum I18nKey {
 	profileHeatBack = "profileHeatBack",
 	profileHeatmap = "profileHeatmap",
 	profilePostCount = "profilePostCount",
+	navigationStyle = "navigationStyle",
+	navigationStyleClassic = "navigationStyleClassic",
+	navigationStyleCards = "navigationStyleCards",
 	pixelDayTitle = "pixelDayTitle",
 	pixelDayIntro = "pixelDayIntro",
 	pixelDayMorning = "pixelDayMorning",

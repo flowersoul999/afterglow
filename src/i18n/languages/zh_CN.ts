@@ -638,6 +638,7 @@ export const zh_CN: Translation = {
 	[Key.workStatusOn]: "上班中",
 	// ===== 参考站灵动岛文案 =====
 	[Key.islandBackdrop]: "背景",
+	[Key.islandBackdropNeutral]: "素白",
 	[Key.islandBackdropClassic]: "黑白",
 	[Key.islandBackdropGlass]: "毛玻璃",
 	[Key.islandBackdropWarm]: "暖纸",
@@ -676,6 +677,9 @@ export const zh_CN: Translation = {
 	[Key.profileHeatBack]: "返回热力图",
 	[Key.profileHeatmap]: "文章热力图",
 	[Key.profilePostCount]: "{count}篇",
+	[Key.navigationStyle]: "导航风格",
+	[Key.navigationStyleClassic]: "经典",
+	[Key.navigationStyleCards]: "卡片",
 	[Key.pixelDaySoundOn]: "开启小剧场声音",
 	[Key.pixelDaySoundOff]: "关闭小剧场声音",
 	[Key.pixelDaySoundUnavailable]:

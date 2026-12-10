@@ -272,6 +272,11 @@ const themeOptions = [
 // 本站原有工具面板里的背景风格与配色预设，灵动岛桌面端取代旧顶栏后必须保留入口
 const backdropOptions = [
 	{
+		value: "neutral",
+		label: i18n(I18nKey.islandBackdropNeutral),
+		icon: "material-symbols:contrast",
+	},
+	{
 		value: "warm",
 		label: i18n(I18nKey.islandBackdropWarm),
 		icon: "material-symbols:palette-outline",
@@ -460,17 +465,18 @@ const initialPageKind =
 									class="di-menu-panel__group"
 									data-di-menu-group={String(groupIndex)}
 								>
-									<div class="di-links__card-grid">
+									<div class="di-subnav-grid">
+										<span class="di-subnav-light" data-di-subnav-light aria-hidden="true"></span>
 										{group.items.map((link) => (
 											<a
-												class="di-links__card"
+												class="di-subnav-link"
+												data-di-subnav-link
 												href={link.href}
 												target={link.external ? "_blank" : undefined}
 												rel={link.external ? "noopener noreferrer" : undefined}
 											>
-												<Icon name={link.icon} is:inline class="di-links__card-icon"></Icon>
-												<span class="di-links__card-name">{link.name}</span>
-												<Icon name="material-symbols:arrow-outward-rounded" is:inline class="di-links__card-arrow"></Icon>
+												<Icon name={link.icon} is:inline class="di-subnav-icon" aria-hidden="true"></Icon>
+												<span class="di-subnav-name">{link.name}</span>
 											</a>
 										))}
 									</div>
@@ -915,7 +921,7 @@ const initialPageKind =
 
 			// 本站原有「背景 / 配色」入口：桌面端旧顶栏被灵动岛取代后，
 			// 直接复用全站控制器，保证和移动端菜单、旧工具面板状态同步
-			const backdropValues = ["warm", "glass", "classic"] as const;
+			const backdropValues = ["neutral", "warm", "glass", "classic"] as const;
 			const syncBackdrop = () => {
 				const current =
 					document.documentElement.getAttribute("data-backdrop") ?? "warm";

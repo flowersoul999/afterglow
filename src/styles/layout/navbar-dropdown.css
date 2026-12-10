@@ -403,6 +403,10 @@
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.nav-tools-segments:has([data-nav-tools-backdrop]) .nav-tools-thumb {
+  width: calc((100% - 4px) / 4);
+}
+
 .nav-tools-segment {
   position: relative;
   z-index: 1;

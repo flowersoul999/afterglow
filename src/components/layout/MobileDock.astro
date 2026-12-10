@@ -188,8 +188,8 @@ import { Icon } from "astro-icon/components";
 	// 移动底栏只有 5 个位（6 个会挤爆 375px 屏），所以入口放在菜单抽屉里，
 	// 就是 MobileMenuSheet 底部那一行「背景风格」。这里负责它的点击与文案。
 	// 状态与 UnifiedDock 的同名按钮共用 localStorage.backdropStyle + <html data-backdrop>。
-	var BACKDROP_ORDER = ["warm", "glass", "classic"];
-	var BACKDROP_LABELS = { warm: "暖纸", glass: "毛玻璃", classic: "黑白" };
+	var BACKDROP_ORDER = ["neutral", "warm", "glass", "classic"];
+	var BACKDROP_LABELS = { neutral: "素白", warm: "暖纸", glass: "毛玻璃", classic: "黑白" };
 	var menuBackdropBtn = document.getElementById("menu-sheet-backdrop");
 	var menuBackdropValue = document.getElementById("menu-sheet-backdrop-value");
 

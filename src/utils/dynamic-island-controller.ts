@@ -554,6 +554,16 @@ export class DynamicIsland {
 		this.menu?.addEventListener("pointerover", this.onMenuPointerOver, {
 			signal,
 		});
+		this.menuPanel?.addEventListener("pointerover", this.onSubnavEnter, {
+			signal,
+		});
+		this.menuPanel?.addEventListener("focusin", this.onSubnavEnter, { signal });
+		this.menuPanel?.addEventListener("pointerleave", this.onSubnavLeave, {
+			signal,
+		});
+		this.menuPanel?.addEventListener("focusout", this.onSubnavLeave, {
+			signal,
+		});
 
 		// 热力图：点格整块上滚换成该周文章，返回按钮滚回热力图
 		this.heatmap?.addEventListener(
@@ -718,6 +728,7 @@ export class DynamicIsland {
 	};
 
 	private onResize = (): void => {
+		this.clearSubnavLight();
 		// 视口变化：展开宽高按新视口重算（尺寸只由视口决定，重新 kick 即可）
 		if (this.expandedState) {
 			const [w, h] = this.targetSize();
@@ -784,6 +795,7 @@ export class DynamicIsland {
 
 	/** 收起目录子列表，回到当前功能面板（只在点右侧功能按钮 / 翻页时调用） */
 	private closeMenuDropdown(): void {
+		this.clearSubnavLight();
 		this.menuGroupIndex = -1;
 		this.menuHoverIndex = -1;
 		this.root.removeAttribute("data-di-menu-open");
@@ -802,8 +814,42 @@ export class DynamicIsland {
 	}
 
 	/** 渲染目录子列表：点亮对应分组，其余隐藏 */
+	private onSubnavEnter = (event: Event): void => {
+		if (event instanceof PointerEvent && event.pointerType === "touch") return;
+		const link = (event.target as Element).closest<HTMLElement>(
+			"[data-di-subnav-link]",
+		);
+		const grid = link?.parentElement;
+		if (!link || !grid) return;
+		const light = grid.querySelector<HTMLElement>("[data-di-subnav-light]");
+		if (!light) return;
+		light.style.setProperty("--subnav-x", `${link.offsetLeft}px`);
+		light.style.setProperty("--subnav-y", `${link.offsetTop}px`);
+		light.style.setProperty("--subnav-w", `${link.offsetWidth}px`);
+		light.style.setProperty("--subnav-h", `${link.offsetHeight}px`);
+		grid.setAttribute("data-lit", "");
+	};
+
+	private onSubnavLeave = (event: Event): void => {
+		const next = (event as FocusEvent).relatedTarget;
+		if (next instanceof Element && this.menuPanel?.contains(next)) return;
+		if (
+			event.type === "pointerleave" &&
+			this.menuPanel?.contains(document.activeElement)
+		)
+			return;
+		this.clearSubnavLight();
+	};
+
+	private clearSubnavLight(): void {
+		this.menuPanel?.querySelectorAll("[data-lit]").forEach((grid) => {
+			grid.removeAttribute("data-lit");
+		});
+	}
+
 	private renderMenuGroup(groupIndex: number): void {
 		if (!this.menuPanel) return;
+		this.clearSubnavLight();
 		this.menuGroupIndex = groupIndex;
 		this.menuPanel
 			.querySelectorAll<HTMLElement>("[data-di-menu-group]")

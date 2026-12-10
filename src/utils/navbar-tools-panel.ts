@@ -307,7 +307,7 @@ export function initNavbarToolsPanel(): void {
 	// 背景风格滑块（2026-11-25 从右下角悬浮坞迁入）
 	if (backdropButtons.length > 0) {
 		const segmentRoot = backdropButtons[0].parentElement as HTMLElement;
-		const VALID_BACKDROPS = ["warm", "glass", "classic"];
+		const VALID_BACKDROPS = ["neutral", "warm", "glass", "classic"];
 
 		function syncBackdropSegments(): void {
 			const current =
