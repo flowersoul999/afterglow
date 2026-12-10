@@ -26,7 +26,7 @@ export type SiteConfig = {
 		 * `"warm"` 暖纸米白 + 淡柔光，`"classic"` 原来的纯白/纯黑极简。
 		 * 访问者可以在悬浮坞的「背景」按钮里循环切换，选择存 localStorage。
 		 */
-		backdrop?: "warm" | "classic" | "glass";
+		backdrop?: "neutral" | "warm" | "classic" | "glass";
 	};
 
 	// 页面整体宽度（单位：rem）

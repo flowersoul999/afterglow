@@ -38,6 +38,7 @@
 
 /* --- 毛玻璃背景风格（glass：淡雅渐变底 + 卡片 blur，从旧博客移植） --- */
 @import './base/glass-backdrop.css';
+@import './base/neutral-theme.css';
 
 /* --- 组件样式 --- */
 @import './components/theme-transition.css';

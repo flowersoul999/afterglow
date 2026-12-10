@@ -254,6 +254,10 @@ function isDarkMode(): boolean {
 function renderPalette(id: PaletteId): void {
 	const root = document.documentElement;
 	clearInlineVars();
+	if (root.dataset.backdrop === "neutral") {
+		root.removeAttribute("data-palette");
+		return;
+	}
 
 	if (id === "random") {
 		const vars = readRandomVars() ?? buildRandomPalette();
@@ -273,6 +277,7 @@ function renderPalette(id: PaletteId): void {
 
 /** 访问者选色板：写 localStorage + 应用到 DOM + 广播 */
 export function applyPalette(id: PaletteId): void {
+	if (document.documentElement.dataset.backdrop === "neutral") return;
 	const next = (VALID_IDS as string[]).includes(id) ? id : "default";
 
 	if (next === "random") {
@@ -306,14 +311,7 @@ export function applyPalette(id: PaletteId): void {
 
 /** 明暗主题切换时对齐：暗色清内联变量，亮色把随机配色补回来 */
 function syncPaletteWithTheme(): void {
-	if (isDarkMode()) {
-		clearInlineVars();
-		return;
-	}
-	if (getStoredPalette() === "random") {
-		const vars = readRandomVars();
-		if (vars) setInlineVars(vars);
-	}
+	renderPalette(getStoredPalette());
 }
 
 let initialized = false;
@@ -327,7 +325,7 @@ export function initPalette(): void {
 	// 兜底：任何路径（含 View Transitions 快照）改动了 .dark 都对齐一次
 	new MutationObserver(syncPaletteWithTheme).observe(document.documentElement, {
 		attributes: true,
-		attributeFilter: ["class"],
+		attributeFilter: ["class", "data-backdrop"],
 	});
 }
 

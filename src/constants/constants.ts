@@ -13,20 +13,23 @@ export const DEFAULT_THEME = LIGHT_MODE; // 仅作为向后兼容的默认值，
  *   亮色淡雅底 + 底部彩色泡泡模糊 canvas（simplex 流场驱动）+
  *   全站卡片换白色半透明 + backdrop-blur，暗色仍是纯黑
  *
- * 三者通过 `<html data-backdrop="...">` 切换，只影响亮色主题的令牌；
- * 暗色的 `:root.dark` 共用同一份纯黑令牌，切到 warm/glass 不会有任何变化。
+ * - `neutral`：素白，中性灰白实色表面；暗色采用近黑底和深灰表面。
+ * 四种风格通过 `<html data-backdrop="...">` 切换，旧三种风格仍共用纯黑暗色。
  */
 export const BACKDROP_CLASSIC = "classic",
 	BACKDROP_WARM = "warm",
-	BACKDROP_GLASS = "glass";
+	BACKDROP_GLASS = "glass",
+	BACKDROP_NEUTRAL = "neutral";
 export type BackdropStyle =
 	| typeof BACKDROP_CLASSIC
 	| typeof BACKDROP_WARM
-	| typeof BACKDROP_GLASS;
-export const DEFAULT_BACKDROP_STYLE: BackdropStyle = BACKDROP_WARM;
+	| typeof BACKDROP_GLASS
+	| typeof BACKDROP_NEUTRAL;
+export const DEFAULT_BACKDROP_STYLE: BackdropStyle = BACKDROP_NEUTRAL;
 
-/** 悬浮坞「背景」按钮的三态轮换顺序：暖纸 → 毛玻璃 → 黑白 → 暖纸… */
+/** 移动端「背景」按钮轮换顺序：素白 → 暖纸 → 毛玻璃 → 黑白 */
 export const BACKDROP_CYCLE: BackdropStyle[] = [
+	BACKDROP_NEUTRAL,
 	BACKDROP_WARM,
 	BACKDROP_GLASS,
 	BACKDROP_CLASSIC,

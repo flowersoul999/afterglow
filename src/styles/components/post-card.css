@@ -2,7 +2,7 @@
    文章卡片 — 与 my-blog 一致
    ============================================ */
 
-.post-card-wrapper {
+:root:not([data-backdrop="neutral"]) .post-card-wrapper {
   border: 2px solid #000 !important;
   border-radius: var(--radius-large) !important;
   overflow: hidden !important;
@@ -13,7 +13,7 @@
   transform: translateY(-2px) !important;
 }
 
-:root.dark .post-card-wrapper {
+:root.dark:not([data-backdrop="neutral"]) .post-card-wrapper {
   border-color: #fff !important;
 }
 

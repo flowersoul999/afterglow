@@ -2,8 +2,8 @@
 @reference "tailwindcss";
 @layer components {
   /* 极简风格：card-base 透明无边框 */
-  .card-base,
-  .card-base-transparent {
+  :root:not([data-backdrop="neutral"]) .card-base,
+  :root:not([data-backdrop="neutral"]) .card-base-transparent {
     background-color: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -12,8 +12,8 @@
     overflow: visible;
   }
 
-  .enable-card-border .card-base,
-  .enable-card-border .card-base-transparent {
+  :root:not([data-backdrop="neutral"]) .enable-card-border .card-base,
+  :root:not([data-backdrop="neutral"]) .enable-card-border .card-base-transparent {
     background-color: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -25,10 +25,10 @@
   }
 
   /* 封面关闭时，文章卡片显示黑线框 */
-  [data-hide-covers="true"] .post-card-wrapper.card-base {
+  :root:not([data-backdrop="neutral"]) [data-hide-covers="true"] .post-card-wrapper.card-base {
     border: 2.5px solid var(--deep-text) !important;
   }
-  :root.dark [data-hide-covers="true"] .post-card-wrapper.card-base {
+  :root.dark:not([data-backdrop="neutral"]) [data-hide-covers="true"] .post-card-wrapper.card-base {
     border-color: #fff !important;
   }
 

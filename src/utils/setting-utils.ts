@@ -2,6 +2,7 @@ import {
 	BACKDROP_CLASSIC,
 	BACKDROP_CYCLE,
 	BACKDROP_GLASS,
+	BACKDROP_NEUTRAL,
 	BACKDROP_WARM,
 	type BackdropStyle,
 	DARK_MODE,
@@ -393,8 +394,9 @@ export function getStoredBackdropStyle(): BackdropStyle {
 		return getDefaultBackdropStyle();
 	}
 	const stored = localStorage.getItem("backdropStyle");
-	// 只认这三个值：localStorage 是用户可改的，脏数据要能自动落回默认
+	// 只认已定义的风格值：localStorage 是用户可改的，脏数据要能自动落回默认
 	if (
+		stored === BACKDROP_NEUTRAL ||
 		stored === BACKDROP_WARM ||
 		stored === BACKDROP_GLASS ||
 		stored === BACKDROP_CLASSIC
@@ -422,7 +424,7 @@ export function setBackdropStyle(style: BackdropStyle): void {
 	applyBackdropStyleToDocument(style);
 }
 
-/** 按 BACKDROP_CYCLE 顺序轮换（暖纸 → 毛玻璃 → 黑白），返回切换后的值 */
+/** 按 BACKDROP_CYCLE 顺序轮换（素白 → 暖纸 → 毛玻璃 → 黑白），返回切换后的值 */
 export function toggleBackdropStyle(): BackdropStyle {
 	const current = getStoredBackdropStyle();
 	const idx = BACKDROP_CYCLE.indexOf(current);

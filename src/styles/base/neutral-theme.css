@@ -1,0 +1,164 @@
+/* 素白：中性底色、实色表面、墨灰正文。旧风格由 data-backdrop 隔离保留。 */
+html:root[data-backdrop="neutral"] {
+  --page-bg: #f4f4f2;
+  --neutral-surface: #fdfdfc;
+  --neutral-surface-muted: #eceeeb;
+  --neutral-line: #dedfdb;
+  --neutral-ink: #282d31;
+  --neutral-muted: #626970;
+  --neutral-accent: #46658b;
+  --neutral-accent-soft: #e7edf3;
+  --neutral-shadow: rgb(30 39 47 / 8%);
+  --primary: var(--neutral-accent);
+  --deep-text: var(--neutral-ink);
+  --title-active: var(--neutral-accent);
+  --content-meta: var(--neutral-muted);
+  --card-bg: var(--neutral-surface);
+  --card-bg-transparent: var(--neutral-surface);
+  --border: var(--neutral-line);
+  --line-color: var(--neutral-line);
+  --line-divider: var(--neutral-line);
+  --meta-divider: var(--neutral-line);
+  --btn-content: var(--neutral-ink);
+  --btn-regular-bg: var(--neutral-surface-muted);
+  --btn-regular-bg-hover: var(--neutral-accent-soft);
+  --btn-regular-bg-active: var(--neutral-line);
+  --btn-plain-bg-hover: var(--neutral-surface-muted);
+  --btn-plain-bg-active: var(--neutral-accent-soft);
+  --btn-card-bg-hover: var(--neutral-surface-muted);
+  --btn-card-bg-active: var(--neutral-accent-soft);
+  --enter-btn-bg-hover: var(--neutral-accent-soft);
+  --enter-btn-bg-active: var(--neutral-line);
+  --inline-code-bg: var(--neutral-surface-muted);
+  --inline-code-color: var(--neutral-accent);
+  --codeblock-bg: var(--neutral-surface-muted);
+  --codeblock-topbar-bg: var(--neutral-line);
+  --selection-bg: #d9e4ef;
+  --license-block-bg: var(--neutral-surface-muted);
+  --intro-surface-bg: var(--neutral-surface-muted);
+  --link-underline: #a1b2c7;
+  --link-hover: var(--neutral-accent);
+  --link-active: var(--neutral-ink);
+  --float-panel-bg: var(--neutral-surface);
+  --navbar-bg: var(--neutral-surface);
+  --navbar-highlight-bg: var(--neutral-accent-soft);
+  --navbar-highlight-text: var(--neutral-accent);
+  --music-surface: var(--neutral-surface);
+  --toc-item-active: var(--neutral-accent);
+  --toc-btn-hover: var(--neutral-surface-muted);
+  --toc-btn-active: var(--neutral-accent-soft);
+  --ambient-warm: transparent;
+  --ambient-mint: transparent;
+  --ambient-violet: transparent;
+  --tag-graph-surface: #f4f4f2;
+  --tag-graph-text: #282d31;
+  --tag-graph-muted: #626970;
+  --glass-wash-1: #e9e6dc;
+  --glass-wash-2: #e0e8e9;
+  --glass-wash-3: #e6e2eb;
+  accent-color: var(--neutral-accent);
+  caret-color: var(--neutral-accent);
+}
+
+:root.dark[data-backdrop="neutral"] {
+  --page-bg: #151718;
+  --neutral-surface: #1d2022;
+  --neutral-surface-muted: #25292c;
+  --neutral-line: #363c40;
+  --neutral-ink: #e2e5e7;
+  --neutral-muted: #a4adb4;
+  --neutral-accent: #9ebddd;
+  --neutral-accent-soft: #293848;
+  --neutral-shadow: rgb(4 7 9 / 24%);
+  --selection-bg: #384f67;
+  --link-underline: #647b92;
+  --tag-graph-surface: #151718;
+  --tag-graph-text: #e2e5e7;
+  --tag-graph-muted: #a4adb4;
+  --glass-wash-1: #34332e;
+  --glass-wash-2: #2b3639;
+  --glass-wash-3: #34313b;
+}
+
+:root[data-backdrop="neutral"] :is(.card-base, .card-base-transparent) {
+  background: var(--neutral-surface);
+  border: 1px solid var(--neutral-line);
+  border-radius: 16px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+/* 阅读正文与归档列表用同一背景承载，避免长页面套一张巨大卡片。 */
+:root[data-backdrop="neutral"] :is(.archive-container, .post-content) {
+  color: var(--neutral-ink);
+}
+:root[data-backdrop="neutral"] #content-wrapper:not([data-no-sidebar="post"]) > .flex > .card-base {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+:root[data-backdrop="neutral"] .post-card-wrapper {
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+:root[data-backdrop="neutral"] .post-card-wrapper:hover { border-color: var(--neutral-accent); }
+:root[data-backdrop="neutral"] .list-mode .post-card-item {
+  border-bottom: 1px solid var(--neutral-line);
+  padding-bottom: 1.5rem;
+}
+:root[data-backdrop="neutral"] .nav-layout[data-nav-style] .nav-card {
+  background: var(--neutral-surface);
+  border-color: var(--neutral-line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+:root[data-backdrop="neutral"] .nav-layout[data-nav-style] .nav-card:is(:hover, :focus-visible) {
+  background: var(--neutral-surface);
+  border-color: var(--neutral-accent);
+  box-shadow: none;
+}
+:root[data-backdrop="neutral"] :is(.float-panel, .navbar-seg, .mobile-dock, .ud-btn, .ud-tooltip, .nav-tip) {
+  background: var(--neutral-surface);
+  color: var(--neutral-ink);
+  border-color: var(--neutral-line);
+  backdrop-filter: none;
+  box-shadow: 0 6px 20px -6px var(--neutral-shadow);
+}
+:root[data-backdrop="neutral"] .ud-btn:is(:hover, :focus-visible) {
+  background: var(--neutral-accent-soft);
+  border-color: var(--neutral-accent);
+  color: var(--neutral-accent);
+}
+:root[data-backdrop="neutral"] .music-player__card {
+  background: var(--neutral-surface);
+  border-color: var(--neutral-line);
+  backdrop-filter: none;
+  box-shadow: 0 8px 24px -8px var(--neutral-shadow);
+}
+:root[data-backdrop="neutral"] #dynamic-island {
+  --di-text: var(--neutral-ink);
+  --di-text-dim: var(--neutral-muted);
+  --di-surface: var(--neutral-surface);
+  --di-surface-solid: var(--neutral-surface);
+  --di-line: var(--neutral-line);
+  --di-hover: var(--neutral-surface-muted);
+  --di-active: var(--neutral-accent-soft);
+  --di-accent: var(--neutral-accent);
+  --di-on-accent: var(--neutral-surface);
+  --di-shadow: var(--neutral-shadow);
+  --di-outline: var(--neutral-line);
+  --di-rim-a: transparent;
+  --di-rim-b: transparent;
+  --di-flow: transparent;
+}
+:root[data-backdrop="neutral"] .di-glass { backdrop-filter: none; }
+:root[data-backdrop="neutral"] .di-glass::after { background: none; }
+:root[data-backdrop="neutral"] .di-outline-path { stroke-width: 1px; }
+:root[data-backdrop="neutral"] .di-shadow-path { stroke-width: 5px; }
+/* 素白配色固定；旧色板偏好仍保存，切回旧风格自动恢复。 */
+:root[data-backdrop="neutral"] .di-settings__row:has(.di-settings__swatches),
+:root[data-backdrop="neutral"] .nav-tools-item:has([data-nav-tools-palette]) { display: none; }
+:root[data-backdrop="neutral"] :focus-visible { outline-color: var(--neutral-accent); }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-backdrop="neutral"] .post-card-wrapper { transition: none; }
+}
