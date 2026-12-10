@@ -118,7 +118,7 @@ export function bootHomeGuide(root: HTMLElement): () => void {
 		if (!origin) return;
 		/* 展开态下的端点链接、手风琴标题照常工作，不触发收起：
 		   点按钮是开合这一组，点卡片空白才是收起整张卡 */
-		if (origin.closest("a, button")) return;
+		if (origin.closest("a, button, details")) return;
 		const card = origin.closest(CARD_SELECTOR);
 		if (card) {
 			toggle(card.getAttribute("data-guide-card") ?? "");
@@ -131,7 +131,8 @@ export function bootHomeGuide(root: HTMLElement): () => void {
 	const onKeyDown = (event: KeyboardEvent): void => {
 		if (event.key !== "Enter" && event.key !== " ") return;
 		const origin = event.target;
-		if (!(origin instanceof Element) || origin.closest("a, button")) return;
+		if (!(origin instanceof Element) || origin.closest("a, button, details"))
+			return;
 		const card = origin.closest(CARD_SELECTOR);
 		if (!card) return;
 		event.preventDefault();

@@ -280,8 +280,7 @@
 	height: 100%;
 }
 
-/* 内容索引的剧场要按自己画布的 3:2 比例摆进插画盒，所以把插画盒本身开成尺寸
-   容器：剧场的 --u 由盒子的宽高交集算出，展开态换成两栏后也不会按整幅舞台去缩放 */
+/* 文件夹铺满插画盒，在四卡展开后跟随左栏宽高重新排版。 */
 .guide-card[data-guide-card="index"] .guide-card__art {
 	container-type: size;
 
@@ -289,6 +288,124 @@
 	width: 100%;
 	height: 100%;
 	place-items: center;
+}
+
+/* 真实内容组成的磨砂文件夹，原生 details 保留键盘开合和无脚本阅读。 */
+.category-folders {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-content: safe center;
+	gap: 0.75rem;
+	width: 100%;
+	height: 100%;
+	padding: 1.75rem 0.25rem 0.5rem;
+	overflow: auto;
+	scrollbar-width: thin;
+}
+
+.category-folder {
+	--folder-tint: var(--glass-wash-1, var(--intro-surface-bg));
+	min-width: 0;
+}
+
+.category-folder:nth-child(2) {
+	--folder-tint: var(--glass-wash-2, var(--intro-surface-bg));
+}
+
+.category-folder:nth-child(3) {
+	--folder-tint: var(--glass-wash-3, var(--intro-surface-bg));
+}
+
+.category-folder__handle {
+	list-style: none;
+	cursor: pointer;
+	border-radius: 0.875rem;
+}
+
+.category-folder__handle::-webkit-details-marker { display: none; }
+
+.category-folder__handle:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 5px;
+}
+
+.category-folder__object {
+	position: relative;
+	display: block;
+	height: clamp(7rem, 14cqh, 9rem);
+	perspective: 700px;
+}
+
+.category-folder__back {
+	position: absolute;
+	inset: 14% 0 0;
+	border: 1px solid var(--guide-card-border);
+	border-radius: 0.75rem;
+	background: color-mix(in oklab, var(--folder-tint) 72%, var(--guide-bg));
+}
+
+.category-folder__back::before {
+	content: "";
+	position: absolute;
+	left: -1px;
+	top: -0.625rem;
+	width: 46%;
+	height: 0.75rem;
+	border: 1px solid var(--guide-card-border);
+	border-bottom: 0;
+	border-radius: 0.5rem 0.5rem 0 0;
+	background: inherit;
+}
+
+.category-folder__sheet {
+	position: absolute;
+	inset: 9% 9% 18%;
+	overflow: hidden;
+	border: 3px solid var(--float-panel-bg);
+	border-radius: 0.4rem;
+	background: var(--intro-surface-bg);
+	box-shadow: 0 3px 8px color-mix(in srgb, var(--guide-fg) 12%, transparent);
+	transform: translateY(calc(var(--sheet) * -5px)) rotate(calc((var(--sheet) - 1) * 7deg));
+	transition: transform 450ms var(--guide-ease);
+}
+
+.category-folder__image { width: 100%; height: 100%; object-fit: cover; }
+.category-folder__paper { display: block; height: 100%; padding: 0.6rem; font-size: 0.72rem; font-weight: 700; line-height: 1.6; overflow: hidden; color: var(--deep-text); }
+.category-folder__paper::after { content: ""; display: block; width: 65%; margin-top: 0.5rem; border-top: 2px solid var(--guide-card-border); }
+
+.category-folder__front {
+	position: absolute;
+	inset: 40% 0 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	padding: 0.75rem;
+	border: 1px solid var(--guide-card-border);
+	border-radius: 0.75rem;
+	background: color-mix(in oklab, var(--float-panel-bg) 85%, var(--folder-tint));
+	backdrop-filter: blur(12px);
+	box-shadow: 0 8px 15px -8px color-mix(in srgb, var(--guide-fg) 25%, transparent), inset 0 1px 0 var(--guide-bg);
+	transform-origin: bottom;
+	transition: transform 450ms var(--guide-ease), box-shadow 450ms var(--guide-ease);
+}
+
+.category-folder__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 700; padding-right: 1.1rem; }
+.category-folder__count { font-size: 0.65rem; color: var(--content-meta); margin-top: 0.2rem; }
+.category-folder__toggle { position: absolute; right: 0.65rem; bottom: 0.75rem; font-size: 1.1rem; transition: rotate 300ms ease; }
+.category-folder[open] .category-folder__toggle { rotate: 45deg; }
+.category-folder[open] .category-folder__front,
+.category-folder__handle:is(:hover, :focus-visible) .category-folder__front { transform: rotateX(-18deg); }
+.category-folder[open] .category-folder__sheet,
+.category-folder__handle:is(:hover, :focus-visible) .category-folder__sheet { transform: translateY(calc(-16px - var(--sheet) * 7px)) rotate(calc((var(--sheet) - 1) * 12deg)); }
+.category-folder__content { padding: 0.75rem 0 0; }
+.category-folder__post { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.5rem; font-size: 0.72rem; line-height: 1.5; border-bottom: 1px solid var(--guide-card-border); overflow-wrap: anywhere; }
+.category-folder__post span { flex-shrink: 0; color: var(--content-meta); }
+.category-folder__all { display: block; padding: 0.65rem 0.5rem; font-size: 0.72rem; font-weight: 700; }
+.category-folder__all span { display: inline-flex; margin-left: 0.35rem; vertical-align: middle; }
+.category-folder__content a:is(:hover, :focus-visible) { background: var(--btn-plain-bg-hover); border-radius: 0.4rem; }
+
+@media (prefers-reduced-motion: reduce) {
+	.category-folder__sheet, .category-folder__front, .category-folder__toggle { transition: none; }
 }
 
 /* 缩略态的读数不是居中的一块方阵，而是「跟着层走的一行字」：行心对齐它那一层
@@ -709,353 +826,6 @@
 	.post-card
 	.post-card__body {
 	display: none;
-}
-
-/* --------------------------------------------------------------------------
-   内容索引：居中大框打字 → 缩小上移 → 分支虚线揭示 → 三个分类圆盘错峰弹出
-   相位由 home-index-scene-controller.ts 写在 [data-scene-phase] 上，这里只按
-   相位开关；节奏常量与那边一一对应，改一处要同步另一处
-   -------------------------------------------------------------------------- */
-
-/* --u 是 600×400 布局网格的一个单位，取插画盒宽高与 3:2 的交集，
-   于是剧场永远等比铺满可用空间，不需要 JS 参与 */
-.index-scene {
-	--u: calc(min(100cqw, 150cqh) / 600);
-	--scene-prompt-move: 600ms;
-	--scene-spread: 700ms;
-	--scene-stagger: 160ms;
-	--scene-ease: cubic-bezier(0.7, 0, 0.25, 1);
-	--scene-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
-	--scene-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgb(0 0 0 / 18%),
-		0 calc(2 * var(--u)) calc(5 * var(--u)) rgb(0 0 0 / 12%);
-	/* 缩略态整幅保持黑白灰，强调色只在展开时才上 —— 和站点数据那摞同一套约定 */
-	--scene-ink: var(--guide-fg);
-
-	position: relative;
-	width: calc(600 * var(--u));
-	height: calc(400 * var(--u));
-	overflow: hidden;
-}
-
-.home-data-layer[data-guide-expanded]
-	.guide-card--active
-	.index-scene {
-	--scene-ink: var(--guide-accent);
-}
-
-.index-scene :is(*) {
-	box-sizing: border-box;
-}
-
-/* ---------- 分支虚线：靠 mask 里那条归一化笔画从上往下揭示 ---------- */
-
-.index-scene__lines {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	overflow: visible;
-}
-
-.index-scene__line {
-	fill: none;
-	stroke: var(--guide-frame-ink);
-	stroke-width: 2.4;
-	stroke-linecap: round;
-	stroke-dasharray: 6 7.23;
-}
-
-/* 遮罩里的颜色不是设计色，白色 = 完全露出 */
-.index-scene__reveal {
-	fill: none;
-	stroke: #fff;
-	stroke-width: 8;
-	stroke-dasharray: 1;
-	stroke-dashoffset: 1;
-	transition: stroke-dashoffset var(--scene-spread) var(--scene-ease);
-}
-
-.index-scene:is([data-scene-phase="sent"], [data-scene-phase="team"])
-	.index-scene__reveal {
-	stroke-dashoffset: 0;
-}
-
-.index-scene[data-scene-phase="reset"] .index-scene__lines {
-	opacity: 0;
-	transition: opacity 500ms ease;
-}
-
-/* ---------- 发送时从提示框后面晕开的一层光 ---------- */
-
-.index-scene__halo {
-	position: absolute;
-	top: calc(52 * var(--u));
-	left: 50%;
-	width: calc(400 * var(--u));
-	height: calc(68 * var(--u));
-	translate: -50% 0;
-	scale: 0.9;
-	border-radius: 999px;
-	background: linear-gradient(
-		90deg,
-		color-mix(in oklab, var(--scene-ink) 26%, transparent),
-		color-mix(in oklab, var(--guide-fg) 18%, transparent)
-	);
-	filter: blur(calc(22 * var(--u)));
-	opacity: 0;
-	transition:
-		opacity 700ms ease,
-		scale 900ms var(--scene-ease);
-}
-
-.index-scene:is([data-scene-phase="sent"], [data-scene-phase="team"])
-	.index-scene__halo {
-	opacity: 1;
-	scale: 1;
-}
-
-/* ---------- 提示框 ---------- */
-
-.index-scene__prompt {
-	position: absolute;
-	top: calc(60 * var(--u));
-	left: 50%;
-	display: flex;
-	align-items: center;
-	gap: calc(12 * var(--u));
-	width: calc(380 * var(--u));
-	height: calc(52 * var(--u));
-	padding: 0 calc(8 * var(--u)) 0 calc(20 * var(--u));
-	translate: -50% 0;
-	border-radius: 999px;
-	background: var(--guide-card-surface);
-	box-shadow:
-		0 0 0 calc(1 * var(--u)) var(--guide-card-border), var(--scene-shadow);
-	transition:
-		translate var(--scene-prompt-move) var(--scene-ease),
-		scale var(--scene-prompt-move) var(--scene-ease);
-}
-
-.index-scene:is([data-scene-phase="typing"], [data-scene-phase="reset"])
-	.index-scene__prompt {
-	/* 画布中心 200，顶部小框的中心是 60 + 52 / 2，向下移 114 即居中。
-	   仅补间位移与缩放，让文字、发送按钮和阴影一起缩回顶部原来的尺寸。 */
-	translate: -50% calc(114 * var(--u));
-	scale: 1.3;
-}
-
-.index-scene[data-scene-phase="typing"] .index-scene__prompt {
-	/* 初次开演和重新进入视口时直接处于大框姿态，先停顿再开始打字。 */
-	transition: none;
-}
-
-.index-scene__text {
-	flex: 1;
-	min-width: 0;
-	overflow: hidden;
-	color: var(--guide-fg);
-	font-size: calc(15 * var(--u));
-	line-height: 1.3;
-	letter-spacing: -0.01em;
-	white-space: nowrap;
-}
-
-.index-scene__caret {
-	display: inline-block;
-	width: calc(1.6 * var(--u));
-	height: calc(17 * var(--u));
-	margin-left: calc(2 * var(--u));
-	vertical-align: calc(-3 * var(--u));
-	border-radius: 1px;
-	background: currentcolor;
-	animation: index-scene-blink 1s steps(1) infinite;
-}
-
-.index-scene__send {
-	flex: none;
-	display: grid;
-	place-items: center;
-	width: calc(36 * var(--u));
-	height: calc(36 * var(--u));
-	border-radius: 50%;
-	background: var(--scene-ink);
-	color: var(--guide-bg);
-}
-
-.index-scene__send svg {
-	width: calc(18 * var(--u));
-	height: calc(18 * var(--u));
-	fill: none;
-	stroke: currentcolor;
-	stroke-width: 2.2;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
-.index-scene[data-scene-phase="sent"] .index-scene__send {
-	animation: index-scene-press 380ms var(--scene-ease);
-}
-
-.index-scene[data-scene-phase="reset"] .index-scene__text {
-	opacity: 0;
-	transition: opacity 400ms ease;
-}
-
-/* ---------- 三个分类：圆盘 + 角色胶囊 ---------- */
-
-.index-scene__agent {
-	position: absolute;
-	top: calc(196 * var(--u));
-	left: calc(var(--agent-x) * var(--u));
-	display: grid;
-	justify-items: center;
-	gap: calc(14 * var(--u));
-	translate: -50% 0;
-}
-
-.index-scene__node,
-.index-scene__role {
-	opacity: 0;
-	translate: 0 calc(10 * var(--u));
-	scale: 0.92;
-	transition:
-		opacity 360ms ease,
-		translate 520ms var(--scene-pop),
-		scale 520ms var(--scene-pop);
-}
-
-.index-scene[data-scene-phase="team"] .index-scene__node {
-	opacity: 1;
-	translate: none;
-	scale: 1;
-	transition-delay: calc(var(--i) * var(--scene-stagger));
-}
-
-.index-scene[data-scene-phase="team"] .index-scene__role {
-	opacity: 1;
-	translate: none;
-	scale: 1;
-	transition-delay: calc(var(--i) * var(--scene-stagger) + 120ms);
-}
-
-/* 回场只淡出，位移留在终点，否则下一张卡会先弹回原位再消失 */
-.index-scene[data-scene-phase="reset"] :is(.index-scene__node, .index-scene__role) {
-	translate: none;
-	scale: 1;
-	transition: opacity 500ms ease;
-}
-
-.index-scene__node {
-	position: relative;
-	width: calc(84 * var(--u));
-	height: calc(84 * var(--u));
-	padding: calc(5 * var(--u));
-	border-radius: 50%;
-	background: var(--guide-card-surface);
-	box-shadow:
-		inset 0 0 0 calc(1 * var(--u)) var(--guide-card-border), var(--scene-shadow);
-}
-
-.index-scene__face {
-	display: grid;
-	place-items: center;
-	width: 100%;
-	height: 100%;
-	overflow: hidden;
-	border-radius: 50%;
-	background: var(--guide-stat-side);
-}
-
-.index-scene__face picture,
-.index-scene__img {
-	width: 100%;
-	height: 100%;
-}
-
-.index-scene__img {
-	display: block;
-	object-fit: cover;
-}
-
-/* 该分类最新一篇没封面时，拿分类首字顶上，不留一个空盘子 */
-.index-scene__initial {
-	color: var(--guide-muted);
-	font-size: calc(30 * var(--u));
-	font-weight: 900;
-}
-
-.index-scene__dot {
-	position: absolute;
-	right: calc(1 * var(--u));
-	bottom: calc(3 * var(--u));
-	width: calc(24 * var(--u));
-	height: calc(24 * var(--u));
-	border: calc(7 * var(--u)) solid var(--guide-card-surface);
-	border-radius: 50%;
-	background: var(--scene-ink);
-	box-shadow: 0 0 0 calc(2 * var(--u))
-		color-mix(in srgb, var(--scene-ink) 14%, transparent);
-	scale: 0;
-	transition: scale 420ms var(--scene-pop);
-}
-
-.index-scene[data-scene-phase="team"] .index-scene__dot {
-	scale: 1;
-	transition-delay: calc(var(--i) * var(--scene-stagger) + 360ms);
-}
-
-.index-scene__role {
-	display: flex;
-	align-items: center;
-	gap: calc(10 * var(--u));
-	height: calc(42 * var(--u));
-	padding: 0 calc(15 * var(--u)) 0 calc(7 * var(--u));
-	border-radius: 999px;
-	background: var(--guide-card-surface);
-	box-shadow:
-		0 0 0 calc(1 * var(--u)) var(--guide-card-border), var(--scene-shadow);
-	color: var(--guide-fg);
-	font-size: calc(12.5 * var(--u));
-	font-weight: 700;
-	letter-spacing: -0.01em;
-	white-space: nowrap;
-}
-
-.index-scene__tools {
-	display: flex;
-}
-
-/* 参考稿这里放的是工具 logo 圆，本站放该分类的篇数 */
-.index-scene__tool {
-	display: grid;
-	place-items: center;
-	width: calc(26 * var(--u));
-	height: calc(26 * var(--u));
-	border-radius: 50%;
-	background: var(--guide-stat-side);
-	box-shadow: 0 0 0 calc(1 * var(--u)) var(--guide-card-border);
-	color: var(--guide-fg);
-	font-family: var(--font-mono, ui-monospace, monospace);
-	font-size: calc(11 * var(--u));
-	font-weight: 900;
-}
-
-@keyframes index-scene-blink {
-	50% {
-		opacity: 0;
-	}
-}
-
-@keyframes index-scene-press {
-	0% {
-		scale: 1;
-	}
-	40% {
-		scale: 0.86;
-	}
-	100% {
-		scale: 1;
-	}
 }
 
 /* --------------------------------------------------------------------------
@@ -1822,11 +1592,4 @@
 		transition: none !important;
 	}
 
-	/* 分类剧场停在成图：控制器直接写 [data-scene-phase="team"]，这里关掉过渡与光标闪烁 */
-	.index-scene *,
-	.index-scene ::before,
-	.index-scene ::after {
-		transition: none !important;
-		animation: none !important;
-	}
 }

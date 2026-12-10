@@ -101,6 +101,13 @@ export const homeConfig = {
 		backgroundImageMobilePool: _mobImgs.length > 0 ? _mobImgs : [],
 		speechAccentImage: `${replicaRoot}/main/home2-1.webp`,
 		dialogue: {
+			mobileLines: [
+				"啊，你来啦。今天想先看看什么？",
+				"这里放着我写的东西，还有一些舍不得丢的小日常。",
+				"页面又被我偷偷改了一点。你有发现吗？",
+				"往下翻翻吧，说不定会碰到你也喜欢的东西。",
+				"好啦，慢慢逛。有什么想说的，就留个言吧。",
+			],
 			// 桌面左下角气泡与手机端对话框共用这批台词，逐句轮播（末句后回到首句）
 			lines: [
 				"来了？随便坐，本店唯一员工正在假装很忙。",

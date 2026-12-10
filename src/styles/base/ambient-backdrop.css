@@ -34,3 +34,12 @@ html[data-backdrop="warm"]:not(.dark) body:not([class~="lg:is-home"])::before {
     radial-gradient(42vmax 34vmax at 100% -8%, var(--ambient-mint), transparent 74%),
     radial-gradient(54vmax 46vmax at 104% 106%, var(--ambient-violet), transparent 70%);
 }
+
+/* 阅读表面随 Swup 容器切换，光晕留在边缘，不改变访客选择的全站配色。 */
+:root:not(.dark):has(#content-wrapper:is([data-no-sidebar="post"], [data-no-sidebar="posts-list"], [data-no-sidebar="category"])) body::before {
+  opacity: 0.28;
+}
+
+:root:not(.dark):has(#content-wrapper:is([data-no-sidebar="post"], [data-no-sidebar="posts-list"], [data-no-sidebar="category"])) #glass-backdrop-canvas {
+  opacity: 0.12;
+}

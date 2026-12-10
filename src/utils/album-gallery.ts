@@ -110,6 +110,7 @@ export function getScatterPlacement(
 		x: Number(x.toFixed(2)),
 		y: Number(y.toFixed(2)),
 		rotation: (hash % 2401) / 100 - 12,
-		delay: Math.min(index * 55, 320),
+		// 每张照片依次延迟 200ms 出现，模拟旧博客"一张一张慢慢出来"的效果
+		delay: index * 200,
 	};
 }

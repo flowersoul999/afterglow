@@ -2,6 +2,8 @@
 import { Picture } from "astro:assets";
 import * as path from "node:path";
 import Icon from "@components/common/Icon.astro";
+import HomeWelcomeToast from "@components/features/HomeWelcomeToast.astro";
+import PixelDay from "@components/features/PixelDay.astro";
 import type { ImageMetadata } from "astro";
 import { homeConfig, siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
@@ -58,11 +60,13 @@ const avatarOffImg =
 	avatarOffValue !== avatarOnValue ? await resolveAvatar(avatarOffValue) : null;
 const workHours = homeConfig.workHours ?? { start: 9, end: 18 };
 
-// 手机端对话框复用桌面那套台词配置：lines 出文案、speakers.host 出名牌、
+// 手机端优先用 mobileLines，未配置则回退 lines；speakers.host 出名牌、
 // typingSpeed / autoDelay 出打字节奏，关掉 enabled 就整块不渲染
 const heroDialogue = homeConfig.hero.dialogue;
 const dialogueLines =
-	heroDialogue?.enabled === false ? [] : (heroDialogue?.lines ?? []);
+	heroDialogue?.enabled === false
+		? []
+		: (heroDialogue?.mobileLines ?? heroDialogue?.lines ?? []);
 const hasDialogue = dialogueLines.length > 0;
 const dialogueSpeaker =
 	heroDialogue?.speakers?.host || homeConfig.displayName || homeConfig.name;
@@ -193,10 +197,14 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					data-copied-label={i18n(I18nKey.dialogueShareCopied)}
 					aria-label={i18n(I18nKey.characterDialogue)}
 				>
+					<HomeWelcomeToast placement="mobile" />
 					<span class="home-mobile-dialogue__tab">
 						{dialogueSpeaker}
 						<span class="home-mobile-dialogue__star" aria-hidden="true">✦</span>
 					</span>
+					<button type="button" class="home-mobile-dialogue__text" data-dialogue-action="next">
+						<span data-dialogue-text>{dialogueLines[0]}</span>
+					</button>
 					<div class="home-mobile-dialogue__tools">
 						<button
 							type="button"
@@ -268,7 +276,6 @@ const statsShareId = umamiConfig?.shareId ?? "";
 							</svg>
 						</button>
 					</div>
-					<p class="home-mobile-dialogue__text" data-dialogue-text></p>
 					<button
 						type="button"
 						class="home-mobile-dialogue__next"
@@ -286,12 +293,13 @@ const statsShareId = umamiConfig?.shareId ?? "";
 							aria-hidden="true"
 							focusable="false"
 						>
-							<path d="M9 6l6 6-6 6" />
+							<path d="m8 5 10 7-10 7z" />
 						</svg>
 					</button>
 				</aside>
 			)}
 		</div>
+		<PixelDay id="home-pixel-day" compact />
 		<div class="home-mobile-hero__foot">
 			<div class="home-mobile-stats-wrap">
 				<div

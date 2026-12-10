@@ -2,13 +2,13 @@
 import type { CollectionEntry } from "astro:content";
 import CoverImage from "@components/common/CoverImage.astro";
 import Icon from "@components/common/Icon.astro";
+import HomeCategoryFolders from "@components/layout/HomeCategoryFolders.astro";
 import HomeGuideArt from "@components/layout/HomeGuideArt.astro";
 import HomeGuideFrame from "@components/layout/HomeGuideFrame.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { homeConfig, siteConfig } from "@/config";
 import type { CoverImageSource } from "@/types/cover-image";
-import { getCategoryFromId } from "@/utils/category-tree";
 import {
 	getCategoryList,
 	getSortedPosts,
@@ -16,6 +16,7 @@ import {
 } from "@/utils/content-utils";
 import { buildCoverImage } from "@/utils/cover-image";
 import { formatDateI18n } from "@/utils/date-utils";
+import { pickFolderPosts } from "@/utils/home-category-folders";
 import {
 	countReadableCharacters,
 	formatCompactNumber,
@@ -147,58 +148,32 @@ const indexGroups = [
 	},
 ].filter((group) => group.cards.length > 0);
 
-/* ---- 内容索引：分类剧场 ----
-   提示框里打出「有多少个分类」，虚线分下去，三张圆盘是篇数最多的三个分类。
-   圆盘里放该分类最新一篇文章的封面，所以取图口径要和牌堆一致（构建期解析）。 */
-const SCENE_AGENT_COUNT = 3;
-/** 三条分支：左右两条从提示框底沿弓出去，中间笔直向下，端点落在圆盘顶沿 */
-const SCENE_LINES = [
-	"M300 110C300 162 102 152 102 196",
-	"M300 110V196",
-	"M300 110C300 162 498 152 498 196",
-];
-
-/** 分类名归一，口径与 getCategoryList 内部完全一致，否则对不上计数 */
-function categoryOf(post: (typeof posts)[number]): string {
-	const raw = getCategoryFromId(post.id);
-	if (!raw) return i18n(I18nKey.uncategorized);
-	const name = raw.trim();
-	return name || i18n(I18nKey.uncategorized);
-}
-
-/** posts 已按发布时间倒序，每个分类第一次命中的那篇就是最新的 */
-const leadPostByCategory = new Map<string, (typeof posts)[number]>();
-for (const post of posts) {
-	const name = categoryOf(post);
-	if (!leadPostByCategory.has(name)) leadPostByCategory.set(name, post);
-}
-
-interface SceneAgent {
-	name: string;
-	count: number;
-	cover: CoverImageSource | null;
-}
-
-const sceneAgents: SceneAgent[] = await Promise.all(
-	categories.slice(0, SCENE_AGENT_COUNT).map(async (category) => {
-		const lead = leadPostByCategory.get(category.name);
-		const image = lead ? processCoverImageSync(lead.data.image, lead.id) : "";
-		const cover =
-			image && lead
-				? await buildCoverImage({
-						image,
-						basePath: getFileDirFromPath(lead.filePath || ""),
-						widths: [828],
-						sizes: "(max-width: 768px) 100vw, 33vw",
-					})
-				: null;
-		return { name: category.name, count: category.count, cover };
-	}),
-);
-
-const scenePrompt = i18n(I18nKey.categoryCountPrompt).replace(
-	"{count}",
-	String(categories.length),
+/** 首页文件夹预览：包含子分类，保留站点统一的文章排序。 */
+const categoryFolders = await Promise.all(
+	topCategories.slice(0, 3).map(async (category) => ({
+		name: category.name,
+		count: category.count,
+		href: category.url,
+		items: await Promise.all(
+			pickFolderPosts(posts, category.name, i18n(I18nKey.uncategorized)).map(
+				async (post) => {
+					const image = processCoverImageSync(post.data.image, post.id);
+					return {
+						title: post.data.title,
+						href: getPostUrlBySlug(post.id),
+						cover: image
+							? await buildCoverImage({
+									image,
+									basePath: getFileDirFromPath(post.filePath || ""),
+									widths: [320],
+									sizes: "160px",
+								})
+							: null,
+					};
+				},
+			),
+		),
+	})),
 );
 
 const contactLinks = homeConfig.links.map((link) => ({
@@ -361,97 +336,7 @@ const statBoxes: {
 								))}
 							</div>
 						)}
-						{card.id === "index" && (
-							<div
-								class="index-scene"
-								data-index-scene
-								data-scene-phase="team"
-								role="img"
-								aria-label={`${scenePrompt}：${sceneAgents.map((agent) => `${agent.name} ${agent.count}`).join(" / ")}`}
-							>
-								<svg
-									class="index-scene__lines"
-									viewBox="0 0 600 400"
-									aria-hidden="true"
-								>
-									<defs>
-										{SCENE_LINES.slice(0, sceneAgents.length).map(
-											(d, i) => (
-												<mask
-													id={`index-scene-reveal-${i}`}
-													maskUnits="userSpaceOnUse"
-													x="0"
-													y="0"
-													width="600"
-													height="400"
-												>
-													<path
-														class="index-scene__reveal"
-														pathLength="1"
-														d={d}
-													/>
-												</mask>
-											),
-										)}
-									</defs>
-									{SCENE_LINES.slice(0, sceneAgents.length).map(
-										(d, i) => (
-											<path
-												class="index-scene__line"
-												d={d}
-												mask={`url(#index-scene-reveal-${i})`}
-											/>
-										),
-									)}
-								</svg>
-
-								<div class="index-scene__halo" aria-hidden="true" />
-
-								<div class="index-scene__prompt" aria-hidden="true">
-									<span class="index-scene__text">
-										<span data-scene-text>{scenePrompt}</span>
-										<span class="index-scene__caret" />
-									</span>
-									<span class="index-scene__send">
-										<svg viewBox="0 0 24 24" aria-hidden="true">
-											<path d="M12 18.5v-13M6.5 11 12 5.5l5.5 5.5" />
-										</svg>
-									</span>
-								</div>
-
-								{sceneAgents.map((agent, i) => (
-									<div
-										class="index-scene__agent"
-										style={`--agent-x:${102 + i * 198};--i:${i};`}
-									>
-										<div class="index-scene__node">
-											<span class="index-scene__face">
-												{agent.cover ? (
-<CoverImage
-													src={agent.cover?.src ?? ""}
-														alt=""
-														class="index-scene__img"
-													/>
-												) : (
-													<span class="index-scene__initial">
-														{agent.name.slice(0, 1)}
-													</span>
-												)}
-											</span>
-											<span class="index-scene__dot" />
-										</div>
-										<div class="index-scene__role">
-											<span class="index-scene__tools">
-												<span class="index-scene__tool">
-													{agent.count}
-												</span>
-											</span>
-											<span class="index-scene__name">{agent.name}</span>
-										</div>
-									</div>
-								))}
-							</div>
-						)}
+						{card.id === "index" && <HomeCategoryFolders folders={categoryFolders} />}
 						{card.id === "contact" && (
 							<HomeGuideArt
 								variant="contact"
@@ -595,7 +480,6 @@ const statBoxes: {
 	import { createCache } from "@/utils/cache-utils";
 	import { formatCompactNumber } from "@/utils/home-data-layer.js";
 	import { bootHomeGuide } from "@/utils/home-guide-controller";
-	import { bootHomeIndexScene } from "@/utils/home-index-scene-controller";
 	import { bindHomeLayer } from "@/utils/home-lifecycle";
 	import { waitForPageLoaderHidden } from "@/utils/page-loader-controller.js";
 
@@ -661,7 +545,6 @@ const statBoxes: {
 		await waitForPageLoaderHidden();
 		if (!layer.isConnected) return;
 		cleanups.push(bootHomeGuide(layer));
-		cleanups.push(bootHomeIndexScene(layer));
 	}
 
 	// 容器替换前清理（bindHomeLayer 内部挂的是 astro:before-swap）：

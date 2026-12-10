@@ -16,6 +16,10 @@ import { visitorLocationConfig } from "@/config/visitorLocationConfig";
 
 const { enabled, url, timeoutMs, sessionKey, delayMs, visibleMs } =
 	visitorLocationConfig;
+interface Props {
+	placement?: "desktop" | "mobile";
+}
+const { placement = "desktop" } = Astro.props;
 ---
 
 {
@@ -23,6 +27,7 @@ const { enabled, url, timeoutMs, sessionKey, delayMs, visibleMs } =
 		<home-welcome-toast
 			class="home-welcome-toast"
 			data-state="idle"
+			data-placement={placement}
 			data-site-title={siteConfig.title}
 			data-location-url={url}
 			data-timeout={timeoutMs}
@@ -53,6 +58,10 @@ const { enabled, url, timeoutMs, sessionKey, delayMs, visibleMs } =
 }
 
 <style>
+	.home-welcome-toast[data-placement="mobile"] {
+		display: none;
+	}
+
 	.home-welcome-toast {
 		position: fixed;
 		z-index: var(--z-toast);
@@ -146,12 +155,81 @@ const { enabled, url, timeoutMs, sessionKey, delayMs, visibleMs } =
 		color: var(--primary);
 	}
 
-	@media (max-width: 640px) {
-		.home-welcome-toast {
-			right: 1rem;
-			bottom: calc(5rem + env(safe-area-inset-bottom));
-			left: 1rem;
-			width: auto;
+	@media (max-width: 768px) {
+		.home-welcome-toast[data-placement="desktop"] {
+			display: none;
+		}
+
+		.home-welcome-toast[data-placement="mobile"] {
+			position: absolute;
+			z-index: 1;
+			display: block;
+			left: 50%;
+			right: auto;
+			bottom: calc(100% + 1.5rem);
+			width: max-content;
+			max-width: 100%;
+			transform: translate(-50%, 0.35rem);
+		}
+
+		.home-welcome-toast[data-placement="mobile"][data-state="visible"] {
+			transform: translate(-50%, 0);
+		}
+
+		.home-welcome-toast__panel {
+			min-height: 44px;
+			padding: 0.5rem 2.6rem 0.5rem 0.85rem;
+			gap: 0.45rem;
+			border-color: var(--dialogue-border);
+			border-radius: 999px;
+			background: var(--dialogue-surface);
+			box-shadow: 0 4px 14px color-mix(in oklch, var(--dialogue-accent) 10%, transparent);
+			backdrop-filter: none;
+		}
+
+		.home-welcome-toast__panel::after {
+			content: "";
+			position: absolute;
+			bottom: -5px;
+			left: calc(50% - 4px);
+			width: 8px;
+			height: 8px;
+			border-right: 1px solid var(--dialogue-border);
+			border-bottom: 1px solid var(--dialogue-border);
+			background: var(--dialogue-surface);
+			transform: rotate(45deg);
+		}
+
+		.home-welcome-toast__icon {
+			width: 0.8rem;
+			height: auto;
+			background: transparent;
+			color: var(--dialogue-blue);
+			font-size: 0.8rem;
+		}
+
+		.home-welcome-toast__title {
+			color: var(--dialogue-muted);
+			font-size: 0.78rem;
+			font-weight: 500;
+		}
+
+		.home-welcome-toast__message {
+			display: none;
+		}
+
+		.home-welcome-toast__close {
+			top: 50%;
+			right: 0;
+			width: 44px;
+			height: 44px;
+			color: var(--dialogue-muted);
+			transform: translateY(-50%);
+		}
+
+		.home-welcome-toast__close:focus-visible {
+			outline: 2px solid var(--dialogue-blue);
+			outline-offset: -4px;
 		}
 	}
 
@@ -159,6 +237,10 @@ const { enabled, url, timeoutMs, sessionKey, delayMs, visibleMs } =
 		.home-welcome-toast {
 			transition: opacity 120ms linear;
 			transform: none;
+		}
+
+		.home-welcome-toast[data-placement="mobile"] {
+			transform: translateX(-50%);
 		}
 	}
 </style>
@@ -211,6 +293,8 @@ const { enabled, url, timeoutMs, sessionKey, delayMs, visibleMs } =
 		private request: AbortController | null = null;
 
 		connectedCallback() {
+			const mobile = window.matchMedia("(max-width: 768px)").matches;
+			if ((this.dataset.placement === "mobile") !== mobile) return;
 			const sessionKey = this.dataset.sessionKey || "welcome_seen";
 			// 同一次会话只看一次：先占位，避免首页来回切换时反复弹
 			if (sessionStorage.getItem(sessionKey)) return;
@@ -240,10 +324,17 @@ const { enabled, url, timeoutMs, sessionKey, delayMs, visibleMs } =
 			const siteTitle = this.dataset.siteTitle || "";
 
 			if (title) {
-				title.textContent = `${greetingFor(new Date().getHours())}，欢迎来到 ${siteTitle}`;
+				const greeting = greetingFor(new Date().getHours());
+				title.textContent = this.dataset.placement === "mobile"
+					? `${greeting}，欢迎来坐坐。`
+					: `${greeting}，欢迎来到 ${siteTitle}`;
 			}
 
 			this.dataset.state = "visible";
+			if (this.dataset.placement === "mobile") {
+				this.closeTimer = window.setTimeout(() => this.close(), 4800);
+				return;
+			}
 
 			const locationUrl = this.dataset.locationUrl;
 			const location = locationUrl ? await this.fetchLocation(locationUrl) : "";

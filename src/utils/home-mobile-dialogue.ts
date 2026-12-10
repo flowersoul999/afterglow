@@ -2,14 +2,14 @@
  * 移动端首页（HomeMobile）的对话框控制器。
  *
  * 桌面首屏那套角色气泡是「贴纸 + 想法泡泡」的版式，搬不上手机：左下角角色会和
- * 底部 Dock 抢位置。手机端改用截图里的窗口式对话框 —— 名牌页签 + 三个圆钮 +
- * 逐字打印的正文 + 右下「下一句」，整块放在简介下方，不遮统计与 Dock。
+ * 底部 Dock 抢位置。手机端使用缎带名牌、可点击的打字正文与底部工具栏，
+ * 整块放在简介下方，不遮统计与 Dock。
  *
- * 文案与节奏全部复用 `homeConfig.hero.dialogue`：`lines` 提供台词，`speakers.host`
- * 提供名牌，`typingSpeed` / `autoDelay` 控制打字与自动播放停顿，不新增配置项。
+ * 文案与节奏取自 `homeConfig.hero.dialogue`：`mobileLines` 优先、`lines` 回退，`speakers.host`
+ * 提供名牌，`typingSpeed` / `autoDelay` 控制打字与自动播放停顿。
  *
  * 行为约定：
- * - 点「下一句」：正在打字则先补全当前句，已打完则切下一句（末句后回到首句）；
+ * - 点正文或「下一句」：正在打字则先补全当前句，已打完则切下一句（末句后回到首句）；
  * - 点播放/暂停：自动播放开关，暂停后停在当前句，不打断已排队的定时器；
  * - 点关闭：整块收起，再点头像重新展开（从头播当前句）；
  * - 点分享：优先系统分享面板，不支持时复制链接并短暂改写按钮文案；
@@ -65,19 +65,26 @@ export function initHomeMobileDialogue(root: HTMLElement): () => void {
 	let index = 0;
 	/** 当前句拆成字素，避免 emoji / 组合字被切开 */
 	let glyphs: string[] = [];
+	let glyphNodes: HTMLSpanElement[] = [];
 	let typedCount = 0;
 	let isAuto = false;
 	let isOpen = panel.dataset.open !== "false";
 	let typingTimer = 0;
 	let holdTimer = 0;
 	let feedbackTimer = 0;
+	let transitionTimer = 0;
+	const graphemes = new Intl.Segmenter("zh-CN", { granularity: "grapheme" });
+	const words = new Intl.Segmenter("zh-CN", { granularity: "word" });
 
 	/** 清掉所有排队中的定时器：切句、收起、卸载都要走这里，否则会叠加打字 */
 	const clearTimers = () => {
 		window.clearInterval(typingTimer);
 		window.clearTimeout(holdTimer);
+		window.clearTimeout(transitionTimer);
 		typingTimer = 0;
 		holdTimer = 0;
+		transitionTimer = 0;
+		delete panel.dataset.exiting;
 	};
 
 	const resetNextLabel = () => {
@@ -91,39 +98,87 @@ export function initHomeMobileDialogue(root: HTMLElement): () => void {
 		window.clearTimeout(holdTimer);
 		if (!isAuto || !isOpen || reducedMotion.matches) return;
 		holdTimer = window.setTimeout(() => {
-			index = (index + 1) % lines.length;
-			typeLine();
+			advanceLine();
 		}, autoDelay);
+	};
+
+	const revealGlyph = (instant = false) => {
+		const node = glyphNodes[typedCount];
+		if (!node) return;
+		if (instant) node.style.animation = "none";
+		node.classList.add("is-revealed");
+		typedCount += 1;
 	};
 
 	const finishTyping = () => {
 		window.clearInterval(typingTimer);
 		typingTimer = 0;
-		textNode.textContent = glyphs.join("");
-		typedCount = glyphs.length;
+		while (typedCount < glyphs.length) revealGlyph(true);
 		delete panel.dataset.typing;
 		scheduleAutoAdvance();
 	};
 
 	const typeLine = () => {
 		clearTimers();
-		glyphs = Array.from(lines[index] ?? "");
+		const line = lines[index] ?? "";
+		glyphs = [];
+		glyphNodes = [];
 		typedCount = 0;
 		panel.dataset.lineIndex = String(index);
+		textNode.closest("button")?.setAttribute("aria-label", line);
+		const fragment = document.createDocumentFragment();
+		let wordNode: HTMLSpanElement | null = null;
+		// 按词分组，句末标点跟着前一个词，避免逐字动画让逗号掉到行首。
+		for (const part of words.segment(line)) {
+			if (!wordNode || part.isWordLike || !/^[\p{P}\s]+$/u.test(part.segment)) {
+				wordNode = document.createElement("span");
+				wordNode.className = "home-mobile-dialogue__word";
+				fragment.append(wordNode);
+			}
+			for (const { segment } of graphemes.segment(part.segment)) {
+				const node = document.createElement("span");
+				node.className = "home-mobile-dialogue__glyph";
+				node.textContent = segment;
+				node.setAttribute("aria-hidden", "true");
+				node.style.setProperty(
+					"--glyph-delay",
+					`${(glyphs.length % 7) * 12}ms`,
+				);
+				node.style.setProperty(
+					"--glyph-tilt",
+					`${((glyphs.length % 5) - 2) * 3}deg`,
+				);
+				wordNode.append(node);
+				glyphs.push(segment);
+				glyphNodes.push(node);
+			}
+		}
+		textNode.replaceChildren(fragment);
 		if (reducedMotion.matches || typingSpeed <= 0) {
-			textNode.textContent = glyphs.join("");
-			typedCount = glyphs.length;
-			delete panel.dataset.typing;
-			scheduleAutoAdvance();
+			finishTyping();
 			return;
 		}
-		textNode.textContent = "";
 		panel.dataset.typing = "true";
 		typingTimer = window.setInterval(() => {
-			typedCount += 1;
-			textNode.textContent = glyphs.slice(0, typedCount).join("");
+			revealGlyph();
 			if (typedCount >= glyphs.length) finishTyping();
 		}, typingSpeed);
+	};
+
+	const advanceLine = () => {
+		if (transitionTimer) return;
+		clearTimers();
+		const next = () => {
+			index = (index + 1) % lines.length;
+			typeLine();
+		};
+		if (reducedMotion.matches) {
+			next();
+			return;
+		}
+		for (const node of glyphNodes) node.style.removeProperty("animation");
+		panel.dataset.exiting = "true";
+		transitionTimer = window.setTimeout(next, 310);
 	};
 
 	const showNext = () => {
@@ -132,8 +187,7 @@ export function initHomeMobileDialogue(root: HTMLElement): () => void {
 			finishTyping();
 			return;
 		}
-		index = (index + 1) % lines.length;
-		typeLine();
+		advanceLine();
 	};
 
 	const setOpen = (open: boolean) => {
@@ -221,7 +275,10 @@ export function initHomeMobileDialogue(root: HTMLElement): () => void {
 	reducedMotion.addEventListener(
 		"change",
 		() => {
-			if (reducedMotion.matches && isOpen) finishTyping();
+			if (reducedMotion.matches && isOpen) {
+				clearTimers();
+				finishTyping();
+			}
 		},
 		{ signal },
 	);
@@ -241,6 +298,7 @@ export function initHomeMobileDialogue(root: HTMLElement): () => void {
 		avatarToggle?.setAttribute("aria-expanded", "true");
 		textNode.textContent = "";
 		glyphs = [];
+		glyphNodes = [];
 		typedCount = 0;
 		index = 0;
 	};

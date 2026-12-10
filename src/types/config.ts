@@ -495,6 +495,8 @@ export type HeroDialogueConfig = {
 	autoDelay?: number;
 	/** 气泡台词，按顺序弹出（参考站版式） */
 	lines?: string[];
+	/** 手机端独立台词；未配置时沿用桌面气泡台词 */
+	mobileLines?: string[];
 };
 
 export type HeroMosaicInitialTile = {

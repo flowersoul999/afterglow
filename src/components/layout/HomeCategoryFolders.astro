@@ -1,0 +1,44 @@
+---
+import CoverImage from "@components/common/CoverImage.astro";
+import Icon from "@components/common/Icon.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import type { CoverImageSource } from "@/types/cover-image";
+
+interface Props {
+	folders: {
+		name: string;
+		count: number;
+		href: string;
+		items: { title: string; href: string; cover: CoverImageSource | null }[];
+	}[];
+}
+const { folders } = Astro.props;
+---
+
+<div class="category-folders">
+	{folders.map((folder) => (
+		<details class="category-folder" name="home-category-folder">
+			<summary class="category-folder__handle">
+				<div class="category-folder__object" aria-hidden="true">
+					<span class="category-folder__back"></span>
+					{folder.items.map((item, i) => (
+						<div class="category-folder__sheet" style={`--sheet:${i}`}>
+							{item.cover ? <CoverImage src={item.cover.src} alt="" loading="lazy" class="category-folder__image" /> : <span class="category-folder__paper">{item.title}</span>}
+						</div>
+					))}
+					<span class="category-folder__front">
+						<span class="category-folder__name">{folder.name.split("/").at(-1)}</span>
+						<span class="category-folder__count">{folder.count} {i18n(I18nKey.postsCount)}</span>
+						<span class="category-folder__toggle"><Icon name="material-symbols:add-rounded" is:inline /></span>
+					</span>
+				</div>
+				<span class="sr-only">{folder.name} · {folder.count}</span>
+			</summary>
+			<div class="category-folder__content">
+				{folder.items.map((item) => <a class="category-folder__post" href={item.href}>{item.title}<span aria-hidden="true"><Icon name="material-symbols:arrow-outward-rounded" is:inline /></span></a>)}
+				<a class="category-folder__all" href={folder.href}>{i18n(I18nKey.viewAll)}<span aria-hidden="true"><Icon name="material-symbols:arrow-forward-rounded" is:inline /></span></a>
+			</div>
+		</details>
+	))}
+</div>

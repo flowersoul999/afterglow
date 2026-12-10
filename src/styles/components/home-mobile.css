@@ -46,6 +46,11 @@
 	width: 100%;
 }
 
+/* 小剧场加入首屏后收紧顶部留白，给统计和底部导航留出空间。 */
+.home-mobile-hero:has(.pixel-day--compact) .home-mobile-hero__main {
+	margin-top: clamp(2rem, 8svh, 4.5rem);
+}
+
 /* —— 头像：旋转彩色描边环 + 上班状态胶囊 —— */
 
 .home-mobile-hero__avatar-wrap {
@@ -193,91 +198,116 @@
 	opacity: 0.9;
 }
 
-/* —— 对话框：名牌页签 + 三个圆钮 + 打字正文 + 右下「下一句」 —— */
-
+/* —— 缎带对话框：柔粉名牌、可点击正文、底部工具栏 —— */
 .home-mobile-dialogue {
+	--dialogue-surface: oklch(0.985 0.012 75);
+	--dialogue-ink: oklch(0.37 0.045 350);
+	--dialogue-muted: oklch(0.47 0.045 350);
+	--dialogue-accent: oklch(0.57 0.105 355);
+	--dialogue-ribbon: oklch(0.91 0.047 355);
+	--dialogue-border: oklch(0.84 0.05 355);
+	--dialogue-blue: oklch(0.65 0.085 280);
 	position: relative;
-	/* 固定基准宽 + max-width 兜底：用 min(100%, 21rem) 会在收缩的 flex 列里
-	   解析成 max-content，窄屏（320）直接横向溢出 */
+	display: grid;
+	grid-template-columns: 1fr auto;
 	width: 21rem;
 	max-width: 100%;
-	margin: 1.4rem auto 0.1rem;
-	padding: 1.2rem 1rem 0.85rem;
-	border: 1px solid color-mix(in oklch, var(--deep-text) 22%, transparent);
-	border-radius: 1.1rem;
-	background: color-mix(in oklch, var(--float-panel-bg) 92%, transparent);
-	box-shadow: 0 16px 38px color-mix(in oklch, var(--deep-text) 16%, transparent);
-	backdrop-filter: blur(16px) saturate(1.1);
-	-webkit-backdrop-filter: blur(16px) saturate(1.1);
+	margin: 5rem auto 0.1rem;
+	padding: 1.2rem 0.8rem 0.05rem;
+	border: 1px solid var(--dialogue-border);
+	border-radius: 0.65rem 1.25rem 1.25rem;
+	background: var(--dialogue-surface);
+	box-shadow: 0 8px 24px color-mix(in oklch, var(--dialogue-accent) 9%, transparent),
+		inset 0 0 0 4px color-mix(in oklch, var(--dialogue-ribbon) 28%, transparent);
 	text-align: left;
 }
 
-/* 收起时整块让位，不留下空白凹槽；再点头像重新展开 */
+:root.dark .home-mobile-dialogue {
+	--dialogue-surface: oklch(0.24 0.025 325);
+	--dialogue-ink: oklch(0.94 0.018 65);
+	--dialogue-muted: oklch(0.78 0.035 350);
+	--dialogue-accent: oklch(0.8 0.085 355);
+	--dialogue-ribbon: oklch(0.36 0.055 350);
+	--dialogue-border: oklch(0.5 0.06 350);
+	--dialogue-blue: oklch(0.77 0.075 280);
+}
+
 .home-mobile-dialogue[data-open="false"] {
 	display: none;
 }
 
-/* 名牌：骑在卡片左上角的上边框上，深底浅字 */
 .home-mobile-dialogue__tab {
 	position: absolute;
-	top: -0.78rem;
-	left: 0.9rem;
+	top: -0.85rem;
+	left: 1rem;
 	display: inline-flex;
 	align-items: center;
-	gap: 0.3rem;
-	padding: 0.18rem 0.6rem;
-	border-radius: 0.55rem;
-	background: var(--deep-text);
-	color: var(--page-bg);
-	font-size: 0.7rem;
-	font-weight: 800;
+	gap: 0.65rem;
+	min-width: 5.5rem;
+	padding: 0.3rem 1rem 0.3rem 0.8rem;
+	border: 1px solid var(--dialogue-border);
+	border-radius: 0.4rem 0.4rem 0.65rem 0.4rem;
+	background: var(--dialogue-ribbon);
+	color: var(--dialogue-ink);
+	font-size: 0.8rem;
+	font-weight: 700;
 	line-height: 1.5;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.04em;
+	transform: rotate(-2deg);
+}
+
+.home-mobile-dialogue__tab::after {
+	content: "";
+	position: absolute;
+	right: -0.45rem;
+	top: 0.2rem;
+	width: 0.6rem;
+	height: 1.25rem;
+	background: var(--dialogue-border);
+	clip-path: polygon(0 0, 100% 0, 65% 50%, 100% 100%, 0 100%);
 }
 
 .home-mobile-dialogue__star {
-	font-size: 0.62rem;
-	opacity: 0.85;
+	color: var(--dialogue-blue);
+	font-size: 0.75rem;
 }
 
-/* 三个圆钮：分享 / 自动播放 / 收起，压在右上角边框上 */
 .home-mobile-dialogue__tools {
-	position: absolute;
-	top: -0.82rem;
-	right: 0.75rem;
 	display: flex;
-	gap: 0.38rem;
+	align-items: center;
+	gap: 0.25rem;
 }
 
 .home-mobile-dialogue__tool {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 1.6rem;
-	height: 1.6rem;
+	width: 2.75rem;
+	height: 2.75rem;
+	min-width: 44px;
+	min-height: 44px;
+	flex-shrink: 0;
 	padding: 0;
-	border: 1px solid color-mix(in oklch, var(--deep-text) 18%, transparent);
-	border-radius: 50%;
-	background: color-mix(in oklch, var(--page-bg) 82%, transparent);
-	backdrop-filter: blur(8px);
-	color: var(--deep-text);
+	border: 0;
+	border-radius: 0.5rem;
+	background: transparent;
+	color: var(--dialogue-muted);
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
-	transition:
-		transform 160ms ease,
-		background-color 160ms ease;
+	transition: background-color 160ms ease, color 160ms ease;
 }
 
 .home-mobile-dialogue__tool svg {
-	width: 0.85rem;
-	height: 0.85rem;
+	width: 0.95rem;
+	height: 0.95rem;
 }
 
-.home-mobile-dialogue__tool:active {
-	transform: scale(0.88);
+.home-mobile-dialogue__tool:active,
+.home-mobile-dialogue__tool[aria-pressed="true"] {
+	background: var(--dialogue-ribbon);
+	color: var(--dialogue-ink);
 }
 
-/* 播放 / 暂停双图标，只显示没在用的那个 */
 .home-mobile-dialogue__icon-pause,
 .home-mobile-dialogue[data-auto="true"] .home-mobile-dialogue__icon-play {
 	display: none;
@@ -288,55 +318,94 @@
 }
 
 .home-mobile-dialogue__text {
-	min-height: 3.05rem;
-	margin: 0 0 1.15rem;
-	font-size: 0.95rem;
-	font-weight: 700;
-	line-height: 1.6;
-	letter-spacing: 0.01em;
-	color: var(--deep-text);
+	grid-column: 1 / -1;
+	display: block;
+	width: 100%;
+	min-height: 2.05rem;
+	margin: 0;
+	padding: 0.4rem 0.35rem 0;
+	margin-top: -0.4rem;
+	border: 0;
+	border-radius: 0.35rem;
+	background: transparent;
+	font: inherit;
+	font-size: 1rem;
+	font-weight: 500;
+	line-height: 1.65;
+	letter-spacing: 0.025em;
+	color: var(--dialogue-ink);
+	text-align: left;
 	text-wrap: pretty;
+	cursor: pointer;
+	overflow: clip;
 }
 
-/* 打字节拍上的光标，只在 data-typing 期间出现 */
-.home-mobile-dialogue[data-typing="true"] .home-mobile-dialogue__text::after {
-	content: "";
+.home-mobile-dialogue__word {
 	display: inline-block;
-	width: 0.07em;
-	height: 0.95em;
-	margin-left: 0.12em;
-	background: currentColor;
-	vertical-align: -0.1em;
-	animation: home-mobile-caret 900ms steps(1, end) infinite;
+	white-space: nowrap;
+}
+
+.home-mobile-dialogue__glyph {
+	display: inline-block;
+	visibility: hidden;
+	white-space: pre;
+}
+
+.home-mobile-dialogue__glyph.is-revealed {
+	visibility: visible;
+	animation: home-mobile-glyph-land 580ms both;
+}
+
+.home-mobile-dialogue[data-exiting="true"] .home-mobile-dialogue__glyph {
+	animation: home-mobile-glyph-drop 220ms var(--glyph-delay) both;
+}
+
+@keyframes home-mobile-glyph-land {
+	0% { opacity: 0; transform: translateY(-0.55em) rotate(-4deg); }
+	24% { opacity: 1; transform: translateY(-0.3em) rotate(2deg); }
+	48% { transform: translateY(-0.42em) rotate(-1deg); }
+	78% { transform: translateY(0.08em); }
+	100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes home-mobile-glyph-drop {
+	0% { opacity: 1; transform: translateY(0); }
+	30% { opacity: 1; transform: translateY(-0.12em); }
+	100% { opacity: 0; transform: translateY(1.25em) rotate(var(--glyph-tilt)); }
 }
 
 .home-mobile-dialogue__next {
-	position: absolute;
-	right: 0.85rem;
-	bottom: 0.5rem;
 	display: inline-flex;
 	align-items: center;
-	gap: 0.1rem;
-	min-height: 1.7rem;
-	padding: 0.32rem 0.1rem;
+	justify-content: flex-end;
+	gap: 0.4rem;
+	min-width: 5.5rem;
+	min-height: max(2.75rem, 44px);
+	padding: 0 0.35rem 0 0.5rem;
 	border: 0;
 	background: transparent;
-	font-size: 0.72rem;
-	font-weight: 700;
-	letter-spacing: 0.05em;
-	color: var(--content-meta);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	color: var(--dialogue-muted);
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 }
 
 .home-mobile-dialogue__next svg {
-	width: 0.7rem;
-	height: 0.7rem;
-	opacity: 0.75;
+	width: 0.65rem;
+	height: 0.65rem;
+	fill: var(--dialogue-accent);
+	stroke: none;
 }
 
 .home-mobile-dialogue__next:active {
-	opacity: 0.6;
+	color: var(--dialogue-accent);
+}
+
+.home-mobile-dialogue button:focus-visible {
+	outline: 2px solid var(--dialogue-blue);
+	outline-offset: 2px;
 }
 
 .home-mobile-hero__foot {
@@ -781,7 +850,8 @@
 	.home-mobile-hero__avatar-wrap,
 	.home-mobile-hero__avatar-ring,
 	.home-mobile-hero__avatar-dot,
-	.home-mobile-dialogue[data-typing="true"] .home-mobile-dialogue__text::after {
+	.home-mobile-dialogue__glyph.is-revealed,
+	.home-mobile-dialogue[data-exiting="true"] .home-mobile-dialogue__glyph {
 		animation: none;
 	}
 
