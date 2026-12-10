@@ -1,0 +1,118 @@
+<div id="jojo-motion">
+<style>
+#jojo-motion{--bg:var(--background);--ink:var(--foreground);--paper:var(--card);--line:var(--border);--sub:var(--muted-foreground);--blue:var(--blue);--purple:var(--purple);--orange:var(--orange);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--ink)}
+#jojo-motion *{box-sizing:border-box}
+#jojo-motion button{font:inherit;cursor:pointer}
+#jojo-motion .stage{position:relative;height:760px;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:radial-gradient(circle at 50% 52%,color-mix(in oklab,var(--blue) 28%,var(--bg)),transparent 45%),radial-gradient(circle at 88% 10%,color-mix(in oklab,var(--purple) 16%,transparent),transparent 35%),var(--bg);isolation:isolate}
+#jojo-motion .stage:before{position:absolute;inset:0;background-image:radial-gradient(color-mix(in oklab,var(--ink) 23%,transparent) .6px,transparent .6px);background-size:22px 22px;opacity:.27;content:"";pointer-events:none}
+#jojo-motion .rail{position:absolute;top:0;left:0;bottom:0;z-index:4;display:flex;flex-direction:column;width:76px;padding:20px 12px;border-right:1px solid var(--line);background:color-mix(in oklab,var(--paper) 78%,transparent);backdrop-filter:blur(18px)}
+#jojo-motion .mark{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 29px;border-radius:16px;background:var(--ink);color:var(--paper);font-size:23px;font-weight:700;box-shadow:0 7px 0 color-mix(in oklab,var(--blue) 50%,transparent)}
+#jojo-motion .rail button{display:grid;place-items:center;width:46px;height:46px;margin:3px auto;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--sub)}
+#jojo-motion .rail button.active{border-color:var(--line);background:var(--paper);color:var(--blue);box-shadow:0 5px 18px color-mix(in oklab,var(--ink) 10%,transparent)}
+#jojo-motion .rail button i{width:19px;height:19px}
+#jojo-motion .rail-spacer{flex:1}
+#jojo-motion .rail .user{display:grid;place-items:center;width:43px;height:43px;margin:auto;border:2px solid var(--paper);border-radius:50%;background:var(--orange);color:var(--ink);font-size:12px;font-weight:800}
+#jojo-motion .scene{position:absolute;inset:0 0 0 76px;overflow:hidden;transition:filter .5s,transform .6s}
+#jojo-motion .scene.dimmed{filter:blur(7px) brightness(.8);transform:scale(.98)}
+#jojo-motion .top{position:absolute;top:22px;right:27px;left:30px;z-index:2;display:flex;align-items:center;justify-content:space-between}
+#jojo-motion .wordmark{font-size:12px;font-weight:900;letter-spacing:.2em}
+#jojo-motion .top-right{display:flex;align-items:center;gap:8px}
+#jojo-motion .top-right .queue-trigger{padding:7px 12px;border:1px solid var(--line);border-radius:100px;background:color-mix(in oklab,var(--paper) 72%,transparent);color:var(--sub);font-size:10px}
+#jojo-motion .top-right button{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink)}
+#jojo-motion .top-right i{width:15px;height:15px}
+#jojo-motion .hero{position:absolute;top:96px;left:6%;z-index:2;max-width:330px}
+#jojo-motion .eyebrow{display:flex;align-items:center;gap:9px;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:.19em}
+#jojo-motion .eyebrow:before{width:22px;height:1px;background:currentColor;content:""}
+#jojo-motion h1{margin:12px 0 10px;font-size:clamp(35px,5vw,61px);line-height:1.04;letter-spacing:-.09em;font-weight:900}
+#jojo-motion h1 em{display:block;color:var(--blue);font-style:normal}
+#jojo-motion .hero p{max-width:260px;color:var(--sub);font-size:11px;line-height:1.65}
+#jojo-motion .hero button{display:flex;align-items:center;gap:9px;margin-top:18px;padding:11px 16px;border:1px solid var(--ink);border-radius:100px;background:var(--ink);color:var(--paper);font-size:11px;font-weight:700;box-shadow:5px 5px 0 color-mix(in oklab,var(--orange) 75%,transparent);transition:transform .25s}
+#jojo-motion .hero button:hover{transform:translate(2px,2px)}
+#jojo-motion .hero button i{width:15px;height:15px}
+#jojo-motion .orbit{position:absolute;top:42px;right:4%;width:52%;aspect-ratio:1;max-width:520px;border:1px solid color-mix(in oklab,var(--blue) 35%,transparent);border-radius:50%;animation:jm-breathe 8s ease-in-out infinite}
+#jojo-motion .orbit:before,#jojo-motion .orbit:after{position:absolute;inset:13%;border:1px dashed color-mix(in oklab,var(--purple) 48%,transparent);border-radius:50%;content:""}
+#jojo-motion .orbit:after{inset:31%;border-style:solid;opacity:.7}
+#jojo-motion .planet{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:160px;height:160px;border-radius:48% 52% 44% 56%;background:radial-gradient(circle at 30% 30%,color-mix(in oklab,var(--paper) 75%,var(--blue)),color-mix(in oklab,var(--blue) 68%,var(--purple)));box-shadow:inset -20px -20px 40px color-mix(in oklab,var(--purple) 35%,transparent),0 35px 70px color-mix(in oklab,var(--blue) 35%,transparent);transform:translate(-50%,-50%);animation:jm-float 6s ease-in-out infinite;color:var(--paper);font-size:52px;text-shadow:0 5px 15px color-mix(in oklab,var(--ink) 24%,transparent)}
+#jojo-motion .orbit-word{position:absolute;top:51%;left:50%;width:230px;text-align:center;transform:translate(-50%,85px);font-size:10px;font-weight:800;letter-spacing:.23em}
+#jojo-motion .float-card{position:absolute;z-index:2;display:flex;flex-direction:column;justify-content:space-between;width:178px;height:124px;padding:14px;border:1px solid color-mix(in oklab,var(--ink) 35%,var(--line));border-radius:10px;background:color-mix(in oklab,var(--paper) 83%,transparent);backdrop-filter:blur(18px);box-shadow:0 15px 35px color-mix(in oklab,var(--ink) 12%,transparent);text-align:left;transition:transform .35s,box-shadow .35s;animation:jm-enter .8s both}
+#jojo-motion .float-card:hover{transform:translateY(-10px) rotate(0deg);box-shadow:0 25px 45px color-mix(in oklab,var(--ink) 18%,transparent)}
+#jojo-motion .float-card .index{color:var(--blue);font-size:10px;font-weight:800;letter-spacing:.16em}
+#jojo-motion .float-card strong{font-size:14px;line-height:1.3;letter-spacing:-.04em}
+#jojo-motion .float-card small{color:var(--sub);font-size:9px}
+#jojo-motion .card-a{top:145px;right:7%;transform:rotate(7deg);animation-delay:.25s}
+#jojo-motion .card-b{top:340px;right:26%;transform:rotate(-8deg);animation-delay:.42s}
+#jojo-motion .card-c{top:396px;right:2%;transform:rotate(5deg);animation-delay:.58s}
+#jojo-motion .ticker{position:absolute;right:0;bottom:0;left:0;z-index:2;display:flex;align-items:center;gap:20px;height:40px;overflow:hidden;border-top:1px solid var(--ink);background:color-mix(in oklab,var(--orange) 55%,var(--paper));font-size:10px;font-weight:800;letter-spacing:.13em;white-space:nowrap}
+#jojo-motion .ticker span{flex:none;animation:jm-ticker 20s linear infinite}
+#jojo-motion .dock{position:absolute;bottom:62px;left:6%;z-index:2;display:flex;align-items:center;gap:11px;color:var(--sub);font-size:10px}
+#jojo-motion .dock b{color:var(--ink);font-size:16px}
+#jojo-motion .sheet{position:absolute;top:50%;left:50%;z-index:8;width:min(580px,calc(100% - 115px));max-height:calc(100% - 72px);overflow:auto;padding:30px;border:1px solid var(--ink);border-radius:16px;background:var(--paper);box-shadow:12px 14px 0 color-mix(in oklab,var(--blue) 35%,transparent),0 30px 90px color-mix(in oklab,var(--ink) 30%,transparent);opacity:0;pointer-events:none;transform:translate(-50%,-43%) scale(.88) rotate(-4deg);transition:opacity .35s,transform .5s cubic-bezier(.2,1.3,.4,1)}
+#jojo-motion .sheet.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+#jojo-motion .sheet-head{display:flex;align-items:center;justify-content:space-between}
+#jojo-motion .sheet-label{color:var(--blue);font-size:10px;font-weight:800;letter-spacing:.15em}
+#jojo-motion .sheet-close{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink)}
+#jojo-motion .sheet-close i{width:15px;height:15px}
+#jojo-motion .sheet h2{margin:18px 0 8px;font-size:30px;line-height:1.2;letter-spacing:-.06em}
+#jojo-motion .sheet p{color:var(--sub);font-size:11px}
+#jojo-motion .sheet-line{height:1px;margin:20px 0;background:var(--line)}
+#jojo-motion .sheet textarea{width:100%;height:170px;padding:15px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:11px/1.8 ui-monospace,monospace;resize:vertical}
+#jojo-motion .sheet-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--sub);font-size:10px}
+#jojo-motion .sheet-foot button{padding:10px 14px;border:0;border-radius:7px;background:var(--ink);color:var(--paper);font-size:11px}
+#jojo-motion .queue{position:absolute;top:0;right:0;bottom:0;z-index:9;width:min(340px,calc(100% - 76px));padding:26px;border-left:1px solid var(--ink);background:var(--paper);box-shadow:-25px 0 60px color-mix(in oklab,var(--ink) 18%,transparent);transform:translateX(110%);transition:transform .55s cubic-bezier(.2,.9,.3,1)}
+#jojo-motion .queue.open{transform:translateX(0)}
+#jojo-motion .queue-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+#jojo-motion .queue-head strong{font-size:22px;letter-spacing:-.05em}
+#jojo-motion .queue-head button{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink)}
+#jojo-motion .queue-head i{width:14px;height:14px}
+#jojo-motion .queue-item{margin-bottom:10px;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+#jojo-motion .queue-item small{display:block;margin-bottom:6px;color:var(--blue);font-size:9px;font-weight:800;letter-spacing:.1em}
+#jojo-motion .queue-item b{font-size:12px}
+#jojo-motion .queue-item p{margin:5px 0 0;color:var(--sub);font-size:10px}
+#jojo-motion .queue-submit{width:100%;margin-top:13px;padding:12px;border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--paper);font-size:11px;font-weight:750}
+#jojo-motion .queue-note{margin-top:10px;color:var(--sub);font-size:10px;line-height:1.6}
+#jojo-motion .toast{position:absolute;right:24px;bottom:55px;z-index:11;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);box-shadow:0 14px 35px color-mix(in oklab,var(--ink) 15%,transparent);font-size:11px;opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s;pointer-events:none}
+#jojo-motion .toast.show{opacity:1;transform:translateY(0)}
+#jojo-motion .scene.switching .float-card{animation:jm-swap .65s both}
+#jojo-motion .scene.switching .card-b{animation-delay:.06s}
+#jojo-motion .scene.switching .card-c{animation-delay:.12s}
+@keyframes jm-swap{0%{opacity:1;translate:0 0}45%{opacity:0;translate:0 -28px}100%{opacity:1;translate:0 0}}
+#jojo-motion .shutter{position:absolute;top:0;bottom:0;z-index:10;width:50%;background:var(--ink);pointer-events:none;animation:jm-reveal 1.1s cubic-bezier(.65,0,.2,1) forwards}
+#jojo-motion .shutter.left{left:0;transform-origin:left}
+#jojo-motion .shutter.right{right:0;transform-origin:right}
+@keyframes jm-reveal{0%,20%{transform:scaleX(1)}100%{transform:scaleX(0)}}@keyframes jm-float{50%{transform:translate(-50%,-54%) rotate(4deg)}}@keyframes jm-breathe{50%{transform:scale(1.045)}}@keyframes jm-enter{from{opacity:0;translate:0 35px}to{opacity:1;translate:0 0}}@keyframes jm-ticker{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#jojo-motion *{animation:none!important;transition:none!important}#jojo-motion .shutter{display:none}}
+@media(max-width:760px){#jojo-motion .stage{height:690px}#jojo-motion .hero{top:95px;left:8%;max-width:75%}#jojo-motion .hero h1{font-size:42px}#jojo-motion .orbit{top:235px;right:-18%;width:85%}#jojo-motion .card-a{top:344px;right:27%}#jojo-motion .card-b{top:465px;right:5%}#jojo-motion .card-c{display:none}#jojo-motion .float-card{width:145px;height:112px}#jojo-motion .dock{display:none}#jojo-motion .top-right .queue-trigger{font-size:0}#jojo-motion .top-right .queue-trigger:after{content:'待提交 2';font-size:10px}}
+</style>
+<div class="stage"><div class="shutter left"></div><div class="shutter right"></div><aside class="rail"><div class="mark">✦</div><button class="active" type="button" data-scene="创作空间" aria-label="创作空间"><i data-lucide="orbit" aria-hidden="true"></i></button><button type="button" data-scene="文章星系" aria-label="文章"><i data-lucide="files" aria-hidden="true"></i></button><button type="button" data-scene="说说星系" aria-label="说说"><i data-lucide="message-circle" aria-hidden="true"></i></button><button type="button" data-scene="访问轨迹" aria-label="统计"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i></button><div class="rail-spacer"></div><div class="user">JO</div></aside><div class="scene"><header class="top"><div class="wordmark">JOJOSTAR　/　后台宇宙</div><div class="top-right"><button class="queue-trigger" type="button">● 今天有 2 条灵感待提交</button><button aria-label="切换场景" type="button" id="jm-switch"><i data-lucide="refresh-cw" aria-hidden="true"></i></button></div></header><div class="hero"><div class="eyebrow">CONTENT UNIVERSE · 001</div><h1>把灵感<br><em>送进星轨。</em></h1><p>每一篇文章都是一颗星。点开一张卡片，继续写下它的故事。</p><button type="button" id="jm-new"><i data-lucide="plus" aria-hidden="true"></i>开始一篇新文章</button></div><div class="orbit"><div class="planet">✦</div><div class="orbit-word">128 颗内容星球 / 持续生长</div></div><button class="float-card card-a" type="button" data-title="把博客做成一座数字花园"><span class="index">01 / 最近编辑</span><strong>把博客做成一座数字花园</strong><small>随笔 · 今天 14:32　↗</small></button><button class="float-card card-b" type="button" data-title="RAG 检索：从切片到重排"><span class="index">02 / 技术手记</span><strong>RAG 检索：从切片到重排</strong><small>AI 与工具 · 11 月 28 日　↗</small></button><button class="float-card card-c" type="button" data-title="博客复利：慢慢写，持续长"><span class="index">03 / 慢慢写</span><strong>博客复利：慢慢写，持续长</strong><small>随笔 · 11 月 21 日　↗</small></button><div class="dock"><b>✳</b> 鼠标移过卡片，点击展开创作页</div><div class="ticker"><span>✦　记录一点想法　　✦　把日常写成故事　　✦　让内容慢慢生长　　✦　记录一点想法　　✦　把日常写成故事　　✦　让内容慢慢生长　　</span><span>✦　记录一点想法　　✦　把日常写成故事　　✦　让内容慢慢生长　　</span></div></div><section class="sheet" role="dialog" aria-modal="true" aria-label="文章编辑概念" aria-hidden="true"><div class="sheet-head"><span class="sheet-label">JOJOSTAR / 创作页 001</span><button class="sheet-close" type="button" aria-label="关闭编辑页"><i data-lucide="x" aria-hidden="true"></i></button></div><h2 id="jm-title">把博客做成一座数字花园</h2><p>随笔 / 个人思考　·　草稿已自动保存</p><div class="sheet-line"></div><textarea aria-label="正文内容"># 把博客做成一座数字花园
+
+最近重新整理了自己的博客。我希望它像一座会慢慢生长的花园。
+
+文章、随手记录、读过的书，都可以在这里找到自己的位置。
+
+> 写作不是交付，而是持续照看。</textarea><div class="sheet-foot"><span>✦ 灵感正在发光</span><button class="sheet-save" type="button">存入草稿箱 →</button></div></section><aside class="queue" aria-hidden="true"><div class="queue-head"><strong>待提交星袋 ✦</strong><button class="queue-close" type="button" aria-label="关闭待提交队列"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="queue-item"><small>01 / 文章 · 修改</small><b>把博客做成一座数字花园</b><p>刚刚放入草稿箱</p></div><div class="queue-item"><small>02 / 说说 · 新建</small><b>今天也在认真更新博客</b><p>昨天 21:18</p></div><button class="queue-submit" type="button">提交全部内容 ↗</button><p class="queue-note">这只是交互演示，不会写入博客仓库。</p></aside><div class="toast" role="status"></div></div>
+<script>
+const jm=document.getElementById('jojo-motion');const scene=jm.querySelector('.scene');const sheet=jm.querySelector('.sheet');const queue=jm.querySelector('.queue');const toast=jm.querySelector('.toast');
+const defaultBody=jm.querySelector('.sheet textarea').value;let toastTimer;
+const scenes={
+  '创作空间':{line:'把灵感|送进星轨。',intro:'每一篇文章都是一颗星。点开一张卡片，继续写下它的故事。',count:'128 颗内容星球 / 持续生长',cards:[['最近编辑','把博客做成一座数字花园','随笔 · 今天 14:32'],['技术手记','RAG 检索：从切片到重排','AI 与工具 · 11 月 28 日'],['慢慢写','博客复利：慢慢写，持续长','随笔 · 11 月 21 日']]},
+  '文章星系':{line:'把想法|写成宇宙。',intro:'文章按轨道慢慢生长。挑一颗熟悉的星，接着写。',count:'128 篇文章 / 5 个最近编辑',cards:[['随笔','把博客做成一座数字花园','今天 14:32'],['AI 与工具','RAG 检索：从切片到重排','11 月 28 日'],['前端笔记','Vue 表格封装的边界','11 月 16 日']]},
+  '说说星系':{line:'把日常|留在这里。',intro:'灵光一闪和生活碎片，也值得被认真收藏。',count:'46 条日常 / 持续记录',cards:[['今天的碎片','路过一棵很好看的树','今天 09:20'],['昨日心情','今天也在认真更新博客','昨天 21:18'],['随手记录','晚风刚好，想起一首歌','11 月 27 日']]},
+  '访问轨迹':{line:'看看谁|路过花园。',intro:'访问的脚印会聚成一片星云。点开卡片查看这一刻的摘要。',count:'2,486 次近七天访问',cards:[['访问趋势','近七天访问 2,486 次','较前一周增加 12%'],['热门页面','博客首页最受欢迎','本周排行 01'],['访客足迹','来自 18 个地区','持续更新中']]}
+};
+function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200)}
+function openSheet(title,isNew=false){closeQueue();jm.querySelector('#jm-title').textContent=title;jm.querySelector('.sheet textarea').value=isNew?'# '+title+'\n\n从这里写下第一句话……':defaultBody;scene.classList.add('dimmed');sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');jm.querySelector('.sheet-close').focus()}
+function closeSheet(){scene.classList.remove('dimmed');sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')}
+function openQueue(){closeSheet();queue.classList.add('open');queue.setAttribute('aria-hidden','false');jm.querySelector('.queue-close').focus()}
+function closeQueue(){queue.classList.remove('open');queue.setAttribute('aria-hidden','true')}
+function showScene(name){const data=scenes[name];if(!data)return;closeSheet();closeQueue();jm.querySelector('.wordmark').textContent='JOJOSTAR　/　'+name;const [first,second]=data.line.split('|');jm.querySelector('.hero h1').innerHTML=first+'<br><em>'+second+'</em>';jm.querySelector('.hero p').textContent=data.intro;jm.querySelector('.orbit-word').textContent=data.count;scene.classList.remove('switching');void scene.offsetWidth;scene.classList.add('switching');jm.querySelectorAll('.float-card').forEach((card,index)=>{const [label,title,meta]=data.cards[index];card.querySelector('.index').textContent=String(index+1).padStart(2,'0')+' / '+label;card.querySelector('strong').textContent=title;card.querySelector('small').textContent=meta+'　↗';card.dataset.title=title})}
+jm.querySelectorAll('.float-card').forEach(card=>card.addEventListener('click',()=>openSheet(card.dataset.title)));
+jm.querySelector('#jm-new').addEventListener('click',()=>openSheet('新的灵感，正在诞生',true));
+jm.querySelector('.sheet-close').addEventListener('click',closeSheet);
+jm.querySelector('.sheet-save').addEventListener('click',()=>{const title=jm.querySelector('#jm-title').textContent;closeSheet();notify('「'+title+'」已放入待提交队列')});
+jm.querySelector('.queue-trigger').addEventListener('click',openQueue);
+jm.querySelector('.queue-close').addEventListener('click',closeQueue);
+jm.querySelector('.queue-submit').addEventListener('click',()=>notify('这是交互演示，内容不会真正提交'));
+jm.addEventListener('keydown',event=>{if(event.key==='Escape'){closeSheet();closeQueue()}});
+jm.querySelectorAll('.rail button').forEach(button=>button.addEventListener('click',()=>{jm.querySelector('.rail button.active')?.classList.remove('active');button.classList.add('active');showScene(button.dataset.scene)}));
+jm.querySelector('#jm-switch').addEventListener('click',()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;jm.querySelector('.orbit').animate([{transform:'scale(.9) rotate(-8deg)',opacity:.5},{transform:'scale(1) rotate(0deg)',opacity:1}],{duration:650,easing:'cubic-bezier(.2,.9,.3,1)'})});
+</script>

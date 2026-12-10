@@ -1,0 +1,104 @@
+<div id="admin-concept">
+  <style>
+    #admin-concept {--base:var(--background);--surface:var(--card);--ink:var(--foreground);--sub:var(--muted-foreground);--rule:var(--border);--violet:var(--purple);color:var(--ink);font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;}
+    #admin-concept *{box-sizing:border-box}
+    #admin-concept button,#admin-concept input{font:inherit}
+    #admin-concept .frame{display:grid;grid-template-columns:188px minmax(0,1fr);height:720px;overflow:hidden;border:1px solid var(--rule);border-radius:18px;background:var(--base);box-shadow:0 18px 55px color-mix(in oklab,var(--ink) 10%,transparent)}
+    #admin-concept .side{display:flex;flex-direction:column;padding:20px 12px;background:color-mix(in oklab,var(--ink) 90%,var(--base));color:var(--base)}
+    #admin-concept .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 27px;font-size:13px;font-weight:800;letter-spacing:.12em}
+    #admin-concept .brand-mark{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:var(--violet);color:var(--base);font-size:18px}
+    #admin-concept .nav-caption{padding:0 10px 8px;opacity:.48;font-size:10px;letter-spacing:.12em}
+    #admin-concept .nav{display:grid;gap:3px}
+    #admin-concept .nav button{display:flex;align-items:center;gap:10px;width:100%;height:37px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:inherit;text-align:left;opacity:.68;cursor:pointer}
+    #admin-concept .nav button.active{background:color-mix(in oklab,var(--violet) 35%,transparent);opacity:1}
+    #admin-concept .nav button i{width:17px;height:17px}
+    #admin-concept .spacer{flex:1}
+    #admin-concept .draft{padding:13px;border:1px solid color-mix(in oklab,var(--base) 16%,transparent);border-radius:11px;font-size:11px}
+    #admin-concept .draft b{display:block;margin:5px 0;font-size:12px}
+    #admin-concept .draft small{opacity:.58}
+    #admin-concept .account{display:flex;align-items:center;gap:9px;margin-top:12px;padding:14px 6px 0;border-top:1px solid color-mix(in oklab,var(--base) 15%,transparent);font-size:11px}
+    #admin-concept .avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--orange);color:var(--base);font-weight:700}
+    #admin-concept .account small{display:block;opacity:.55}
+    #admin-concept .main{min-width:0;overflow:auto;padding:22px 26px}
+    #admin-concept .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}
+    #admin-concept .crumb{color:var(--sub);font-size:11px}
+    #admin-concept .crumb b{color:var(--ink)}
+    #admin-concept .top-actions{display:flex;gap:7px}
+    #admin-concept .quiet,#admin-concept .primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 11px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);font-size:11px;cursor:pointer}
+    #admin-concept .primary{border-color:var(--violet);background:var(--violet);color:var(--base);font-weight:700}
+    #admin-concept .quiet i,#admin-concept .primary i{width:14px;height:14px}
+    #admin-concept .hero{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:19px}
+    #admin-concept .eyebrow{margin:0 0 6px;color:var(--violet);font-size:10px;font-weight:700;letter-spacing:.1em}
+    #admin-concept h1{margin:0;font-size:28px;line-height:1.2;letter-spacing:-.035em}
+    #admin-concept .hero-copy{margin:7px 0 0;color:var(--sub);font-size:11px}
+    #admin-concept .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+    #admin-concept .metric{min-width:0;padding:13px 14px;border:1px solid var(--rule);border-radius:11px;background:var(--surface)}
+    #admin-concept .metric span{display:block;color:var(--sub);font-size:10px}
+    #admin-concept .metric strong{display:block;margin-top:8px;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}
+    #admin-concept .metric em{color:var(--green);font-size:10px;font-style:normal;font-weight:600}
+    #admin-concept .studio{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:430px;overflow:hidden;border:1px solid var(--rule);border-radius:13px;background:var(--surface)}
+    #admin-concept .list{border-right:1px solid var(--rule)}
+    #admin-concept .list-head{padding:13px;border-bottom:1px solid var(--rule)}
+    #admin-concept .list-head h2{margin:0 0 10px;font-size:13px}
+    #admin-concept .search{display:flex;align-items:center;gap:6px;padding:0 9px;height:32px;border:1px solid var(--rule);border-radius:7px;color:var(--sub)}
+    #admin-concept .search i{width:13px;height:13px}
+    #admin-concept .search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-size:10px}
+    #admin-concept .entries{padding:7px}
+    #admin-concept .entry{display:block;width:100%;padding:10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+    #admin-concept .entry.active{border-color:color-mix(in oklab,var(--violet) 32%,var(--rule));background:color-mix(in oklab,var(--violet) 10%,var(--surface))}
+    #admin-concept .entry b{display:block;overflow:hidden;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+    #admin-concept .entry small{display:block;margin-top:4px;color:var(--sub);font-size:9px}
+    #admin-concept .edit{min-width:0}
+    #admin-concept .edit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+    #admin-concept .file{min-width:0;color:var(--sub);font-size:10px}
+    #admin-concept .file b{display:block;color:var(--ink);font-size:11px}
+    #admin-concept .edit-actions{display:flex;gap:6px}
+    #admin-concept .edit-actions button{height:29px;font-size:10px}
+    #admin-concept .tabs{display:flex;gap:17px;padding:10px 15px;border-bottom:1px solid var(--rule);color:var(--sub);font-size:10px}
+    #admin-concept .tabs b{color:var(--violet)}
+    #admin-concept .form{padding:17px 18px}
+    #admin-concept .form label{display:block;margin-bottom:5px;color:var(--sub);font-size:10px}
+    #admin-concept .title-input{width:100%;padding:0 0 9px;border:0;border-bottom:1px solid var(--rule);outline:0;background:transparent;color:var(--ink);font-size:18px;font-weight:700}
+    #admin-concept .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+    #admin-concept .fields input{width:100%;height:31px;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--ink);font-size:10px}
+    #admin-concept .toolbar{padding:8px;border:1px solid var(--rule);border-bottom:0;border-radius:6px 6px 0 0;color:var(--sub);font-size:10px}
+    #admin-concept .body-text{width:100%;height:130px;padding:10px;border:1px solid var(--rule);border-radius:0 0 6px 6px;background:transparent;color:var(--ink);font:10px/1.65 ui-monospace,monospace;resize:vertical}
+    #admin-concept .status{display:flex;justify-content:space-between;padding:0 18px 13px;color:var(--sub);font-size:9px}
+    #admin-concept .status span:first-child{color:var(--green)}
+    @media(max-width:820px){#admin-concept .frame{grid-template-columns:55px 1fr}#admin-concept .side{padding:15px 7px}#admin-concept .brand{padding:0 4px 22px;font-size:0}#admin-concept .nav-caption,#admin-concept .nav button span,#admin-concept .draft,#admin-concept .account div:last-child{display:none}#admin-concept .nav button{justify-content:center;padding:0}#admin-concept .account{justify-content:center}#admin-concept .main{padding:15px}#admin-concept .metrics{grid-template-columns:repeat(2,1fr)}#admin-concept .studio{grid-template-columns:1fr}#admin-concept .list{border-right:0;border-bottom:1px solid var(--rule)}#admin-concept .entries{display:grid;grid-template-columns:1fr 1fr}#admin-concept .top-actions .quiet{display:none}}
+  </style>
+  <div class="frame">
+    <aside class="side"><div class="brand"><div class="brand-mark">✦</div>JOJOSTAR</div><div class="nav-caption">工作区</div>
+      <nav class="nav" aria-label="内容分类">
+        <button class="active" data-section="文章内容"><i data-lucide="files" aria-hidden="true"></i><span>文章内容</span></button>
+        <button data-section="日常说说"><i data-lucide="message-circle" aria-hidden="true"></i><span>日常说说</span></button>
+        <button data-section="生活状态"><i data-lucide="heart" aria-hidden="true"></i><span>生活状态</span></button>
+        <button data-section="更新日志"><i data-lucide="history" aria-hidden="true"></i><span>更新日志</span></button>
+        <button data-section="访问统计"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>访问统计</span></button>
+      </nav><div class="spacer"></div><div class="draft"><small>草稿箱</small><b>2 条内容待提交</b><small>查看并批量提交 →</small></div><div class="account"><div class="avatar">J</div><div>flowersoul999<small>站长账号 · 已连接</small></div></div>
+    </aside>
+    <div class="main"><header class="top"><div class="crumb">工作区 / <b id="concept-crumb">文章内容</b></div><div class="top-actions"><button class="quiet" type="button"><i data-lucide="refresh-cw" aria-hidden="true"></i>刷新</button><button class="quiet" type="button"><i data-lucide="layers" aria-hidden="true"></i>待提交 2</button><button class="quiet" type="button">回到站点 ↗</button></div></header>
+      <section class="hero"><div><p class="eyebrow">JOJO 的内容工作台</p><h1>下午好，Jojo ✦</h1><p class="hero-copy">今天也来给你的数字花园添点新内容吧。</p></div><button class="primary" type="button"><i data-lucide="plus" aria-hidden="true"></i>写一篇文章</button></section>
+      <section class="metrics" aria-label="内容概览"><div class="metric"><span>已发布文章</span><strong>128</strong></div><div class="metric"><span>本月新增</span><strong>06</strong></div><div class="metric"><span>近七天访问</span><strong>2,486 <em>↗ 12%</em></strong></div><div class="metric"><span>草稿待处理</span><strong>02</strong></div></section>
+      <section class="studio"><div class="list"><div class="list-head"><h2>最近文章　05</h2><label class="search"><i data-lucide="search" aria-hidden="true"></i><input id="concept-search" placeholder="搜索标题或分类" aria-label="搜索标题或分类"></label></div><div class="entries">
+        <button class="entry active" data-title="把博客做成一座数字花园" data-file="digital-garden.md"><b>把博客做成一座数字花园</b><small>今天 14:32 · 随笔</small></button>
+        <button class="entry" data-title="RAG 检索：从切片到重排" data-file="rag-retrieval.md"><b>RAG 检索：从切片到重排</b><small>11 月 28 日 · AI 与工具</small></button>
+        <button class="entry" data-title="博客复利：慢慢写，持续长" data-file="blog-compounding.md"><b>博客复利：慢慢写，持续长</b><small>11 月 21 日 · 随笔</small></button>
+        <button class="entry" data-title="Vue 表格封装的边界" data-file="vue-table.md"><b>Vue 表格封装的边界</b><small>11 月 16 日 · 前端笔记</small></button>
+        <button class="entry" data-title="构建一套更舒服的 AI 工作流" data-file="ai-workflow.md"><b>构建一套更舒服的 AI 工作流</b><small>11 月 8 日 · 工程实践</small></button>
+      </div></div><div class="edit"><div class="edit-head"><div class="file"><b id="concept-file">digital-garden.md</b>src/content/文章/随笔</div><div class="edit-actions"><button class="quiet" type="button">预览</button><button class="primary" type="button">存入草稿箱</button></div></div><div class="tabs"><b>内容编辑</b><span>文章设置</span><span>封面与媒体</span></div><div class="form"><label for="concept-title">文章标题</label><input class="title-input" id="concept-title" value="把博客做成一座数字花园"><div class="fields"><div><label for="concept-cat">分类</label><input id="concept-cat" value="随笔 / 个人思考"></div><div><label for="concept-date">发布时间</label><input id="concept-date" value="2026-12-01 14:32"></div></div><label for="concept-body">正文内容</label><div class="toolbar">B　 I　 H₂　 引用　 链接　 图片　　　　　　　　 Markdown</div><textarea class="body-text" id="concept-body"># 把博客做成一座数字花园
+
+最近重新整理了自己的博客。我希望它像一座会慢慢生长的花园。
+
+## 让内容自然生长
+
+文章、随手记录、读过的书，都可以在这里找到自己的位置。</textarea></div><div class="status"><span>● 草稿已保存</span><span>Markdown · 126 字</span></div></div></section>
+    </div>
+  </div>
+  <script>
+    const root=document.getElementById('admin-concept');
+    root.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{root.querySelector('.nav button.active')?.classList.remove('active');button.classList.add('active');root.querySelector('#concept-crumb').textContent=button.dataset.section;}));
+    root.querySelectorAll('.entry').forEach(button=>button.addEventListener('click',()=>{root.querySelector('.entry.active')?.classList.remove('active');button.classList.add('active');root.querySelector('#concept-title').value=button.dataset.title;root.querySelector('#concept-file').textContent=button.dataset.file;}));
+    root.querySelector('#concept-search').addEventListener('input',event=>root.querySelectorAll('.entry').forEach(button=>button.hidden=!button.textContent.toLowerCase().includes(event.target.value.toLowerCase())));
+  </script>
+</div>

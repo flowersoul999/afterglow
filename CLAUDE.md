@@ -63,8 +63,8 @@ src/
 │   ├── common/          # 跨域共享基础组件 (17)
 │   ├── controls/        # 交互控件：搜索、归档三视图树（ArchivePanel/ArchiveTree）、主题、Dock (8)
 │   ├── editor/          # 站长在线编辑（2026-11-03，11-04 改 GitHub OAuth，11-07 补手机菜单入口）：EditorNavButton 桌面资料卡入口 / EditorMobileMenuEntry 手机导航菜单末项 / EditorLoginModal OAuth 登录 / MomentDrawer 说说抽屉 / EditorRoot 常驻外壳（唯一 import editor.css 的地方） (5)
-│   ├── features/        # 独立功能模块 (26, 含 music-visualizer/、ArticleTtsPlayer.svelte 文章朗读播放器、MusicPlayerWidget.astro 左下角唱片播放器、HomeWelcomeToast.astro 首页欢迎弹窗)
-│   ├── layout/          # 布局组件：Navbar, DynamicIsland(参考站源码 + 本站设置适配), ProfileCardSiteAvatar, Footer(DoodleCrewFooter.svelte), SideBar, HomeHero(参考站版), HeroMosaic, HeroDialogue, HomeBlinds, HomeMobile... + doodle-crew-footer/ (33)
+│   ├── features/        # 独立功能模块 (26, 含 music-visualizer/、ArticleTtsPlayer.svelte 文章朗读播放器、MusicPlayerWidget.astro 左下角唱片播放器、HomeWelcomeToast.astro 首页欢迎弹窗、PixelDay.astro 关于我日常玻璃球)
+│   ├── layout/          # 布局组件：Navbar, DynamicIsland(参考站源码 + 本站设置适配), ProfileCardSiteAvatar, Footer(DoodleCrewFooter.svelte), SideBar, HomeHero(参考站版), HeroMosaic, HeroDialogue, HomeBlinds, HomeMobile, HomeCategoryFolders（分类文件夹）... + doodle-crew-footer/ (34)
 │   ├── misc/            # License, RelatedPosts, SharePoster (3)
 │   ├── moments/         # 动态卡片与评论弹窗
 │   ├── pages/           # 页面级组件：bangumi, books（Bookshelf/BookCard：3D 书本卡片 + 影视页同款胶囊筛选（分类+读过/在读/想读）+ ClientPagination 分页 8/6 本每页，SSR 隐藏非首页防闪烁）, interview（面经列表/详情）, movies-games, music (11)
@@ -99,7 +99,7 @@ src/
 │       guestbook, movies-games/, projects, search,
 │       sponsor, rss, robots.txt, og
 ├── plugins/             # 自定义 remark/rehype 插件 (10)
-├── styles/              # CSS 样式（94 个文件，含 dynamic-island.css 参考站原版 + dynamic-island-local.css 本站适配层）
+├── styles/              # CSS 样式（95 个文件，含 dynamic-island.css 参考站原版 + dynamic-island-local.css 本站适配层）
 │   ├── tokens/          # 设计令牌：colors, breakpoints, animation, z-index
 │   ├── base/            # reset, utilities
 │   ├── components/      # 组件样式
@@ -109,7 +109,7 @@ src/
 │   ├── transitions/     # Swup 过渡动画
 │   └── vendor/          # 第三方覆盖
 ├── types/               # TypeScript 类型：config.ts, bangumi.ts, guestbook-chat.ts
-└── utils/               # 工具函数（103 个文件，含 local-album 本地相册扫描 / changelog / tag-graph / tts-text / umami-client（Umami 分享接口读数封装，后台访问统计看板与首页数据卡片共用）/ visit-client（匿名区县流水上报与后台读取）/ music-player-controller / home-hero-* / home-blinds-* / dynamic-island-controller / island-physics / island-pet / swup-lifecycle 等；旧 navbar-dynamic-island 已删除）
+└── utils/               # 工具函数（103 个文件，含 pixel-day*（剧情与转场模型、人物动作、宠物、世界场景、渲染、控制器及 Node 测试） / local-album 本地相册扫描 / changelog / tag-graph / tts-text / umami-client（Umami 分享接口读数封装，后台访问统计看板与首页数据卡片共用）/ visit-client（匿名区县流水上报与后台读取）/ music-player-controller / home-hero-* / home-blinds-* / dynamic-island-controller / island-physics / island-pet / swup-lifecycle 等；旧 navbar-dynamic-island 已删除）
     ├── 8 个控制器模块   # 见第 10 节
     ├── editor/          # 站长编辑（2026-11-03，11-04 后台化）：github-client.ts（会话 + Contents 读写删 + 列目录，全走 /api 代理）、editor-store.ts（登录态，store 契约）、editor-ui.ts（弹窗开合）、moment-serializer.ts（说说 md 解析/序列化，抽屉专用）、content-serializer.ts（**通用 frontmatter，保序保留**，后台用）、content-repo.ts（列集合/生成路径/撞名重试）、private-client.ts（**私有仓库通道**，`/api/private/*`，「状态」专用）、status-serializer.ts（状态 json ↔ 记录，photos 存相对路径）
     └── 33 个业务工具    # content-utils, category-tree（文件夹即分类，多级 `a/b` 推导 + CategoryNode 树）, date-utils, image-utils, url-utils, tts-text（朗读正文提取）...
@@ -127,7 +127,17 @@ cloudflare-worker/        # ⚠️ 站长登录用的 Cloudflare Worker（2026-1
                           # 站点本身仍是 GitHub Pages 托管，两者互不干扰。说明见第 24 节
 ```
 
-**首页演出链路（2026-11-25 参考站移植）**：首页路由 `[...page].astro` 渲染 `HomeHero → HomeDataLayer → HeroDialogue → HomeBlinds → HomeMobile`；原 `HomeTicker` / `HomeDisplayLayer` 仍保留但不再渲染。视觉参数在 `homeConfig.hero.mosaic/photo/sticker/contact` 与 `homeBlinds`，动画工具在 `utils/home-hero-*` / `utils/home-blinds-*`，生命周期统一走 `utils/home-lifecycle.ts`（依赖新增的 `utils/swup-lifecycle.ts` 与 `types/swup.ts`）。其中 `hero.contact` 是首屏右下角那块手绘熔融字水印，由 `components/layout/HeroContact.astro` 渲染成上下两行自由文本（`platform` 小字行 / `handle` 大字行，标点须写进字符串，组件不补冒号），2026-11-26 已从「B站：jojo」改为站内 slogan；`HomeDataLayer` 里 `link.name === hero.contact.platform` 那处匹配是历史遗留（links 里 B 站叫 `Bilibili`，从来就没匹配上，一直 fallback 到第一个链接），改文案不影响它。顶部胶囊音乐面样式在 `styles/layout/navbar-dynamic-island.css`：音乐面与导航菜单必须互斥，`#navbar[data-di-face="music"]` 时导航 `position: absolute` 让位，否则歌名会和菜单文字叠在一起。左下角播放器 UI / 引擎 / 控制器 / 样式分别对应 `features/MusicPlayerWidget.astro`、`features/MusicManager.astro`、`utils/music-player-controller.ts`、`styles/features/music-player.css`，**替换组件时必须同时保留样式 import**（曾因漏掉导致播放器无样式）。**手机端首页（≤768px）不走这套 hero**：`HomeMobile.astro` 自己渲染首屏，头像外套自转的渐变描边环与「上班中 / 休息中」胶囊（`utils/home-mobile-avatar.ts`，时段读 `homeConfig.workHours`；`avatarOnWork` / `avatarOffWork` 指向同一张图时只渲染一张、不做切换），简介下方的窗口式对话框复用 `hero.dialogue` 的 `lines` / `speakers.host` / `typingSpeed` / `autoDelay`（`utils/home-mobile-dialogue.ts`，点头像可收起/展开），两套样式都在 `styles/components/home-mobile.css`。
+**素白全局主题（2026-12-07）**：新增 `neutral` 背景值，设为新访客默认风格（已保存的旧选择不强制覆盖）。`styles/base/neutral-theme.css` 经 main.css 加载，集中提供灰白 / 近黑两套语义色、实色卡片和浮层样式，抑制灵动岛玻璃亮边；旧风格由 data-backdrop 隔离保留。卡片强制透明 / 黑线框的旧规则排除 neutral。桌面灵动岛、旧顶栏和移动菜单都支持四种背景；首帧 head 脚本与 constants/config 类型同步。素白不叠加旧色板，palette-controller 观察 data-backdrop 恢复旧风格已存色板，避免随机内联变量污染新主题。
+
+**灵动岛二级导航（2026-12-07）**：`DynamicIsland.astro` 二级入口沿用导航配置，以紧凑的图标与名称横排呈现，取消独立灰框、图标方底与箭头；样式在 `dynamic-island-local.css`。每组共用一个 `[data-di-subnav-light]`，既有控制器代理 pointerover / focusin 定位，离开、切组、收起与视口变化时清理，监听随原 AbortController 释放。触屏不启用悬停，减少动态偏好关闭补间。
+
+**悬浮工具坞提示（2026-12-07）**：`UnifiedDock.astro` 改为一个共用的 `#ud-shared-tooltip`，从现有按钮的 `aria-label` 读取文案，悬停与键盘聚焦时在按钮左侧连续移动并调整宽度，按钮图标始终保留。移动穿过按钮间隙有 120ms 缓冲，Escape / 窗口失焦 / 按钮隐藏 / 页面离开关闭提示；减少动态效果时停用补间。所有页内监听使用 AbortController，ResizeObserver 与 MutationObserver 随 abort 断开；全局只通过 `window.__unifiedDockBound` 注册一次 `swup:content:replaced`，页面替换前清理。搜索、主题与背景入口仍在导航工具面板，不重新加入浮坞。
+
+**首页文件夹与阅读表面（2026-12-07）**：`HomeDataLayer.astro` 的内容索引现使用 `HomeCategoryFolders.astro`，原生 `details` 展开真实分类文章，封面复用 `CoverImage`。`utils/home-category-folders.ts` 按目录边界包含子分类、保留统一文章排序（对应 Node 测试 `home-category-folders.test.ts`）。四卡控制器忽略文件夹内的原生交互，旧分类剧场控制器与样式已移除。导航页 `projects.astro` 的脚本位于 Swup 容器内，使用 AbortController 和 ResizeObserver 清理页面绑定，分类共用移动底板；搜索、子标签和键盘操作沿用原功能。导航页搜索框旁增加「经典 / 卡片」风格切换，默认经典（原紧凑透明卡片与图标动效），卡片风格采用「搜索与风格切换 → 顶部横向分类 → 通栏卡片」，桌面分类可换行，手机分类可横滑；经典仍为左栏布局。`navigationStyle` 存于 localStorage，存储不可用时也能切换当前页面。风格仅由 `.nav-layout[data-nav-style]` 控制，不重建内容、不重置筛选；3 个 `navigationStyle*` 文案键在中文语言表与枚举同步维护。文章/列表/分类的背景强度通过 `ambient-backdrop.css` 的 `:has(#content-wrapper[data-no-sidebar])` 规则随切页更新，毛玻璃气泡仅在阅读页减弱，其他页面及深色模式不变。
+
+**关于我 · 日常玻璃球（2026-12-10）**：`components/features/PixelDay.astro` 位于 `content/页面/about.mdx` 个人介绍之后，保持无下方面板的像素胶囊。进入时按设备本地时间反推时间轴（00:00–07:00 与 23:00 后使用睡眠画面，镜内显示真实时钟），可拖动/方向键推进或回看人物的一天；未操作时每 15 秒校时，手动拖动退出跟随，标题旁「此刻」恢复，切回可见页面时校时。`utils/pixel-day.ts` 的 getDayStory 根据绝对位置计算 19 段剧情、动作阶段、人物世界坐标和镜头坐标，人物中心始终与圆球中心一致；剧情包括起床、穿衣、早餐、开门、骑车、进站、地铁、到公司、办公、咖啡、收包、下班通勤、回家、摸宠物、晚饭、休息、睡觉。进入页面时用随机种子生成稳定日程：35% 包含办公，其余为休闲日，白天安排三项不重复活动；同一次进入前后拖动不会重抽，连续进入尽量避免相同日程。新增电影、篮球、吉他、超市、商场和餐厅六类场景，由 `pixel-day-leisure.ts` 绘制各自鲜明配色和陈设，人物服装同步有三种配色。`pixel-day-motion.ts` 求解可达关节目标并保持骨长，前后手臂分层，手掌与车把、杯子、勺子、吉他、篮球、爆米花及购物篮接触。`pixel-day-world.ts` 绘制随旅程平移的房间、街道、站台、车厢和办公室；`pixel-day-actor.ts` 单独绘制关节步态、衣服、吃饭端杯、骑车踏板与车轮、扶吊环、打字、开锁和摸宠物等动作。`pixel-day-renderer.ts` 仅对背景做 520ms 叠化，再绘制一次主角，避免转场出现双主角；反向拖动改变行走与骑行朝向，停下后步态衰减为站立。人物动作以双段关节求解和约 105ms 指数阻尼连续衔接，行走包含落脚/抬脚与重心变化，停下以 320ms 衰减收步。`pixel-day-pets.ts` 独立绘制布偶猫天心（奶白长毛、重点色脸耳、蓝眼与蓬松尾）和大金毛开心（金色长毛、垂耳与羽状尾）；getDayPets 控制出场、跟随、迎接、摸头与睡眠，猫/狗分别以 220/110ms 跟随，家中宠物不进入通勤场景。宠物与主角在背景叠化之后绘制，避免残影。控制器使用 definePageIsland，在后台/视口外暂停，减少动态偏好不自动播放动作，切页清理。47 个中文键同时提供屏幕阅读器动作描述，样式仍经 main.css 导入。`HomeMobile.astro` 在介绍对话框之后、统计之前复用紧凑版本 `id="home-pixel-day"`，仅移动首页可见，首页主介绍顶部留白收紧至 8svh，给小剧场、统计与底部导航留出空间；关于我保留默认版本。标题栏仅有「此刻」和声音按钮，不恢复下方面板。`pixel-day-audio.ts` 在用户点击开启后创建 Web Audio，合成场景旋律与短音效，场景切换淡化旧音；视口外、后台或 `fm:play-state` 显示站点歌曲正在播放时退让，退出关闭上下文与计时器。`pixel-day-effects.ts` 绘制挥手星光、宠物爱心、吉他音符、投篮彩纸及银幕流星；轻点镜头或滑块回车/空格触发，位移超过 8px 视为拖动，普通彩蛋 1600ms、投篮 2600ms（入网后再播提示音），播放期间阻止重叠触发，减少动态模式仅给静态反馈，离开场景清除彩蛋。控制器支持同页多个实例独立清理。测试：`node --experimental-strip-types src/utils/pixel-day.test.ts`。
+
+**首页演出链路（2026-11-25 参考站移植）**：首页路由 `[...page].astro` 渲染 `HomeHero → HomeDataLayer → HeroDialogue → HomeBlinds → HomeMobile`；原 `HomeTicker` / `HomeDisplayLayer` 仍保留但不再渲染。视觉参数在 `homeConfig.hero.mosaic/photo/sticker/contact` 与 `homeBlinds`，动画工具在 `utils/home-hero-*` / `utils/home-blinds-*`，生命周期统一走 `utils/home-lifecycle.ts`（依赖新增的 `utils/swup-lifecycle.ts` 与 `types/swup.ts`）。其中 `hero.contact` 是首屏右下角那块手绘熔融字水印，由 `components/layout/HeroContact.astro` 渲染成上下两行自由文本（`platform` 小字行 / `handle` 大字行，标点须写进字符串，组件不补冒号），2026-11-26 已从「B站：jojo」改为站内 slogan；`HomeDataLayer` 里 `link.name === hero.contact.platform` 那处匹配是历史遗留（links 里 B 站叫 `Bilibili`，从来就没匹配上，一直 fallback 到第一个链接），改文案不影响它。顶部胶囊音乐面样式在 `styles/layout/navbar-dynamic-island.css`：音乐面与导航菜单必须互斥，`#navbar[data-di-face="music"]` 时导航 `position: absolute` 让位，否则歌名会和菜单文字叠在一起。左下角播放器 UI / 引擎 / 控制器 / 样式分别对应 `features/MusicPlayerWidget.astro`、`features/MusicManager.astro`、`utils/music-player-controller.ts`、`styles/features/music-player.css`，**替换组件时必须同时保留样式 import**（曾因漏掉导致播放器无样式）。**手机端首页（≤768px）不走这套 hero**：`HomeMobile.astro` 自己渲染首屏，头像外套自转的渐变描边环与「上班中 / 休息中」胶囊（`utils/home-mobile-avatar.ts`，时段读 `homeConfig.workHours`；`avatarOnWork` / `avatarOffWork` 指向同一张图时只渲染一张、不做切换），简介下方使用奶白柔粉缎带式对话框，底部放分享/自动播放/收起按钮；正文按字素分词预留行高，逐字悬浮落位、切句时旧字向下散落；点击可补全或继续，收起/卸载清理切句定时器，减少动态效果时直接显示全文。底部无分隔线并收紧留白，按钮触控区域至少 44px，适配深色模式。台词优先读 `hero.dialogue.mobileLines`，未配置时回退 `lines`，名牌与节奏复用 `speakers.host` / `typingSpeed` / `autoDelay`（`utils/home-mobile-dialogue.ts`，点头像可收起/展开），两套样式都在 `styles/components/home-mobile.css`。
 
 **禁止在 `components/` 根目录平铺组件文件，必须放入对应功能域子目录。**
 **注意：`src/pages/admin/`、`src/utils/admin/`、`src/components/album|daily/` 等 admin/废弃目录已删除，勿再创建自研后台（后台用 PagesCMS）。**
@@ -787,13 +797,13 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 
 ### 5.26 首页欢迎弹窗（2026-11-26 新增）
 
-- **组成**：`src/components/features/HomeWelcomeToast.astro`（弹窗本体）+ `src/config/visitorLocationConfig.ts`（接口与时长），只在 `src/pages/[...page].astro` 挂载，其余页面不渲染 —— 定位是「首页见面礼」，不是全局 toast。
+- **组成**：`src/components/features/HomeWelcomeToast.astro`（弹窗本体）+ `src/config/visitorLocationConfig.ts`（接口与时长），桌面实例在 `src/pages/[...page].astro` 挂载，手机实例由 `HomeMobile.astro` 放在对话框内，按 ≤768px 匹配只激活一份，其余页面不渲染 —— 定位是「首页见面礼」，不是全局 toast。
 - **地域来源**：浏览器直连 `https://v2.xxapi.cn/api/ip`（国内 IP 库，到区县，已开 CORS）。本站是静态托管、没有服务端，**请求由访客浏览器发出，本站不接收也不存储 IP**。接口返回 `data.address` 形如「中国湖北省襄阳市谷城县」。
-- ⚠️ **必须挂在 `.home-page` 之外**（与它同级、同在 `#content-wrapper` 内）：首页 hero 的位移动画会让祖先带上 transform，`position: fixed` 元素会改以该容器为包含块，弹窗就不是固定在视口右下角了。这与 `styles/transitions/swup.css` 里「首页转场退化成纯 opacity」是同一个坑的两种表现。
+- ⚠️ **桌面固定定位实例必须挂在 `.home-page` 之外**（与它同级、同在 `#content-wrapper` 内）：首页 hero 的位移动画会让祖先带上 transform，`position: fixed` 元素会改以该容器为包含块，弹窗就不是固定在视口右下角了。这与 `styles/transitions/swup.css` 里「首页转场退化成纯 opacity」是同一个坑的两种表现。
 - **Swup 兼容靠自定义元素**：用 `<home-welcome-toast>` + `customElements.define`（`customElements.get` 守卫）。定义全局只执行一次，Swup 换页插入的新节点会自动 upgrade 并触发 `connectedCallback`，所以**不需要** `window.__xxx` 守卫，也**不要**改成 `document.addEventListener("swup:content:replaced")` 那一套 —— 实测「列表页 → 点 logo 回首页」能正常弹出。
 - **参数全走 data-\***：`data-site-title / location-url / timeout / delay / visible / session-key`。脚本**不 import** `siteConfig` 或配置对象，避免把整个配置打进客户端包；改行为只改 frontmatter 的传值。
-- **行为约定**：`sessionStorage` 键 `jojostar_welcome_seen_v1`，同一次会话只弹一次（先写标记再延时，防止来回切首页重复弹）；延迟 900ms 出现、7 秒自动收起、右上角可关；请求 3.5 秒超时，失败/被拦截一律退回「很高兴在这里遇见你。」。
-- **样式只用令牌**（`--float-panel-bg` / `--border` / `--deep-text` / `--content-meta` / `--primary` / `--z-toast`），不写死颜色，所以亮色两套（classic / warm）与暗色自动跟随；窄屏抬到 `calc(5rem + safe-area)` 避开底部栏，并适配 `prefers-reduced-motion`。
+- **行为约定**：`sessionStorage` 键 `jojostar_welcome_seen_v1`，同一次会话只弹一次（先写标记再延时，防止来回切首页重复弹）；延迟 900ms 出现；桌面 7 秒自动收起、右上角可关，手机为对话框上方的小圆角气泡，一句时段问候、4.8 秒淡出，关闭热区 44px，不查询地域；桌面请求 3.5 秒超时，失败/被拦截一律退回「很高兴在这里遇见你。」。
+- **样式只用令牌**（`--float-panel-bg` / `--border` / `--deep-text` / `--content-meta` / `--primary` / `--z-toast`），不写死颜色，所以亮色两套（classic / warm）与暗色自动跟随；手机气泡继承对话框的 `--dialogue-*` 配色，用绝对定位锚在对话框上方，对话框预留上方空间以免覆盖简介与缎带名牌，并适配 `prefers-reduced-motion`。
 - **文案不进制 i18n**：时段问候与句式都带运行时插值（时辰、站名、区县地址），`i18n()` 没有插值能力，放组件顶部常量（`GREETING_STEPS` / `FALLBACK_MESSAGE`）更直接。**这不是漏翻**，别再去 `zh_CN.ts` 补键。
 
 ### 5.27 更新日志类型颜色（2026-11-26）
@@ -839,6 +849,8 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 ---
 
 ## 7. i18n 界面文案
+
+日常玻璃球使用 47 个 `pixelDay*` 中文文案键，与枚举同步维护；25 个动作名称用于屏幕阅读器，页面不恢复下方信息面板。
 
 > **2026-10-20 起只有一种语言（简体中文）**。主题原本带 en / zh_CN / zh_TW / ja / ru 五份，
 > 但本站 `SITE_LANG` 写死 zh_CN、也没有语言切换入口，另外 4 份从来没显示过，却整份打进客户端包
