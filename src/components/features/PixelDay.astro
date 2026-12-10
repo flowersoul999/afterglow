@@ -1,0 +1,89 @@
+---
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+
+interface Props {
+	id?: string;
+	compact?: boolean;
+}
+const { id = "pixel-day", compact = false } = Astro.props;
+const messages = {
+	wave: i18n(I18nKey.pixelDayEggWave),
+	pets: i18n(I18nKey.pixelDayEggPets),
+	notes: i18n(I18nKey.pixelDayEggNotes),
+	score: i18n(I18nKey.pixelDayEggScore),
+	meteor: i18n(I18nKey.pixelDayEggMeteor),
+	now: i18n(I18nKey.pixelDayNowStatus),
+	blocked: i18n(I18nKey.pixelDaySoundBlocked),
+	unavailable: i18n(I18nKey.pixelDaySoundUnavailable),
+};
+
+const sceneNames = [
+	i18n(I18nKey.pixelDayMorning),
+	i18n(I18nKey.pixelDayCommute),
+	i18n(I18nKey.pixelDayOffice),
+	i18n(I18nKey.pixelDayEvening),
+	i18n(I18nKey.pixelDayHome),
+];
+
+const actionNames = {
+	wake: i18n(I18nKey.pixelDayWake),
+	dress: i18n(I18nKey.pixelDayDress),
+	breakfast: i18n(I18nKey.pixelDayBreakfast),
+	leave: i18n(I18nKey.pixelDayLeave),
+	cycle: i18n(I18nKey.pixelDayCycle),
+	station: i18n(I18nKey.pixelDayStation),
+	train: i18n(I18nKey.pixelDayTrain),
+	arrive: i18n(I18nKey.pixelDayArrive),
+	work: i18n(I18nKey.pixelDayWork),
+	coffee: i18n(I18nKey.pixelDayCoffee),
+	pack: i18n(I18nKey.pixelDayPack),
+	trainHome: i18n(I18nKey.pixelDayTrainHome),
+	walkHome: i18n(I18nKey.pixelDayWalkHome),
+	cycleHome: i18n(I18nKey.pixelDayCycleHome),
+	unlock: i18n(I18nKey.pixelDayUnlock),
+	pet: i18n(I18nKey.pixelDayPet),
+	dinner: i18n(I18nKey.pixelDayDinner),
+	relax: i18n(I18nKey.pixelDayRelax),
+	sleep: i18n(I18nKey.pixelDaySleep),
+	cinema: i18n(I18nKey.pixelDayCinema),
+	basketball: i18n(I18nKey.pixelDayBasketball),
+	guitar: i18n(I18nKey.pixelDayGuitar),
+	supermarket: i18n(I18nKey.pixelDaySupermarket),
+	mall: i18n(I18nKey.pixelDayMall),
+	restaurant: i18n(I18nKey.pixelDayRestaurant),
+};
+---
+
+<section class:list={["pixel-day not-prose", { "pixel-day--compact": compact }]} id={id} aria-labelledby={`${id}-title`} data-pixel-day data-scene-names={JSON.stringify(sceneNames)} data-action-names={JSON.stringify(actionNames)} data-day-messages={JSON.stringify(messages)}>
+	<header class="pixel-day__header">
+		<div>
+		<h2 id={`${id}-title`}>{i18n(I18nKey.pixelDayTitle)}</h2>
+		<p>{i18n(I18nKey.pixelDayIntro)}</p>
+		</div>
+		<div class="pixel-day__tools">
+			<button type="button" class="pixel-day__tool pixel-day__now" disabled data-day-now aria-pressed="true" aria-label={i18n(I18nKey.pixelDayNowLabel)} title={i18n(I18nKey.pixelDayNowLabel)}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg>
+				<span>{i18n(I18nKey.pixelDayNow)}</span>
+			</button>
+			<button type="button" class="pixel-day__tool pixel-day__sound" disabled data-day-sound aria-pressed="false" aria-label={i18n(I18nKey.pixelDaySoundOn)} title={i18n(I18nKey.pixelDaySoundOn)} data-label-on={i18n(I18nKey.pixelDaySoundOn)} data-label-off={i18n(I18nKey.pixelDaySoundOff)}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 5-5 4H3v6h3l5 4z"></path><path class="pixel-day__sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"></path><path class="pixel-day__sound-mute" d="m16 9 5 6m0-6-5 6"></path></svg>
+			</button>
+		</div>
+	</header>
+	<div class="pixel-day__shell">
+		<div class="pixel-day__stage" data-day-stage>
+			<canvas width="720" height="212" data-day-canvas aria-hidden="true"></canvas>
+			<p class="pixel-day__fallback" data-day-fallback>{i18n(I18nKey.pixelDayFallback)}</p>
+			<div class="pixel-day__lens" aria-hidden="true"><div class="pixel-day__glint"></div><span data-day-lens-time>07:00</span></div>
+			<input type="range" min="0" max="1000" step="1" value="0" disabled aria-label={i18n(I18nKey.pixelDaySlider)} aria-describedby={`${id}-help`} data-day-slider />
+		</div>
+	</div>
+	<span class="sr-only" id={`${id}-help`}>{i18n(I18nKey.pixelDayHelp)}</span>
+	<span class="sr-only" role="status" aria-live="polite" data-day-status></span>
+</section>
+
+<script>
+	import { registerPixelDay } from "@/utils/pixel-day-controller";
+	registerPixelDay();
+</script>
