@@ -48,10 +48,21 @@ export type DayActivity =
 	| "supermarket"
 	| "mall"
 	| "restaurant";
+/** 往返方式：骑车、散步或共享电单车。 */
+export type DayTravel = "bike" | "walk" | "scooter";
+/** 乘坐工具：地铁或公交。 */
+export type DayRide = "subway" | "bus";
+export type DayCommute = {
+	out: DayTravel;
+	outRide: DayRide;
+	back: DayTravel;
+	backRide: DayRide;
+};
 export type DaySchedule = {
 	seed: number;
 	palette: number;
 	activities: [DayActivity, DayActivity, DayActivity];
+	commute: DayCommute;
 };
 
 export function createDaySchedule(seed: number): DaySchedule {
@@ -75,12 +86,21 @@ export function createDaySchedule(seed: number): DaySchedule {
 		[pool[i], pool[j]] = [pool[j], pool[i]];
 	}
 	const workday = random() < 0.35;
+	// 通勤方式每天重抽：出门段与回程段各自独立，乘坐工具也不绑定地铁。
+	const travels: DayTravel[] = ["bike", "walk", "scooter"];
+	const commute: DayCommute = {
+		out: travels[Math.floor(random() * travels.length)],
+		outRide: random() < 0.58 ? "subway" : "bus",
+		back: travels[Math.floor(random() * travels.length)],
+		backRide: random() < 0.58 ? "subway" : "bus",
+	};
 	return {
 		seed: seed >>> 0,
 		palette: Math.floor(random() * 3),
 		activities: workday
 			? ["work", pool[0], pool[1]]
 			: [pool[0], pool[1], pool[2]],
+		commute,
 	};
 }
 
@@ -283,6 +303,60 @@ const STORY_BEATS = [
 	},
 ] as const;
 
+const TRAVEL_POSE: Record<DayTravel, string> = {
+	bike: "cycle",
+	walk: "walk",
+	scooter: "scooter",
+};
+const TRAVEL_OUT: Record<DayTravel, string> = {
+	bike: "cycle",
+	walk: "walkOut",
+	scooter: "scooter",
+};
+const TRAVEL_BACK: Record<DayTravel, string> = {
+	bike: "cycleHome",
+	walk: "walkBack",
+	scooter: "scooterHome",
+};
+
+/** 通勤段按当天抽到的出行方式改写动作与背景，其余剧情保持固定节拍。 */
+function applyCommute(
+	action: string,
+	backdrop: string,
+	pose: string,
+	commute: DayCommute,
+): { action: string; backdrop: string; pose: string } {
+	if (action === "cycle")
+		return {
+			action: TRAVEL_OUT[commute.out],
+			backdrop,
+			pose: TRAVEL_POSE[commute.out],
+		};
+	if (action === "cycleHome")
+		return {
+			action: TRAVEL_BACK[commute.back],
+			backdrop,
+			pose: TRAVEL_POSE[commute.back],
+		};
+	if (action === "station")
+		return commute.outRide === "bus"
+			? { action: "busStop", backdrop: "busStop", pose }
+			: { action, backdrop, pose };
+	if (action === "train")
+		return commute.outRide === "bus"
+			? { action: "bus", backdrop: "bus", pose: "ride" }
+			: { action, backdrop, pose };
+	if (action === "trainHome")
+		return commute.backRide === "bus"
+			? { action: "busHome", backdrop: "busDusk", pose: "ride" }
+			: { action, backdrop, pose };
+	if (action === "walkHome")
+		return commute.backRide === "bus"
+			? { action: "busStopHome", backdrop: "busStopDusk", pose }
+			: { action, backdrop, pose };
+	return { action, backdrop, pose };
+}
+
 export function getDayStory(
 	progress: number,
 	schedule?: DaySchedule,
@@ -297,10 +371,11 @@ export function getDayStory(
 	palette: number;
 } {
 	const safe = getDayState(progress).progress;
-	if (schedule && safe >= 0.36 && safe < 0.8) {
-		const slot = safe < 0.51 ? 0 : safe < 0.66 ? 1 : 2;
-		const start = [0.36, 0.51, 0.66][slot];
-		const end = [0.51, 0.66, 0.8][slot];
+	// 三项日常压缩在 0.36–0.60，之后再走下班通勤，晚间车程与站台才有机会出场。
+	if (schedule && safe >= 0.36 && safe < 0.6) {
+		const slot = safe < 0.44 ? 0 : safe < 0.52 ? 1 : 2;
+		const start = [0.36, 0.44, 0.52][slot];
+		const end = [0.44, 0.52, 0.6][slot];
 		const local = (safe - start) / (end - start);
 		const travel = Math.min(1, local / 0.22);
 		const phase = Math.max(0, (local - 0.22) / 0.78);
@@ -346,13 +421,25 @@ export function getDayStory(
 		beat.from + (beat.to - beat.from) * (travel * travel * (3 - 2 * travel));
 	const travelling = beat.travel > 0 && beat.travel < 1 && local < beat.travel;
 	const actorX = 0.13 + 0.74 * safe;
+	const resolved = schedule
+		? applyCommute(
+				beat.action,
+				beat.backdrop,
+				travelling ? "walk" : beat.pose,
+				schedule.commute,
+			)
+		: {
+				action: beat.action,
+				backdrop: beat.backdrop,
+				pose: travelling ? "walk" : beat.pose,
+			};
 	return {
-		action: beat.action,
-		backdrop: beat.backdrop,
+		action: resolved.action,
+		backdrop: resolved.backdrop,
 		actorX,
 		worldX,
 		cameraX: worldX - actorX * 360,
-		pose: travelling ? "walk" : beat.pose,
+		pose: resolved.pose,
 		phase:
 			beat.travel > 0 && beat.travel < 1
 				? Math.max(0, (local - beat.travel) / (1 - beat.travel))

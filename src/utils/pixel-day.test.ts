@@ -79,13 +79,91 @@ test("随机日程由种子固定，三项活动不重复，能覆盖工作与�
 
 test("拖动过程中日程不会重新随机，前后回看保留同一个活动", () => {
 	const schedule = createDaySchedule(63);
-	for (const [index, p] of [0.44, 0.59, 0.74].entries()) {
+	for (const [index, p] of [0.4, 0.48, 0.56].entries()) {
 		const first = getDayStory(p, schedule);
 		assert.equal(first.action, schedule.activities[index]);
 		getDayStory(0.99, schedule);
 		assert.deepEqual(getDayStory(p, schedule), first);
 	}
 	assert.equal(getDayPets(0.87, schedule).mood, "cuddle");
+});
+
+test("每天的通勤在骑车、步行、电单车与地铁、公交之间重抽，同种子稳定", () => {
+	assert.deepEqual(createDaySchedule(7).commute, createDaySchedule(7).commute);
+	const seen = new Set<string>();
+	for (let seed = 0; seed < 160; seed++) {
+		const { commute } = createDaySchedule(seed);
+		seen.add(
+			[commute.out, commute.outRide, commute.back, commute.backRide].join("|"),
+		);
+	}
+	assert.ok(seen.size > 12);
+	for (const mode of ["bike", "walk", "scooter"]) {
+		assert.ok(
+			[...seen].some((key) => key.startsWith(`${mode}|`)),
+			`${mode} 应该会出现`,
+		);
+	}
+	for (const ride of ["subway", "bus"]) {
+		assert.ok([...seen].some((key) => key.includes(`|${ride}|`)));
+	}
+});
+
+test("公交日走站台、车厢与黄昏车厢，下车后换成电单车回家", () => {
+	const schedule = {
+		seed: 9,
+		palette: 1,
+		activities: ["work", "cinema", "mall"] as ["work", "cinema", "mall"],
+		commute: {
+			out: "walk",
+			outRide: "bus",
+			back: "scooter",
+			backRide: "bus",
+		} as const,
+	};
+	assert.deepEqual(
+		[0.215, 0.255, 0.31, 0.64, 0.72, 0.76].map(
+			(p) => getDayStory(p, schedule).action,
+		),
+		["walkOut", "busStop", "bus", "busHome", "busStopHome", "scooterHome"],
+	);
+	assert.equal(getDayStory(0.215, schedule).pose, "walk");
+	assert.equal(getDayStory(0.255, schedule).backdrop, "busStop");
+	assert.equal(getDayStory(0.31, schedule).backdrop, "bus");
+	assert.equal(getDayStory(0.31, schedule).pose, "ride");
+	assert.equal(getDayStory(0.64, schedule).backdrop, "busDusk");
+	assert.equal(getDayStory(0.72, schedule).backdrop, "busStopDusk");
+	assert.equal(getDayStory(0.76, schedule).backdrop, "streetDusk");
+	assert.equal(getDayStory(0.76, schedule).pose, "scooter");
+});
+
+test("地铁日照旧进站上车，骑车日仍然是骑车去车站", () => {
+	const schedule = {
+		seed: 3,
+		palette: 0,
+		activities: ["cinema", "guitar", "restaurant"] as [
+			"cinema",
+			"guitar",
+			"restaurant",
+		],
+		commute: {
+			out: "bike",
+			outRide: "subway",
+			back: "walk",
+			backRide: "subway",
+		} as const,
+	};
+	assert.deepEqual(
+		[0.215, 0.255, 0.31, 0.64, 0.72, 0.76].map(
+			(p) => getDayStory(p, schedule).action,
+		),
+		["cycle", "station", "train", "trainHome", "walkHome", "walkBack"],
+	);
+	assert.equal(getDayStory(0.215, schedule).backdrop, "street");
+	assert.equal(getDayStory(0.255, schedule).backdrop, "station");
+	assert.equal(getDayStory(0.31, schedule).backdrop, "train");
+	assert.equal(getDayStory(0.64, schedule).backdrop, "trainDusk");
+	assert.equal(getDayStory(0.76, schedule).pose, "walk");
 });
 
 test("柔化动作保留中间状态，不越过目标，分帧结果一致", () => {

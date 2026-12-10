@@ -26,25 +26,22 @@ function mountPixelDay(root: HTMLElement): () => void {
 		? window.crypto.getRandomValues(new Uint32Array(1))[0]
 		: Math.floor(Math.random() * 4294967296);
 	let schedule = createDaySchedule(seed);
+	// 日程与通勤方式一起当作「这一天」的身份，避免连续进入看到同一套剧情。
+	const planOf = (plan: typeof schedule): string =>
+		`${plan.activities.join(",")}|${plan.commute.out}|${plan.commute.outRide}|${plan.commute.back}|${plan.commute.backRide}`;
 	try {
 		const last = sessionStorage.getItem("pixel-day-last-plan");
-		for (
-			let tries = 0;
-			tries < 8 && schedule.activities.join(",") === last;
-			tries++
-		) {
+		for (let tries = 0; tries < 8 && planOf(schedule) === last; tries++) {
 			seed = (seed + 1) >>> 0;
 			schedule = createDaySchedule(seed);
 		}
-		sessionStorage.setItem(
-			"pixel-day-last-plan",
-			schedule.activities.join(","),
-		);
+		sessionStorage.setItem("pixel-day-last-plan", planOf(schedule));
 	} catch {
 		/* 存储不可用时仍可播放本次日程。 */
 	}
 	root.dataset.daySeed = String(schedule.seed);
 	root.dataset.daySchedule = schedule.activities.join(",");
+	root.dataset.dayCommute = `${schedule.commute.out}/${schedule.commute.outRide}>${schedule.commute.back}/${schedule.commute.backRide}`;
 	const draw = createDayRenderer(canvas, schedule);
 	if (!draw) return () => {};
 	const audio = createDayAudio();

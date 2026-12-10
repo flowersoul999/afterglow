@@ -20,6 +20,8 @@ type Rig = {
 	rightHandX: number;
 	rightHandY: number;
 	bike: number;
+	scooter: number;
+	pole: number;
 	cup: number;
 	strap: number;
 	laptop: number;
@@ -116,36 +118,43 @@ export function createDayActor(
 		const { pose, phase } = story;
 		const walk = pose === "walk" || pose === "shop";
 		const cycling = pose === "cycle";
+		const scootering = pose === "scooter";
 		if (!reducedMotion)
-			gait += (dt / (cycling ? 150 : 145)) * (cycling ? 1 : movement);
+			gait +=
+				(dt / (cycling || scootering ? 150 : 145)) *
+				(cycling || scootering ? 1 : movement);
 		const breath = Math.sin(tick / 760) * 0.45;
 		const target: Rig = {
 			bodyY: breath,
 			lean: 0,
 			roll: 0,
 			head: Math.sin(tick / 1100) * 0.018,
-			face: walk || cycling ? direction : 1,
+			face: walk || cycling || scootering ? direction : 1,
 			dressed:
 				pose === "sleep" || ["wake", "dress"].includes(story.action) ? 0 : 1,
 			leftFootX: -4,
 			leftFootY: 0,
 			rightFootX: 4,
 			rightFootY: 0,
-			legUpper: cycling
-				? 11
-				: ["eat", "work", "relax", "pet", "movie", "guitar"].includes(pose)
-					? 9
-					: 7,
-			legLower: cycling
-				? 11
-				: ["eat", "work", "relax", "pet", "movie", "guitar"].includes(pose)
-					? 10
-					: 8,
+			legUpper:
+				cycling || scootering
+					? 11
+					: ["eat", "work", "relax", "pet", "movie", "guitar"].includes(pose)
+						? 9
+						: 7,
+			legLower:
+				cycling || scootering
+					? 11
+					: ["eat", "work", "relax", "pet", "movie", "guitar"].includes(pose)
+						? 10
+						: 8,
 			leftHandX: -8,
 			leftHandY: -9,
 			rightHandX: 8,
 			rightHandY: -9,
 			bike: 0,
+			scooter: 0,
+			pole: 0,
 			cup: 0,
 			strap: 0,
 			laptop: 0,
@@ -192,6 +201,19 @@ export function createDayActor(
 			target.leftHandY = -20;
 			target.rightHandX = 21;
 			target.rightHandY = -20;
+		} else if (scootering) {
+			// 电单车是站姿：双脚并排踩在踏板上，身体前倾握把。
+			target.scooter = 1;
+			target.bodyY = -3 + Math.sin(gait * 2) * 0.3;
+			target.lean = 0.1;
+			target.leftFootX = 1;
+			target.leftFootY = 1;
+			target.rightFootX = 8;
+			target.rightFootY = 1;
+			target.leftHandX = 17;
+			target.leftHandY = -23;
+			target.rightHandX = 19;
+			target.rightHandY = -23;
 		} else if (
 			["eat", "work", "relax", "pet", "movie", "guitar"].includes(pose)
 		) {
@@ -260,11 +282,20 @@ export function createDayActor(
 			target.head = 0.02 - bite * 0.035;
 		} else if (pose === "ride") {
 			target.lean = Math.sin(tick / 650) * 0.018;
-			target.strap = 1;
-			target.rightHandX = 14;
-			target.rightHandY = -46;
-			target.leftHandX = -12;
-			target.leftHandY = -20;
+			if (story.action === "bus" || story.action === "busHome") {
+				// 公交没有吊环，一只手扶着立杆，另一只手拎包。
+				target.pole = 1;
+				target.rightHandX = 16;
+				target.rightHandY = -38;
+				target.leftHandX = -11;
+				target.leftHandY = -24;
+			} else {
+				target.strap = 1;
+				target.rightHandX = 14;
+				target.rightHandY = -46;
+				target.leftHandX = -12;
+				target.leftHandY = -20;
+			}
 		} else if (pose === "unlock") {
 			target.rightHandX = 20;
 			target.rightHandY = -23 + Math.sin(smooth(phase) * Math.PI) * 2;
@@ -360,7 +391,7 @@ export function createDayActor(
 		ctx.translate(story.actorX * 360, 84);
 		ctx.fillStyle = "rgba(40,48,54,0.15)";
 		ctx.beginPath();
-		ctx.ellipse(0, 1, 12 + r.bike * 14, 2, 0, 0, Math.PI * 2);
+		ctx.ellipse(0, 1, 12 + r.bike * 14 + r.scooter * 9, 2, 0, 0, Math.PI * 2);
 		ctx.fill();
 		ctx.scale(
 			Math.abs(r.face) < 0.22
@@ -399,6 +430,40 @@ export function createDayActor(
 			line(14, -10, 13, -20, ink, 2);
 			line(13, -20, 21, -20, ink, 2);
 			rect(-10, -12, 11, 3, ink);
+			ctx.restore();
+		}
+		if (r.scooter > 0.01) {
+			ctx.save();
+			ctx.globalAlpha = r.scooter;
+			// 共享电单车：两块小轮、一块踏板、一根立杆和一个车把。
+			for (const x of [-13, 12]) {
+				ctx.fillStyle = "#3f4d58";
+				ctx.beginPath();
+				ctx.arc(x, 6, 4.4, 0, Math.PI * 2);
+				ctx.fill();
+				line(
+					x - Math.cos(gait) * 3.4,
+					6 - Math.sin(gait) * 3.4,
+					x + Math.cos(gait) * 3.4,
+					6 + Math.sin(gait) * 3.4,
+					"#b7c9c4",
+					1,
+				);
+			}
+			rect(-12, 4, 22, 3, "#6aa9a4");
+			rect(-13, 6, 4, 2, "#4b7f7d");
+			line(8, 5, 14, -21, "#4e5a63", 2.2);
+			line(12, -21, 22, -22, "#3f4d58", 2);
+			rect(14, -24, 9, 3, "#e6e2cf");
+			rect(3, -5, 6, 3, "#d9d5c1");
+			ctx.restore();
+		}
+		if (r.pole > 0.01) {
+			ctx.save();
+			ctx.globalAlpha = r.pole;
+			rect(13, -74, 4, 76, "#d5bb76");
+			rect(13, -74, 1, 76, "#efe0a9");
+			rect(12, -46, 6, 2, "#a98c52");
 			ctx.restore();
 		}
 		ctx.translate(0, -24);
