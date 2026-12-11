@@ -5,10 +5,10 @@
  * 2026-11-26 起登录对所有人开放，所以有三种形态：
  *   未登录          → 一行「登录」入口，走 GitHub 授权
  *   已登录 · 普通访客 → 一行只读身份（头像 + 昵称）+ 一个「退出登录」，无编辑入口
- *   已登录 · 站长     → 内容管理 / 新建说说 / 退出
+ *   已登录 · 站长     → 内容管理 / 新建日记 / 退出
  * 「是不是站长」由 Worker 判定，前端只读 `$editor.isEditor`。
  *
- * 组件只负责入口状态，登录弹窗和说说抽屉仍由 MainGridLayout 外层的
+ * 组件只负责入口状态，登录弹窗和日记抽屉仍由 MainGridLayout 外层的
  * EditorRoot 统一渲染，避免把 fixed 弹层放进带 transform 的导航抽屉。
  */
 import { LayoutGrid, LogIn, LogOut, Plus } from "lucide-svelte";
@@ -62,7 +62,7 @@ const label = $derived(
 		<div class="editor-mobile-menu__actions">
 			<button type="button" onclick={handleCreate}>
 				<Plus size={15} aria-hidden="true" />
-				<span>新建说说</span>
+				<span>新建日记</span>
 			</button>
 			<button type="button" onclick={handleLogout}>
 				<LogOut size={15} aria-hidden="true" />

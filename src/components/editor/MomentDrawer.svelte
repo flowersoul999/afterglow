@@ -1,6 +1,6 @@
 <script lang="ts">
 /**
- * 说说编辑抽屉
+ * 日记编辑抽屉
  *
  * 新建和编辑共用一套表单，靠 editorUi.momentMode 区分：
  * - create：空白草稿，入队时按 create 走，撞名由批量接口加 -2、-3 避让
@@ -15,7 +15,7 @@
  * —— 也就是说，图片永远排在正文之后，正文里不再手写图片语法。
  *
  * 提交 = 存入后台共用的草稿箱（见 utils/editor/batch-queue.ts），不直接写仓库：
- * 站长经常一次改好几条说说，逐条提交会攒出一串零碎 commit。唯一的例外是图片
+ * 站长经常一次改好几条日记，逐条提交会攒出一串零碎 commit。唯一的例外是图片
  * —— 本地 File 塞不进 localStorage，只能在点提交这一刻先传上去。
  *
  * 提交成功不等于上线：草稿箱整理完点「提交全部」才 push，之后 GitHub Actions
@@ -159,7 +159,7 @@ async function load(mode: string, id: string): Promise<void> {
 		const file = await readFile(momentPath(id), editor.branch);
 		if (seq !== loadSeq) return;
 		if (!file) {
-			errorText = "没找到这条说说的源文件，可能刚被改动过";
+			errorText = "没找到这条日记的源文件，可能刚被改动过";
 			return;
 		}
 		sha = file.sha;
@@ -186,7 +186,7 @@ $effect(() => {
 	untrack(() => {
 		if (!$editor.isEditor) {
 			editorUi.closeMoment();
-			editorUi.openLogin("登录之后才能编辑说说");
+			editorUi.openLogin("登录之后才能编辑日记");
 			return;
 		}
 		void load(mode, id);
@@ -363,8 +363,8 @@ async function save(): Promise<void> {
 		const queued = upsertQueuedDraft(loadQueuedDrafts(), {
 			id: createQueuedDraftId(),
 			collectionId: MOMENT_COLLECTION_ID,
-			collectionLabel: "说说",
-			title: next.title.trim() || text.slice(0, 20) || "未命名说说",
+			collectionLabel: "日记",
+			title: next.title.trim() || text.slice(0, 20) || "未命名日记",
 			category: "",
 			path,
 			text: payload,
@@ -400,7 +400,7 @@ async function remove(): Promise<void> {
 	try {
 		await deleteFile({
 			path: momentPath(draft.id),
-			message: `chore(moments): 删除说说 ${draft.id}`,
+			message: `chore(moments): 删除日记 ${draft.id}`,
 			branch: editor.branch,
 			sha,
 		});
@@ -431,11 +431,11 @@ async function remove(): Promise<void> {
 			class="editor-drawer"
 			role="dialog"
 			aria-modal="true"
-			aria-label={isEdit ? "编辑说说" : "新建说说"}
+			aria-label={isEdit ? "编辑日记" : "新建日记"}
 		>
 			<header class="editor-drawer__head">
 				<div>
-					<strong>{isEdit ? "编辑说说" : "新建说说"}</strong>
+					<strong>{isEdit ? "编辑日记" : "新建日记"}</strong>
 					{#if draft}
 						<span class="editor-drawer__path">{draft.id}.md</span>
 					{/if}
@@ -466,7 +466,7 @@ async function remove(): Promise<void> {
 							id="moment-title"
 							class="editor-drawer__input is-title"
 							bind:value={draft.title}
-							placeholder="一句话概括这条说说"
+							placeholder="一句话概括这条日记"
 						/>
 					</div>
 
@@ -698,7 +698,7 @@ async function remove(): Promise<void> {
 
 					<label class="editor-drawer__check">
 						<input type="checkbox" bind:checked={draft.pinned} />
-						<span>置顶这条说说</span>
+						<span>置顶这条日记</span>
 					</label>
 
 					{#if errorText}

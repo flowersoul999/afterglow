@@ -37,7 +37,7 @@ export const footerConfig: FooterConfig = {
 				{ label: "文章", href: "/posts/" },
 				{ label: "归档", href: "/archive/" },
 				{ label: "图谱", href: "/categories/" },
-				{ label: "动态", href: "/moments/" },
+				{ label: "日记", href: "/moments/" },
 			],
 		},
 		{

@@ -39,7 +39,7 @@ export interface AdminField {
 }
 
 /**
- * 正文末尾的图片区（说说这种「一段文字 + 末尾配图」的形态）。
+ * 正文末尾的图片区（日记这种「一段文字 + 末尾配图」的形态）。
  *
  * 有这个属性的集合，AdminEditor 会在正文下面多渲染一块图片网格；图片**不占
  * frontmatter**，存的是正文末尾一行一个 `![](<refPrefix>xxx.webp)` —— 这是
@@ -75,7 +75,7 @@ export interface AdminCollection {
 	fields: AdminField[];
 	/** 新建时的默认分类（目录名）；空字符串表示不分类 */
 	defaultCategory?: string;
-	/** 新建时分类能不能改（文章可以，说说按年月自动分层不行） */
+	/** 新建时分类能不能改（文章可以，日记按年月自动分层不行） */
 	categoryEditable?: boolean;
 	/** 路径模板：`{category}` / `{yyyy}` / `{mm}` / `{dd}` / `{slug}` */
 	pathTemplate: string;
@@ -144,10 +144,10 @@ const posts: AdminCollection = {
 	],
 };
 
-/** 说说：按年月分层，同一天多条靠 -2、-3 让路 */
+/** 日记：按年月分层，同一天多条靠 -2、-3 让路 */
 const moments: AdminCollection = {
 	id: "moments",
-	label: "说说",
+	label: "日记",
 	icon: "说",
 	dir: "src/content/动态",
 	dateField: "published",

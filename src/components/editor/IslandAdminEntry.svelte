@@ -6,7 +6,7 @@
  * 拒掉）。三种形态：
  *   未登录          → 蓝色 LogIn 图标，点开走 GitHub 授权（所有人可用）
  *   已登录 · 普通访客 → 显示 GitHub 头像，点一下退出登录，**没有**任何编辑入口
- *   已登录 · 站长     → 后台 / 新建说说 / 退出，和以前一样
+ *   已登录 · 站长     → 后台 / 新建日记 / 退出，和以前一样
  *
  * 「是不是站长」由 Worker 判定（GitHub 返回的 login 与 OWNER_LOGIN 比对），
  * 前端只读 `$editor.isEditor`，不自己猜。
@@ -41,7 +41,7 @@ const label = $derived(
 </script>
 
 {#if $editor.isEditor}
-	<!-- 站长：后台 / 新建说说 / 退出 -->
+	<!-- 站长：后台 / 新建日记 / 退出 -->
 	<a
 		class="di-profile__admin is-on"
 		href="/admin"
@@ -56,9 +56,9 @@ const label = $derived(
 	<button
 		type="button"
 		class="di-profile__admin"
-		title="新建说说"
-		aria-label="新建说说"
-		data-di-tooltip-label="新建说说"
+		title="新建日记"
+		aria-label="新建日记"
+		data-di-tooltip-label="新建日记"
 		onclick={handleCreate}
 	>
 		<Plus size={17} aria-hidden="true" />

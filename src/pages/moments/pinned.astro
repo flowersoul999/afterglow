@@ -12,22 +12,22 @@ const pinnedMoments = moments
 	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 ---
 
-<MainGridLayout title="置顶说说" description="我置顶的说说合集">
+<MainGridLayout title="置顶日记" description="我置顶的日记合集">
   <!-- 页面头部 -->
   <div class="pinned-page-header">
     <a href="/moments/" class="back-btn">
       <Icon name="material-symbols:arrow-back-rounded" class="back-icon" />
-      <span>返回说说</span>
+      <span>返回日记</span>
     </a>
     <div class="pinned-page-title">
       <Icon name="material-symbols:push-pin" class="pinned-title-icon" />
-      <h1>置顶说说</h1>
+      <h1>置顶日记</h1>
       <span class="pinned-count">{pinnedMoments.length} 条</span>
     </div>
     <p class="pinned-page-desc">那些我想一直停留在顶部的瞬间</p>
   </div>
 
-  <!-- 置顶说说列表 -->
+  <!-- 置顶日记列表 -->
   <div class="pinned-feed" id="pinned-feed">
     {pinnedMoments.length > 0 ? (
       pinnedMoments.map((moment) => (
@@ -40,11 +40,11 @@ const pinnedMoments = moments
         <div class="empty-icon">
           <Icon name="material-symbols:push-pin" />
         </div>
-        <h3 class="empty-title">还没有置顶任何说说</h3>
-        <p class="empty-desc">在说说的 frontmatter 中添加 pinned: true 即可置顶</p>
+        <h3 class="empty-title">还没有置顶任何日记</h3>
+        <p class="empty-desc">在日记的 frontmatter 中添加 pinned: true 即可置顶</p>
         <a href="/moments/" class="empty-link">
           <Icon name="material-symbols:arrow-back-rounded" />
-          <span>去看看说说</span>
+          <span>去看看日记</span>
         </a>
       </div>
     )}
@@ -148,7 +148,7 @@ const pinnedMoments = moments
     margin: 0;
   }
 
-  /* 说说列表 */
+  /* 日记列表 */
   .pinned-feed {
     display: flex;
     flex-direction: column;
@@ -243,4 +243,3 @@ const pinnedMoments = moments
     }
   }
 </style>
-

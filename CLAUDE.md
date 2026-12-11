@@ -332,7 +332,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 
 `/notes/`（`src/pages/notes.astro`）为手记专属列表，仍复用 `posts` 集合与 `/posts/手记/.../` 正文路由。内容放在 `src/content/文章/手记/`，可继续按近况、游记等子目录细分，禁止添加 `category` frontmatter。`utils/handnotes.ts#selectHandnotes` 严格匹配 `手记/` 目录边界，排除草稿，保留文章统一排序（置顶优先），不收录说说。列表头部显示排序第一篇与纯文本摘要，其余按年份分组；无已发布内容时显示空状态。手记仍进入文章列表、归档、搜索及 RSS。
 
-导航配置新增一级「手记」，桌面与手机共用；页面类型为 `handnotes`，列入无侧栏页面，桌面宽度 932px。样式 `styles/pages/handnotes.css` 经 `main.css` 导入，8 个界面文案键同步维护在 i18n 枚举与中文表中。列表纯服务端输出，不增加交互监听。后台沿用「文章 → 新建」，分类填写 `手记` 或 `手记/近况`，详见 `docs/write-handnotes.md`。未新增集合或 schema 字段，PagesCMS 配置无需变更。
+手记入口位于「动态」下拉，与「日记」并列；桌面导航配置和手机独立菜单同步维护；页面类型为 `handnotes`，列入无侧栏页面，桌面宽度 932px。样式 `styles/pages/handnotes.css` 经 `main.css` 导入，8 个界面文案键同步维护在 i18n 枚举与中文表中。列表纯服务端输出，不增加交互监听。后台沿用「文章 → 新建」，分类填写 `手记` 或 `手记/近况`，详见 `docs/write-handnotes.md`。未新增集合或 schema 字段，PagesCMS 配置无需变更。
 
 ## 4. 样式规范
 
@@ -1430,6 +1430,8 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 ---
 
 ## 20. 文档同步规范（强制）
+
+**动态导航与日记命名（2026-12-11）**：手记由一级导航移入「动态」下拉，与「日记」并列；桌面导航与独立维护的手机菜单同步。原「说说」在日记页、置顶页、管理入口、编辑抽屉、后台集合、快捷入口和手记空状态中统一显示为「日记」。保留 `/moments/`、`moments` 集合键和 `src/content/动态/` 存储路径，不迁移内容。
 
 **手记功能（2026-12-11）**：新增手记列表、导航入口、目录筛选及测试，按「说说记当下、手记展开叙述」区分用途。写作方式见 `docs/write-handnotes.md`，方案见 `docs/superpowers/plans/2026-12-11-handnotes-design.md`；不搬迁旧说说，不生成虚构的个人经历。详情见 §3.11。
 

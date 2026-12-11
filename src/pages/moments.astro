@@ -21,7 +21,7 @@ const sortedMoments = moments
 	.filter((m) => !m.data.pinned)
 	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 
-// 置顶说说
+// 置顶日记
 const pinnedMoments = moments
 	.filter((m) => m.data.pinned)
 	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
@@ -71,7 +71,7 @@ const parseImages = (
 		.filter((img) => img);
 };
 
-// 预处理置顶说说
+// 预处理置顶日记
 const pinnedData = pinnedMoments.map((m) => ({
 	images: parseImages(
 		resolveMomentMedia({ legacyImages: m.data.images, body: m.body }),
@@ -133,7 +133,7 @@ const filterMeta = {
 };
 ---
 
-<MainGridLayout title="动态" description="记录生活中的点点滴滴">
+<MainGridLayout title="日记" description="记录生活中的点点滴滴">
   <div class="wx-layout">
     <!-- 左栏：搜索 / 日历 / 标签（点日历与标签即时筛选右侧时间线） -->
     <aside class="wx-filter" data-moments-filter>
@@ -143,8 +143,8 @@ const filterMeta = {
           <input
             type="search"
             class="wx-filter__input"
-            placeholder="搜索动态…"
-            aria-label="搜索动态"
+            placeholder="搜索日记…"
+            aria-label="搜索日记"
             data-moments-search
           />
           <button
@@ -243,7 +243,7 @@ const filterMeta = {
         </button>
       </div>
 
-      <!-- 置顶说说（无筛选时显示在最上面；筛选激活后隐藏，置顶内容已作为普通项参与筛选） -->
+      <!-- 置顶日记（无筛选时显示在最上面；筛选激活后隐藏，置顶内容已作为普通项参与筛选） -->
       <a href="/moments/pinned/" class="wx-pinned" id="pinned-block" style={pinnedData.length === 0 ? 'display:none' : ''}>
         <div class="wx-pinned-tag">
           <span>置顶</span>
@@ -269,7 +269,7 @@ const filterMeta = {
         </div>
       </a>
 
-      <!-- 说说列表（含置顶副本：默认隐藏、仅筛选时参与匹配） -->
+      <!-- 日记列表（含置顶副本：默认隐藏、仅筛选时参与匹配） -->
       <div class="wx-feed" id="moments-feed">
         {allMoments.length > 0 ? (
           allMoments.map((moment, index) => {
@@ -298,7 +298,7 @@ const filterMeta = {
             <div class="wx-empty-icon">
               <Icon name="material-symbols:sentiment-neutral-outline" />
             </div>
-            <h3>还没有发布任何说说</h3>
+            <h3>还没有发布任何日记</h3>
             <p>快去记录你的生活点滴吧</p>
           </div>
         )}
@@ -307,7 +307,7 @@ const filterMeta = {
       <!-- 筛选无结果时的空态 -->
       <div class="wx-filter-empty" data-moments-empty-filter hidden>
         <Icon name="material-symbols:search-off-rounded" class="text-[2rem]" />
-        <p>没有符合条件的动态</p>
+        <p>没有符合条件的日记</p>
         <button type="button" class="wx-filter-empty__clear" data-moments-clear>
           清空筛选
         </button>
@@ -340,7 +340,7 @@ const filterMeta = {
       type="button"
       class="wx-mobile-tool"
       data-moments-tool="search"
-      aria-label="搜索动态"
+      aria-label="搜索日记"
       aria-expanded="false"
     >
       <Icon name="material-symbols:search-rounded" is:inline />
@@ -944,7 +944,7 @@ const filterMeta = {
       confirming = false;
       document.documentElement.setAttribute("data-manage-mode", next);
       syncBar();
-      toast(next === "edit" ? "点一张卡片选中，再点「编辑」" : "点卡片选中要删除的说说", false);
+      toast(next === "edit" ? "点一张卡片选中，再点「编辑」" : "点卡片选中要删除的日记", false);
     }
 
     function closeMenu() {
@@ -1003,7 +1003,7 @@ const filterMeta = {
             body: JSON.stringify({
               path: path,
               sha: sha,
-              message: "chore(moments): 删除说说 " + ids[i],
+              message: "chore(moments): 删除日记 " + ids[i],
               branch: branch,
             }),
           });
@@ -1155,7 +1155,7 @@ const filterMeta = {
      因为 JS 动态创建的外部置顶元素没有 Astro scoped 属性 */
 
   /* ============================================
-   * 说说列表
+   * 日记列表
    * ============================================ */
   .wx-feed {
     display: flex;
@@ -1219,7 +1219,7 @@ const filterMeta = {
     font-size: 1rem;
   }
 
-  /* 隐藏的说说项（分页加载） */
+  /* 隐藏的日记项（分页加载） */
   .wx-feed-hidden {
     display: none;
   }
@@ -1268,4 +1268,3 @@ const filterMeta = {
 
   }
 </style>
-

@@ -9,7 +9,7 @@
  * 2026-11-26 起登录对所有人开放，所以这里有三种形态：
  *   未登录          → 「登录」胶囊，走 GitHub 授权
  *   已登录 · 普通访客 → 头像 + 昵称的胶囊，点一下退出，**没有**任何编辑入口
- *   已登录 · 站长     → 「后台 / + 说说 / 退出」三个图标钮
+ *   已登录 · 站长     → 「后台 / + 日记 / 退出」三个图标钮
  * 「是不是站长」由 Worker 判定，前端只读 `$editor.isEditor`。
  *
  * 手机端由 EditorMobileMenuEntry 接管，CSS 会隐藏这个资料卡入口。
@@ -59,8 +59,8 @@ const label = $derived(
 		<button
 			type="button"
 			class="editor-nav__icon editor-nav__icon--quiet"
-			title="新建说说"
-			aria-label="新建说说"
+			title="新建日记"
+			aria-label="新建日记"
 			onclick={handleCreate}
 		>
 			<Plus size={13} aria-hidden="true" />

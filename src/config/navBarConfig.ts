@@ -65,12 +65,6 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		},
 	];
 
-	links.push({
-		name: i18n(I18nKey.handnotes),
-		url: "/notes/",
-		icon: "material-symbols:edit-note",
-	});
-
 	// 动态（带下拉子菜单）
 	links.push({
 		name: "动态",
@@ -78,9 +72,14 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		icon: "material-symbols:local-cafe",
 		children: [
 			{
-				name: "说说",
+				name: "日记",
 				url: "/moments/",
 				icon: "material-symbols:chat-bubble-outline",
+			},
+			{
+				name: i18n(I18nKey.handnotes),
+				url: "/notes/",
+				icon: "material-symbols:edit-note",
 			},
 			{
 				name: "相册",
