@@ -1,0 +1,94 @@
+---
+import { render } from "astro:content";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import PageTitle from "@/components/common/PageTitle.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getSortedPosts } from "@/utils/content-utils";
+import { selectHandnotes } from "@/utils/handnotes";
+import { getCategoryUrl, getPostUrlBySlug, url } from "@/utils/url-utils";
+
+const posts = selectHandnotes(await getSortedPosts());
+const [featured, ...earlier] = posts;
+const dateFormat = new Intl.DateTimeFormat("zh-CN", {
+	timeZone: "Asia/Shanghai",
+	year: "numeric",
+	month: "long",
+	day: "numeric",
+});
+const yearFormat = new Intl.DateTimeFormat("zh-CN", {
+	timeZone: "Asia/Shanghai",
+	year: "numeric",
+});
+const years = new Map<string, typeof earlier>();
+for (const post of earlier) {
+	const year = yearFormat.format(post.data.published);
+	const entries = years.get(year) ?? [];
+	entries.push(post);
+	years.set(year, entries);
+}
+let excerpt = featured?.data.description || "";
+if (featured && !excerpt) {
+	const { remarkPluginFrontmatter } = await render(featured);
+	excerpt = String(remarkPluginFrontmatter.excerpt || "");
+}
+const title = i18n(I18nKey.handnotes);
+const description = i18n(I18nKey.handnotesDescription);
+---
+
+<MainGridLayout title={title} description={description}>
+	<section class="handnotes-page">
+		<header class="handnotes-page__header">
+			<PageTitle title={title} description={description} variant="stacked" />
+		</header>
+		{featured ? (
+			<>
+				<article class="handnotes-featured" aria-labelledby="handnote-featured-title">
+					<div class="handnotes-meta">
+						<time datetime={featured.data.published.toISOString()}>{dateFormat.format(featured.data.published)}</time>
+						{featured.id.split("/").length > 2 && (
+							<a href={getCategoryUrl(featured.id.split("/").slice(0, -1).join("/"))}>
+								{featured.id.split("/").slice(1, -1).join(" / ")}
+							</a>
+						)}
+					</div>
+					<h2 id="handnote-featured-title">
+						<a href={getPostUrlBySlug(featured.id)}>{featured.data.title}</a>
+					</h2>
+					<p class="handnotes-featured__excerpt">{excerpt || i18n(I18nKey.handnotesUntitledExcerpt)}</p>
+					<a class="handnotes-link" href={getPostUrlBySlug(featured.id)}>
+						{i18n(I18nKey.handnotesRead)}<span aria-hidden="true"> →</span>
+					</a>
+				</article>
+				{earlier.length > 0 && (
+					<section class="handnotes-archive" aria-labelledby="handnotes-earlier-title">
+						<h2 id="handnotes-earlier-title">{i18n(I18nKey.handnotesEarlier)}</h2>
+						{Array.from(years, ([year, entries]) => (
+							<section class="handnotes-year" aria-label={year}>
+								<h3>{year}</h3>
+								<ul>
+									{entries.map((post) => (
+										<li>
+											<a class="handnotes-entry" href={getPostUrlBySlug(post.id)}>
+												<time datetime={post.data.published.toISOString()}>{dateFormat.format(post.data.published)}</time>
+												<span>{post.data.title}</span>
+											</a>
+										</li>
+									))}
+								</ul>
+							</section>
+						))}
+					</section>
+				)}
+			</>
+		) : (
+			<div class="handnotes-empty">
+				<h2>{i18n(I18nKey.handnotesEmpty)}</h2>
+				<p>{i18n(I18nKey.handnotesEmptyDescription)}</p>
+				<a class="handnotes-link" href={url("/moments/")}>
+					{i18n(I18nKey.handnotesMoments)}<span aria-hidden="true"> →</span>
+				</a>
+			</div>
+		)}
+	</section>
+</MainGridLayout>

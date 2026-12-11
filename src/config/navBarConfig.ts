@@ -1,3 +1,5 @@
+import I18nKey from "../i18n/i18nKey";
+import { i18n } from "../i18n/translation";
 import {
 	LinkPreset,
 	type NavBarConfig,
@@ -62,6 +64,12 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 			],
 		},
 	];
+
+	links.push({
+		name: i18n(I18nKey.handnotes),
+		url: "/notes/",
+		icon: "material-symbols:edit-note",
+	});
 
 	// 动态（带下拉子菜单）
 	links.push({

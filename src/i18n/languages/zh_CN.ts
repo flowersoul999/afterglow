@@ -3,6 +3,15 @@ import type { Translation } from "../translation";
 
 export const zh_CN: Translation = {
 	[Key.home]: "主页",
+	[Key.handnotes]: "手记",
+	[Key.handnotesDescription]: "把日常里想多说一点的事，慢慢写下来。",
+	[Key.handnotesEmpty]: "第一篇手记，还在酝酿中",
+	[Key.handnotesEmptyDescription]:
+		"这里会放一些近况、折腾的经过，以及过后仍想记住的事。零碎的日常，先留在说说里。",
+	[Key.handnotesMoments]: "去看看说说",
+	[Key.handnotesRead]: "阅读全文",
+	[Key.handnotesEarlier]: "更早的手记",
+	[Key.handnotesUntitledExcerpt]: "有些事，想慢慢讲。",
 	[Key.categories]: "分类",
 	[Key.categoryList]: "分类列表",
 	[Key.categoryPosts]: "该分类下的文章",

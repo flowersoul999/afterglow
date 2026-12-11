@@ -62,6 +62,7 @@
 /* 文章列表 /posts/ 与分类详情 /categories/<分类>/ —— 两者排版保持一致（2026-10-26 站长要求） */
 @media (min-width: 768px) {
 	html:has(#content-wrapper[data-no-sidebar="posts-list"]) #content-wrapper,
+	html:has(#content-wrapper[data-no-sidebar="handnotes"]) #content-wrapper,
 	html:has(#content-wrapper[data-no-sidebar="category"]) #content-wrapper {
 		max-width: 932px;
 	}

@@ -72,6 +72,7 @@
 @import './features/no-sidebar-pages.css';
 @import './features/moments.css';
 @import './pages/friends.css';
+@import './pages/handnotes.css';
 @import './pages/apps.css';
 @import './pages/categories.css';
 @import './pages/album.css';

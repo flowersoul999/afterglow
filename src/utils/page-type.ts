@@ -10,6 +10,7 @@
 export type SidebarPageType =
 	| "home"
 	| "posts-list"
+	| "handnotes"
 	| "post"
 	| "categories-list"
 	| "category"
@@ -37,6 +38,7 @@ export type SidebarPageType =
 export const SIDEBAR_PAGE_TYPES: readonly SidebarPageType[] = [
 	"home",
 	"posts-list",
+	"handnotes",
 	"post",
 	"categories-list",
 	"category",
@@ -96,6 +98,7 @@ export function getSidebarPageType(pathname: string): SidebarPageType {
 
 	// 博客
 	if (path === "/posts") return "posts-list";
+	if (path === "/notes") return "handnotes";
 	if (path.startsWith("/posts/")) return "post";
 
 	// 分类与归档

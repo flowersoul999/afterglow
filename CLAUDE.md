@@ -87,7 +87,7 @@ src/
 │   └── languages/       # zh_CN.ts
 ├── layouts/             # Layout.astro (591行), MainGridLayout.astro (305行)
 ├── content/notes/       # Obsidian 笔记（不发布；2026-10-08 从 src/notes 并入，Obsidian 库根 = src/content）
-├── pages/               # 路由（44 个文件；admin.astro = 站长后台，2026-11-04 重建，整页进入不参与 Swup）
+├── pages/               # 路由（45 个文件；新增 notes.astro 手记列表；admin.astro = 站长后台，整页进入不参与 Swup）
 │   ├── api/             # JSON API (4)：allPostMeta.json.ts, calendar.json.ts, home-stats.json.ts, knowledge-graph.json.ts
 │   ├── album/ bangumi/ books/ categories/ interview/ life/ moments/ posts/ // moments/[slug] 已删除
 │   ├── **技能图七页**（2026-10-29 迁入，均为扁平单层路由）：
@@ -99,7 +99,7 @@ src/
 │       guestbook, movies-games/, projects, search,
 │       sponsor, rss, robots.txt, og
 ├── plugins/             # 自定义 remark/rehype 插件 (10)
-├── styles/              # CSS 样式（95 个文件，含 dynamic-island.css 参考站原版 + dynamic-island-local.css 本站适配层）
+├── styles/              # CSS 样式（96 个文件，新增 pages/handnotes.css；含 dynamic-island.css 参考站原版 + dynamic-island-local.css 本站适配层）
 │   ├── tokens/          # 设计令牌：colors, breakpoints, animation, z-index
 │   ├── base/            # reset, utilities
 │   ├── components/      # 组件样式
@@ -109,7 +109,7 @@ src/
 │   ├── transitions/     # Swup 过渡动画
 │   └── vendor/          # 第三方覆盖
 ├── types/               # TypeScript 类型：config.ts, bangumi.ts, guestbook-chat.ts
-└── utils/               # 工具函数（103 个文件，含 pixel-day*（剧情与转场模型、人物动作、宠物、世界场景、渲染、控制器及 Node 测试） / local-album 本地相册扫描 / changelog / tag-graph / tts-text / umami-client（Umami 分享接口读数封装，后台访问统计看板与首页数据卡片共用）/ visit-client（匿名区县流水上报与后台读取）/ music-player-controller / home-hero-* / home-blinds-* / dynamic-island-controller / island-physics / island-pet / swup-lifecycle 等；旧 navbar-dynamic-island 已删除）
+└── utils/               # 工具函数（105 个文件，新增 handnotes.ts / handnotes.test.ts；含 pixel-day*（剧情与转场模型、人物动作、宠物、世界场景、渲染、控制器及 Node 测试） / local-album 本地相册扫描 / changelog / tag-graph / tts-text / umami-client（Umami 分享接口读数封装，后台访问统计看板与首页数据卡片共用）/ visit-client（匿名区县流水上报与后台读取）/ music-player-controller / home-hero-* / home-blinds-* / dynamic-island-controller / island-physics / island-pet / swup-lifecycle 等；旧 navbar-dynamic-island 已删除）
     ├── 8 个控制器模块   # 见第 10 节
     ├── editor/          # 站长编辑（2026-11-03，11-04 后台化）：github-client.ts（会话 + Contents 读写删 + 列目录，全走 /api 代理）、editor-store.ts（登录态，store 契约）、editor-ui.ts（弹窗开合）、moment-serializer.ts（说说 md 解析/序列化，抽屉专用）、content-serializer.ts（**通用 frontmatter，保序保留**，后台用）、content-repo.ts（列集合/生成路径/撞名重试）、private-client.ts（**私有仓库通道**，`/api/private/*`，「状态」专用）、status-serializer.ts（状态 json ↔ 记录，photos 存相对路径）
     └── 33 个业务工具    # content-utils, category-tree（文件夹即分类，多级 `a/b` 推导 + CategoryNode 树）, date-utils, image-utils, url-utils, tts-text（朗读正文提取）...
@@ -327,6 +327,12 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 - 详情页复用 `MainGridLayout` + `Markdown.astro`，因此 mermaid / callout / 代码高亮等与文章页一致；右侧目录面板的「累计记录 X 字」目前只统计 posts（面经为 0），属已知限制。
 
 ---
+
+### 3.11 手记（2026-12-11）
+
+`/notes/`（`src/pages/notes.astro`）为手记专属列表，仍复用 `posts` 集合与 `/posts/手记/.../` 正文路由。内容放在 `src/content/文章/手记/`，可继续按近况、游记等子目录细分，禁止添加 `category` frontmatter。`utils/handnotes.ts#selectHandnotes` 严格匹配 `手记/` 目录边界，排除草稿，保留文章统一排序（置顶优先），不收录说说。列表头部显示排序第一篇与纯文本摘要，其余按年份分组；无已发布内容时显示空状态。手记仍进入文章列表、归档、搜索及 RSS。
+
+导航配置新增一级「手记」，桌面与手机共用；页面类型为 `handnotes`，列入无侧栏页面，桌面宽度 932px。样式 `styles/pages/handnotes.css` 经 `main.css` 导入，8 个界面文案键同步维护在 i18n 枚举与中文表中。列表纯服务端输出，不增加交互监听。后台沿用「文章 → 新建」，分类填写 `手记` 或 `手记/近况`，详见 `docs/write-handnotes.md`。未新增集合或 schema 字段，PagesCMS 配置无需变更。
 
 ## 4. 样式规范
 
@@ -1424,6 +1430,8 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 ---
 
 ## 20. 文档同步规范（强制）
+
+**手记功能（2026-12-11）**：新增手记列表、导航入口、目录筛选及测试，按「说说记当下、手记展开叙述」区分用途。写作方式见 `docs/write-handnotes.md`，方案见 `docs/superpowers/plans/2026-12-11-handnotes-design.md`；不搬迁旧说说，不生成虚构的个人经历。详情见 §3.11。
 
 **友链内容更新（2026-12-11）**：依据站长提供的申请截图，新增 `src/content/友链/innei.md`，保留申请中的站点名、简介、网址与头像，添加日期为当日，归入 `friend` 分组。本次仅添加友链内容，不占功能版本号。
 

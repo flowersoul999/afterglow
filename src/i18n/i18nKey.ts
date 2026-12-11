@@ -1,5 +1,13 @@
 enum I18nKey {
 	home = "home",
+	handnotes = "handnotes",
+	handnotesDescription = "handnotesDescription",
+	handnotesEmpty = "handnotesEmpty",
+	handnotesEmptyDescription = "handnotesEmptyDescription",
+	handnotesMoments = "handnotesMoments",
+	handnotesRead = "handnotesRead",
+	handnotesEarlier = "handnotesEarlier",
+	handnotesUntitledExcerpt = "handnotesUntitledExcerpt",
 	changelog = "changelog",
 	changelogTitle = "changelogTitle",
 	changelogSubtitle = "changelogSubtitle",
