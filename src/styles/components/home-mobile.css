@@ -11,9 +11,6 @@
 @media (max-width: 768px) {
 	.home-mobile {
 		display: block;
-		max-width: 365px;
-		margin-inline: auto;
-		container-type: inline-size;
 	}
 
 	/* 移动端隐藏桌面端三层结构（元素+类选择器提高优先级，
@@ -29,8 +26,8 @@
    ============================================ */
 
 .home-mobile-hero {
-	--hero-gutter: clamp(1.75rem, 7.5cqw, 2.5rem);
-	--hero-width: 21rem;
+	--hero-gutter: clamp(16px, 5vw, 22px);
+	--hero-width: 390px;
 	--sky-glow: #ffdea5;
 	--sky-halo: #f9edd4;
 	--hero-accent: #306c83;
@@ -776,7 +773,7 @@
 	--shelf-ink: #306c83;
 	width: min(100%, 31rem);
 	margin-inline: auto;
-	padding: 1rem clamp(14px, 4cqw, 1.5rem) 6rem;
+	padding: 1rem clamp(14px, 4vw, 1.5rem) 6rem;
 }
 
 :root.dark .home-mobile-content {

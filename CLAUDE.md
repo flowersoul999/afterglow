@@ -141,7 +141,7 @@ cloudflare-worker/        # ⚠️ 站长登录用的 Cloudflare Worker（2026-1
 
 **首页演出链路（2026-11-25 参考站移植）**：首页路由 `[...page].astro` 渲染 `HomeHero → HomeDataLayer → HeroDialogue → HomeBlinds → HomeMobile`；原 `HomeTicker` / `HomeDisplayLayer` 仍保留但不再渲染。视觉参数在 `homeConfig.hero.mosaic/photo/sticker/contact` 与 `homeBlinds`，动画工具在 `utils/home-hero-*` / `utils/home-blinds-*`，生命周期统一走 `utils/home-lifecycle.ts`（依赖新增的 `utils/swup-lifecycle.ts` 与 `types/swup.ts`）。其中 `hero.contact` 是首屏右下角那块手绘熔融字水印，由 `components/layout/HeroContact.astro` 渲染成上下两行自由文本（`platform` 小字行 / `handle` 大字行，标点须写进字符串，组件不补冒号），2026-11-26 已从「B站：jojo」改为站内 slogan；`HomeDataLayer` 里 `link.name === hero.contact.platform` 那处匹配是历史遗留（links 里 B 站叫 `Bilibili`，从来就没匹配上，一直 fallback 到第一个链接），改文案不影响它。顶部胶囊音乐面样式在 `styles/layout/navbar-dynamic-island.css`：音乐面与导航菜单必须互斥，`#navbar[data-di-face="music"]` 时导航 `position: absolute` 让位，否则歌名会和菜单文字叠在一起。左下角播放器 UI / 引擎 / 控制器 / 样式分别对应 `features/MusicPlayerWidget.astro`、`features/MusicManager.astro`、`utils/music-player-controller.ts`、`styles/features/music-player.css`，**替换组件时必须同时保留样式 import**（曾因漏掉导致播放器无样式）。
 
-**手机首页 · 像素风景（2026-12-12）**。宽度不超过 768px 时由 `HomeMobile.astro` 渲染独立首屏。移动首页外层 `.home-mobile` 最大宽度为 365px，居中显示，首屏与文章区的水平留白随容器宽度调整。手机首屏的对话框与「站长的一天」共用 `home-mobile.css` 中的 `--hero-width: 21rem` 上限，窄屏随可用宽度缩小，顶部天空铺满该容器。`HomePixelSky.astro` 提供海雾渐隐（mist，默认）、头像星轨（orbit）和像素云边（clouds）。海雾使用透明渐变，云边按海湾内联 SVG 的坐标裁切，星轨单独环绕头像。右上角的风景按钮通过 `data-sky-style` 切换样式，用 `localStorage.homeMobileSky` 记住选择。预绘时和 `bindHomeLayer` 重新挂载时都从有效选项中恢复，存储不可用时允许当前页面切换，离开首页或切换至桌面后清理监听。手机昵称为 jojo 时由 `HomeMobile.astro` 内联绘制手写签名，其他昵称回退为配置文本。点签名触发纸飞机沿 SVG 路径飞行，减少动态时仅展示静态签名，离页清理。手机昵称下方从 `homeConfig.mobileGreetings` 的 54 组两行短句中随机选一组。`initGreeting` 在手机首页首次挂载和浏览器前进后退缓存恢复时抽选，`sessionStorage.homeMobileGreetingHistory` 记录本轮索引，全部读过才开启新一轮，避免跨轮连续重复。断点和动态偏好变化时保留当前组。禁用会话存储时回退到内存记录，桌面仍使用 `homeConfig.occupation` 和 `homeConfig.bio`。
+**手机首页 · 像素风景（2026-12-12）**。宽度不超过 768px 时由 `HomeMobile.astro` 渲染独立首屏。移动首页外层和顶部天空铺满可用宽度。`home-mobile.css` 中的对话框与「站长的一天」共用 `--hero-gutter: clamp(16px, 5vw, 22px)` 和 `--hero-width: 390px`，手机上每侧约留 5%，宽屏居中。`HomePixelSky.astro` 提供海雾渐隐（mist，默认）、头像星轨（orbit）和像素云边（clouds）。海雾使用透明渐变，云边按海湾内联 SVG 的坐标裁切，星轨单独环绕头像。右上角的风景按钮通过 `data-sky-style` 切换样式，用 `localStorage.homeMobileSky` 记住选择。预绘时和 `bindHomeLayer` 重新挂载时都从有效选项中恢复，存储不可用时允许当前页面切换，离开首页或切换至桌面后清理监听。手机昵称为 jojo 时由 `HomeMobile.astro` 内联绘制手写签名，其他昵称回退为配置文本。点签名触发纸飞机沿 SVG 路径飞行，减少动态时仅展示静态签名，离页清理。手机昵称下方从 `homeConfig.mobileGreetings` 的 54 组两行短句中随机选一组。`initGreeting` 在手机首页首次挂载和浏览器前进后退缓存恢复时抽选，`sessionStorage.homeMobileGreetingHistory` 记录本轮索引，全部读过才开启新一轮，避免跨轮连续重复。断点和动态偏好变化时保留当前组。禁用会话存储时回退到内存记录，桌面仍使用 `homeConfig.occupation` 和 `homeConfig.bio`。
 
 风景的昼夜状态 `data-sky` 独立于样式和站点主题。与小屋菜单一样，按设备时间在 06:00 和 18:00 切换昼夜。`utils/home-mobile-avatar.ts` 每分钟和回到前台时重新校时，状态胶囊与上下班头像仍按 `homeConfig.workHours` 切换。米塔的像素对话框与「站长的一天」同宽，样式在 `styles/components/home-mobile.css`，桌面首屏独立。
 
@@ -203,7 +203,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 
 - **站尾（Doodle Crew，2026-11-25）**：`Footer.astro` 只是壳，把 `footerConfig` 灌进
   `src/components/layout/DoodleCrewFooter.svelte`（`client:visible`）。内容改
-  `src/config/footerConfig.ts`（巨型字 / 四列链接 / 角色 / 涂鸦 / 按钮），样式在
+  `src/config/footerConfig.ts`（巨型字 / 可选导航（当前为空） / 角色 / 涂鸦 / 按钮），样式在
   `src/styles/components/doodle-crew-footer.css`，纯计算在 `doodle-crew-footer/engine.ts`。
   Footer 必须放在 `#main-grid` 与 `max-w-(--page-width)` **容器外**才是整屏宽（内容由 `.dcf`
   自己居中）；`data-site-footer` 是右侧目录面板的钳制参考线，别删。旧的
@@ -807,7 +807,7 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 - **现状**：「关于」下拉 = 关于 / 友链 / 赞助 / 更新日志（`src/config/navBarConfig.ts:159`，按 `siteConfig.pages.changelog` 开关追加）；「开心」下拉不再含更新日志，只剩书架 / 影视与游戏 / 足迹 / 技能。
 - **两份硬编码依旧要一起改**：桌面 `navBarConfig.ts` 的 `recordChildren` 与「关于」`children`；移动端 `src/components/layout/MobileMenuSheet.astro` 的 `groups`（手写静态列表，**不从 navBarConfig 读**，本次同步改了「开心」组与「关于」组两处）。
 - **「开心」默认跳转兜底已换**：`/books/` → `/movies-games/` → **`/life/places/`**（原为 `/changelog/`；更新日志搬走后不能再指向不在这栏里的页面）。
-- 页脚 `src/config/footerConfig.ts:58` 仍保留更新日志入口，与导航分组无关，不要跟着删。
+- 2026-12-14 起，`src/config/footerConfig.ts` 的 `columns` 为空，桌面和移动端均不显示页脚导航，更新日志页面仍可通过 `/changelog/` 访问。
 
 ### 5.26 首页欢迎弹窗（2026-11-26 新增）
 
