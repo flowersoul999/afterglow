@@ -1,142 +1,82 @@
 ---
-import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import MomentCard from "@/components/moments/MomentCard.astro";
 import MomentCommentChat from "@/components/moments/MomentCommentChat.svelte";
 import MomentsCover from "@/components/moments/MomentsCover.astro";
-import { commentConfig } from "@/config";
+import { commentConfig, siteConfig } from "@/config";
+import Key from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import {
-	resolveMomentMedia,
-	stripMomentMedia,
-	toMomentPlainText,
-} from "@/utils/moment-media";
-import "../styles/pages/moments-filter.css";
+import { formatDateTimeToYYYYMMDDHHmm } from "@/utils/date-utils";
+import { toMomentPlainText } from "@/utils/moment-media";
+import { splitTags } from "@/utils/moment-mood";
 
 const walineServerURL = commentConfig.waline?.serverURL || "";
 
 const moments = await getCollection("moments");
-const sortedMoments = moments
-	.filter((m) => !m.data.pinned)
-	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
-
-// 置顶日记
-const pinnedMoments = moments
-	.filter((m) => m.data.pinned)
-	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
-
-// 获取 moments 资产目录下的所有图片
-const momentAssets = import.meta.glob<{ default: ImageMetadata }>(
-	"../content/动态/**/*.{jpeg,jpg,png,gif,webp,avif}",
-	{ eager: true },
+const allMoments = moments.sort(
+	(a, b) => b.data.published.getTime() - a.data.published.getTime(),
 );
-
-// 解析图片路径
-const parseImages = (
-	imagesData: (ImageMetadata | string)[] | string | undefined,
-): (string | ImageMetadata)[] => {
-	let rawPaths: string[] = [];
-	if (Array.isArray(imagesData)) {
-		rawPaths = imagesData.map((img) =>
-			typeof img === "string" ? img : img.src,
-		);
-	} else if (typeof imagesData === "string" && imagesData.trim()) {
-		rawPaths = imagesData
-			.split(/[,;]/)
-			.map((img) => img.trim())
-			.filter((img) => img);
-	}
-
-	return Array.from(new Set(rawPaths))
-		.map((img) => {
-			if (
-				img.startsWith("http://") ||
-				img.startsWith("https://") ||
-				img.startsWith("/")
-			) {
-				return img;
-			}
-			const cleanPath = img.replace(/^\.\//, "");
-			if (cleanPath.startsWith("assets/")) {
-				const fileName = cleanPath.replace("assets/", "");
-				for (const path in momentAssets) {
-					if (path.endsWith(fileName)) {
-						return momentAssets[path].default;
-					}
-				}
-			}
-			return img;
-		})
-		.filter((img) => img);
-};
-
-// 预处理置顶日记
-const pinnedData = pinnedMoments.map((m) => ({
-	images: parseImages(
-		resolveMomentMedia({ legacyImages: m.data.images, body: m.body }),
-	),
-	body: stripMomentMedia(m.body),
-	date: m.data.published,
-}));
-
-/* ---------------------------------------------------------------------------
-   筛选用数据（左栏：搜索 / 日历 / 标签）
-   全部动态都在页面上（靠 wx-feed-hidden 分批揭示），筛选纯前端完成。
-   置顶那两条也放进 feed，但它们排在**最后**、默认隐藏：这样懒加载的「前 5 条」
-   依旧是普通动态，而筛选激活时它们能作为普通项参与匹配。
-   --------------------------------------------------------------------------- */
-
-const allMoments = [...sortedMoments, ...pinnedMoments];
-
-const pad = (n: number): string => String(n).padStart(2, "0");
-
-/** 每条动态的筛选索引（与 allMoments 下标一一对应） */
+const pinned = allMoments.filter((m) => m.data.pinned);
+const days = new Set<string>();
+const months = new Map<string, number>();
+const moods = new Map<string, { emoji: string; tone: string; count: number }>();
+const topics = new Map<string, number>();
+let regular = 0;
 const filterIndex = allMoments.map((m) => {
-	const d = m.data.published;
-	const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-	const tags = (m.data.tags ?? []).map((t) => t.trim()).filter(Boolean);
+	const date = formatDateTimeToYYYYMMDDHHmm(m.data.published).slice(0, 10);
+	const month = date.slice(0, 7);
+	const { mood, topics: tags } = splitTags(m.data.tags);
+	const text = [m.data.title, toMomentPlainText(m.body)]
+		.filter(Boolean)
+		.join(" ")
+		.replace(/\s+/gu, " ")
+		.trim();
+	days.add(date);
+	if (mood) {
+		moods.set(mood.label, {
+			emoji: mood.emoji,
+			tone: mood.tone,
+			count: (moods.get(mood.label)?.count ?? 0) + 1,
+		});
+	}
+	for (const tag of new Set(tags)) topics.set(tag, (topics.get(tag) ?? 0) + 1);
+	const first = !m.data.pinned && !months.has(month);
+	if (!m.data.pinned) months.set(month, (months.get(month) ?? 0) + 1);
 	return {
-		tags,
 		date,
-		month: date.slice(0, 7),
-		search: [toMomentPlainText(m.body), tags.join(" "), m.data.location ?? ""]
+		month,
+		tags,
+		mood,
+		first,
+		hidden: !m.data.pinned && regular++ >= 5,
+		preview: text.slice(0, 48),
+		search: [text, m.data.tags?.join(" "), mood?.label, m.data.location]
 			.join(" ")
 			.toLowerCase(),
 	};
 });
-
-/** 日历用：每天 / 每月的动态条数 */
-const countByDate: Record<string, number> = {};
-const countByMonth: Record<string, number> = {};
-for (const item of filterIndex) {
-	countByDate[item.date] = (countByDate[item.date] ?? 0) + 1;
-	countByMonth[item.month] = (countByMonth[item.month] ?? 0) + 1;
-}
-
-/** 标签统计（按条数降序，同数量按名称） */
-const tagStats = (() => {
-	const map = new Map<string, number>();
-	for (const item of filterIndex) {
-		for (const tag of item.tags) map.set(tag, (map.get(tag) ?? 0) + 1);
-	}
-	return [...map.entries()]
-		.map(([name, count]) => ({ name, count }))
-		.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN"));
-})();
-
-const now = new Date();
-const filterMeta = {
-	countByDate,
-	countByMonth,
-	currentMonth: `${now.getFullYear()}-${pad(now.getMonth() + 1)}`,
-};
 ---
 
 <MainGridLayout title="日记" description="记录生活中的点点滴滴">
   <div class="wx-layout">
+    <header class="wx-intro">
+      <MomentsCover />
+      <div class="wx-stats">
+        <Icon name="material-symbols:edit-note-outline" />
+        <span>{i18n(Key.diaryTotal)} <b>{allMoments.length}</b> 篇</span>
+        <span>{i18n(Key.diaryDays)} <b>{days.size}</b> 天</span>
+      </div>
+    </header>
+    <div class="wx-controls">
+      <div class="wx-switches">
+        <button type="button" data-moments-tool="search" aria-expanded="false"><Icon name="material-symbols:search-rounded" is:inline />搜索</button>
+        <button type="button" data-moments-tool="calendar" aria-expanded="false"><Icon name="material-symbols:calendar-month-outline" />日历</button>
+        <button type="button" data-moments-tool="tags" aria-expanded="false"><Icon name="material-symbols:tag-outline" />{i18n(Key.diaryFilter)}</button>
+      </div>
     <!-- 左栏：搜索 / 日历 / 标签（点日历与标签即时筛选右侧时间线） -->
-    <aside class="wx-filter" data-moments-filter>
+    <aside class="wx-filter" data-moments-filter data-zone={siteConfig.timezone}>
       <div class="wx-filter__block wx-filter__block--search">
         <label class="wx-filter__search">
           <Icon name="material-symbols:search-rounded" is:inline class="text-[1.05rem]" />
@@ -165,7 +105,7 @@ const filterMeta = {
             name="material-symbols:calendar-month-outline"
             class="text-[1.05rem]"
           />
-          <span>日历</span>
+          <span>{i18n(Key.diaryCalendar)}</span>
         </summary>
         <div class="wx-cal" data-moments-cal>
           <div class="wx-cal__head">
@@ -199,6 +139,7 @@ const filterMeta = {
           </div>
           <div class="wx-cal__grid" data-moments-cal-grid></div>
           <div class="wx-cal__foot">
+            <span data-month-days></span>
             <button
               type="button"
               class="wx-cal__today"
@@ -213,63 +154,50 @@ const filterMeta = {
       <details class="wx-filter__block wx-filter__block--tags wx-filter__details" open>
         <summary class="wx-filter__summary">
           <Icon name="material-symbols:tag-outline" class="text-[1.05rem]" />
-          <span>标签</span>
+          <span>{i18n(Key.diaryFilter)}</span>
         </summary>
-        <div class="wx-tags" data-moments-tags>
-          {
-            tagStats.map((tag) => (
-              <button type="button" class="wx-tag" data-moments-tag={tag.name}>
-                <span class="wx-tag__name">{tag.name}</span>
-                <span class="wx-tag__count">{tag.count}</span>
+        {moods.size > 0 && <div class="wx-tags">
+          {[...moods].sort((a,b) => b[1].count - a[1].count).map(([label, mood]) => (
+            <button type="button" class="wx-tag" data-kind="mood" data-value={label} aria-pressed="false">
+              <span aria-hidden="true">{mood.emoji}</span>{label}<span class="wx-tag__count">{mood.count}</span>
+            </button>
+          ))}
+        </div>}
+        {topics.size > 0 && <>
+          <h3 class="wx-filter__summary">{i18n(Key.diaryTopics)}</h3>
+          <div class="wx-tags">
+            {[...topics].sort((a,b) => b[1] - a[1]).map(([tag, count]) => (
+              <button type="button" class="wx-tag" data-kind="topic" data-value={tag} aria-pressed="false">
+                #{tag}<span class="wx-tag__count">{count}</span>
               </button>
-            ))
-          }
-        </div>
+            ))}
+          </div>
+        </>}
       </details>
     </aside>
-
-    <!-- 右侧：封面 / 置顶 / 时间线 -->
+    </div>
     <div class="wx-main">
-      <!-- 微信朋友圈风格封面 -->
-      <MomentsCover />
-
       <!-- 筛选状态条（无筛选时隐藏） -->
       <div class="wx-filter-bar" data-moments-filter-bar hidden>
         <span class="wx-filter-bar__label">筛选</span>
         <span class="wx-filter-bar__chips" data-moments-chips></span>
-        <span class="wx-filter-bar__count" data-moments-count></span>
+        <span aria-live="polite" class="wx-filter-bar__count" data-moments-count></span>
         <button type="button" class="wx-filter-bar__clear" data-moments-clear>
           清空
         </button>
       </div>
 
       <!-- 置顶日记（无筛选时显示在最上面；筛选激活后隐藏，置顶内容已作为普通项参与筛选） -->
-      <a href="/moments/pinned/" class="wx-pinned" id="pinned-block" style={pinnedData.length === 0 ? 'display:none' : ''}>
-        <div class="wx-pinned-tag">
-          <span>置顶</span>
-        </div>
-        <div class="wx-pinned-items" id="pinned-items">
-          {pinnedData.map((item) => (
-            <div class="wx-pinned-preview">
-              {item.images.length > 0 ? (
-                <div class={`wx-pimgs wx-pimgs-${Math.min(item.images.length, 9)}`}>
-                  {item.images.slice(0, 9).map((img) => (
-                    typeof img === "string" ? (
-                      <img src={img} alt="" class="wx-pinned-img" loading="lazy" />
-                    ) : (
-                      <Image src={img} alt="" class="wx-pinned-img" loading="lazy" />
-                    )
-                  ))}
-                </div>
-              ) : (
-                <p class="wx-ptxt">{item.body.slice(0, 60)}{item.body.length > 60 ? '...' : ''}</p>
-              )}
-            </div>
-          ))}
-        </div>
-      </a>
+      {pinned.length > 0 && (
+        <a href="/moments/pinned/" class="wx-pinned" id="pinned-block">
+          <Icon name="material-symbols:pinboard" />
+          <strong>置顶 · {pinned.length}</strong>
+          <span>{filterIndex[allMoments.indexOf(pinned[0])].preview || i18n(Key.diaryPinned)}</span>
+          <Icon name="material-symbols:chevron-right-rounded" />
+        </a>
+      )}
 
-      <!-- 日记列表（含置顶副本：默认隐藏、仅筛选时参与匹配） -->
+      <!-- 置顶副本仅在筛选时按发布时间参与排序 -->
       <div class="wx-feed" id="moments-feed">
         {allMoments.length > 0 ? (
           allMoments.map((moment, index) => {
@@ -279,16 +207,23 @@ const filterMeta = {
               <div
                 class:list={[
                   "wx-feed-item",
-                  index >= 5 && "wx-feed-hidden",
+                  meta.hidden && "wx-feed-hidden",
                   isPinned && "wx-feed-pinned-copy",
                 ]}
                 data-published={moment.data.published.toISOString()}
                 data-index={index}
-                data-tags={meta.tags.join(",")}
+                data-tags={JSON.stringify(meta.tags)}
+                data-mood={meta.mood?.label}
+                data-tone={meta.mood?.tone}
+                data-preview={meta.preview}
                 data-date={meta.date}
                 data-month={meta.month}
                 data-search={meta.search}
               >
+                <h2 class="wx-month" hidden={!meta.first}>
+                  {meta.month.slice(0, 4)} 年 {Number(meta.month.slice(5))} 月
+                  <small>{months.get(meta.month) ?? 0} 篇</small>
+                </h2>
                 <MomentCard moment={moment} />
               </div>
             );
@@ -332,37 +267,6 @@ const filterMeta = {
       编辑
     </button>
     <button type="button" class="wx-manage-bar__btn" data-manage-cancel>取消</button>
-  </div>
-
-  <!-- 移动端（≤1023px）：左栏三件套收进右下角这 3 个按钮，点谁弹谁 -->
-  <div class="wx-mobile-tools" data-moments-tools>
-    <button
-      type="button"
-      class="wx-mobile-tool"
-      data-moments-tool="search"
-      aria-label="搜索日记"
-      aria-expanded="false"
-    >
-      <Icon name="material-symbols:search-rounded" is:inline />
-    </button>
-    <button
-      type="button"
-      class="wx-mobile-tool"
-      data-moments-tool="calendar"
-      aria-label="按日期筛选"
-      aria-expanded="false"
-    >
-      <Icon name="material-symbols:calendar-month-outline" />
-    </button>
-    <button
-      type="button"
-      class="wx-mobile-tool"
-      data-moments-tool="tags"
-      aria-label="按标签筛选"
-      aria-expanded="false"
-    >
-      <Icon name="material-symbols:tag-outline" />
-    </button>
   </div>
 
   <!-- 评论弹窗（单频道聊天室，复用留言板样式，client:load 确保 Swup SPA 首入即水合） -->
@@ -413,443 +317,191 @@ const filterMeta = {
   })();
   </script>
 
-  <!-- 无限滚动加载（Swup 内，支持 SPA 重入） -->
+  <!-- 复用静态卡片，分页、月份分组和筛选共用同一份结果。 -->
   <script is:inline>
-  (function() {
-    var BATCH_SIZE = 5;
-    var currentCount = BATCH_SIZE;
-    var isLoading = false;
-    var allLoaded = false;
-    var observer = null;
-
-    function getItems() {
-      var feed = document.getElementById('moments-feed');
-      return feed ? Array.from(feed.querySelectorAll('.wx-feed-item')) : [];
-    }
-
-    function updateVisibility() {
-      var items = getItems();
-      var total = items.length;
-      for (var i = 0; i < total; i++) {
-        if (i < currentCount) {
-          items[i].classList.remove('wx-feed-hidden');
-        } else {
-          items[i].classList.add('wx-feed-hidden');
-        }
-      }
-      return total;
-    }
-
-    function checkAllLoaded() {
-      var sentinel = document.getElementById('load-more-sentinel');
-      if (!sentinel) return;
-      var total = getItems().length;
-      if (currentCount >= total) {
-        allLoaded = true;
-        sentinel.classList.add('hidden');
-      } else {
-        allLoaded = false;
-        sentinel.classList.remove('hidden');
-      }
-    }
-
-    function loadMore() {
-      if (isLoading || allLoaded) return;
-      isLoading = true;
-
-      var items = getItems();
-      var total = items.length;
-
-      setTimeout(function() {
-        var nextBatch = Math.min(currentCount + BATCH_SIZE, total);
-        for (var i = currentCount; i < nextBatch; i++) {
-          if (items[i]) {
-            items[i].classList.remove('wx-feed-hidden');
-          }
-        }
-        currentCount = nextBatch;
-        isLoading = false;
-        checkAllLoaded();
-
-        if (!allLoaded && isSentinelInViewport()) {
-          loadMore();
-        }
-      }, 300);
-    }
-
-    function isSentinelInViewport() {
-      var sentinel = document.getElementById('load-more-sentinel');
-      if (!sentinel) return false;
-      var rect = sentinel.getBoundingClientRect();
-      return rect.top < window.innerHeight + 200;
-    }
-
-    function setupObserver() {
-      var sentinel = document.getElementById('load-more-sentinel');
-      if (!sentinel) return;
-
-      if (observer) {
-        observer.disconnect();
-        observer = null;
-      }
-
-      if ('IntersectionObserver' in window) {
-        observer = new IntersectionObserver(function(entries) {
-          entries.forEach(function(entry) {
-            if (entry.isIntersecting) {
-              loadMore();
-            }
-          });
-        }, { root: null, rootMargin: '200px', threshold: 0.1 });
-        observer.observe(sentinel);
-      }
-    }
-
+  (() => {
+    if (window.__diaryTimeline) return;
+    window.__diaryTimeline = true;
+    let controller;
     function init() {
-      var feed = document.getElementById('moments-feed');
-      var sentinel = document.getElementById('load-more-sentinel');
-      if (!feed || !sentinel) return false;
-
-      currentCount = BATCH_SIZE;
-      isLoading = false;
-      allLoaded = false;
-
-      updateVisibility();
-      checkAllLoaded();
-      setupObserver();
-      return true;
-    }
-
-    function reinit(){ init(); }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function() { init(); });
-    } else {
-      init();
-    }
-    document.addEventListener("swup:content:replaced", reinit);
-    document.addEventListener("astro:page-load", reinit);
-  })();
-  </script>
-  <!-- 左栏筛选：搜索 / 日历 / 标签（纯前端，筛选激活时接管懒加载） -->
-  <script is:inline define:vars={{ filterMeta }}>
-  (function () {
-    var META = filterMeta;
-    var state = { q: "", tag: "", date: "", month: "" };
-    var calCursor = META.currentMonth;
-    var searchTimer = null;
-
-    function items() {
-      var feed = document.getElementById("moments-feed");
-      return feed ? Array.prototype.slice.call(feed.querySelectorAll(".wx-feed-item")) : [];
-    }
-    function filtering() { return !!(state.q || state.tag || state.date || state.month); }
-
-    function matches(el) {
-      if (state.tag && (el.getAttribute("data-tags") || "").split(",").indexOf(state.tag) < 0) return false;
-      if (state.date && el.getAttribute("data-date") !== state.date) return false;
-      if (state.month && el.getAttribute("data-month") !== state.month) return false;
-      if (state.q && (el.getAttribute("data-search") || "").indexOf(state.q) < 0) return false;
-      return true;
-    }
-
-    /* ---------- 应用 / 清除筛选 ---------- */
-    function apply() {
-      var list = items();
-      var bar = document.querySelector("[data-moments-filter-bar]");
-      var chips = document.querySelector("[data-moments-chips]");
-      var countEl = document.querySelector("[data-moments-count]");
-      var empty = document.querySelector("[data-moments-empty-filter]");
-      var sentinel = document.getElementById("load-more-sentinel");
-      var pinned = document.getElementById("pinned-block");
-
-      if (!filtering()) {
-        /* 交还给懒加载：清掉筛选类，恢复它自己的分批揭示与无限滚动 */
-        list.forEach(function (el) { el.classList.remove("is-filter-match", "is-filter-hide"); });
-        if (bar) bar.hidden = true;
-        if (empty) empty.hidden = true;
-        if (sentinel) sentinel.hidden = false;
-        if (pinned) pinned.style.display = "";
-        return;
+      controller?.abort();
+      const root = document.querySelector(".wx-layout");
+      if (!root) return;
+      controller = new AbortController();
+      const { signal } = controller;
+      const find = selector => root.querySelector(selector);
+      const panel = find("[data-moments-filter]");
+      const search = find("[data-moments-search]");
+      const bar = find("[data-moments-filter-bar]");
+      const sentinel = find("#load-more-sentinel");
+      const pinned = find("#pinned-block");
+      const grid = find("[data-moments-cal-grid]");
+      const title = find("[data-moments-cal-title]");
+      const entries = [...root.querySelectorAll(".wx-feed-item")];
+      const days = new Map();
+      for (const entry of entries) {
+        const date = entry.dataset.date;
+        if (!days.has(date)) days.set(date, []);
+        days.get(date).push(entry.dataset);
       }
-
-      var shown = 0;
-      list.forEach(function (el) {
-        var ok = matches(el);
-        el.classList.toggle("is-filter-match", ok);
-        el.classList.toggle("is-filter-hide", !ok);
-        if (ok) shown++;
-      });
-
-      if (bar && chips && countEl) {
-        chips.replaceChildren();
-        var parts = [];
-        if (state.q) {
-          parts.push({ label: "搜索：" + state.q, reset: function () {
-            state.q = "";
-            var input = document.querySelector("[data-moments-search]");
-            if (input) input.value = "";
-            syncSearchClear();
-          } });
+      const today = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: panel.dataset.zone || undefined,
+      }).format(new Date());
+      const currentMonth = today.slice(0, 7);
+      let cursor = currentMonth;
+      let limit = 5;
+      const state = { q: "", mood: "", topic: "", date: "", month: "" };
+      const active = () => Object.values(state).some(Boolean);
+      function render() {
+        const filtering = active();
+        const groups = new Map();
+        let count = 0;
+        for (const entry of entries) {
+          const d = entry.dataset;
+          const match = filtering
+            ? (!state.mood || d.mood === state.mood)
+              && (!state.topic || JSON.parse(d.tags).includes(state.topic))
+              && (!state.month || d.month === state.month)
+              && (!state.date || d.date === state.date)
+              && d.search.includes(state.q.toLowerCase())
+            : !entry.classList.contains("wx-feed-pinned-copy");
+          entry.classList.toggle("wx-feed-hidden", !match || (!filtering && count >= limit));
+          entry.classList.toggle("is-filter-match", filtering && match);
+          const heading = entry.querySelector(".wx-month");
+          heading.hidden = !match || groups.has(d.month);
+          if (!match) continue;
+          count++;
+          if (!groups.has(d.month)) groups.set(d.month, { heading, total: 0 });
+          groups.get(d.month).total++;
         }
-        if (state.tag) parts.push({ label: state.tag, reset: function () { state.tag = ""; syncTagActive(); } });
-        if (state.date) parts.push({ label: state.date, reset: function () { state.date = ""; } });
-        if (state.month) parts.push({ label: state.month, reset: function () { state.month = ""; } });
-        parts.forEach(function (part) {
-          var chip = document.createElement("button");
+        for (const { heading, total } of groups.values()) heading.querySelector("small").textContent = total + " 篇";
+        sentinel.hidden = filtering || count <= limit;
+        if (pinned) pinned.hidden = filtering;
+        bar.hidden = !filtering;
+        find("[data-moments-empty-filter]").hidden = !count || !filtering;
+        find("[data-moments-count]").textContent = count + " 条";
+        find("[data-moments-search-clear]").hidden = !search.value;
+        const chips = find("[data-moments-chips]");
+        chips.replaceChildren();
+        for (const [key, value] of Object.entries(state)) {
+          if (!value) continue;
+          const chip = document.createElement("button");
           chip.type = "button";
           chip.className = "wx-filter-chip";
-          chip.textContent = part.label + " ×";
-          chip.addEventListener("click", function () { part.reset(); apply(); renderCalendar(); });
-          chips.appendChild(chip);
-        });
-        countEl.textContent = shown + " 条";
-        bar.hidden = false;
-      }
-      if (empty) empty.hidden = shown > 0;
-      /* 筛选期间停用懒加载（否则「加载更多」会按总数继续揭示） */
-      if (sentinel) sentinel.hidden = true;
-      /* 顶部置顶块让位：置顶内容已作为普通项参与筛选 */
-      if (pinned) pinned.style.display = "none";
-    }
-
-    /* ---------- 搜索 ---------- */
-    var searchInput = document.querySelector("[data-moments-search]");
-    var searchClear = document.querySelector("[data-moments-search-clear]");
-    function syncSearchClear() {
-      if (searchClear && searchInput) searchClear.hidden = !searchInput.value;
-    }
-    if (searchInput) {
-      searchInput.addEventListener("input", function () {
-        syncSearchClear();
-        if (searchTimer) clearTimeout(searchTimer);
-        searchTimer = setTimeout(function () {
-          state.q = searchInput.value.trim().toLowerCase();
-          apply();
-        }, 150);
-      });
-    }
-    if (searchClear) {
-      searchClear.addEventListener("click", function () {
-        if (!searchInput) return;
-        searchInput.value = "";
-        state.q = "";
-        syncSearchClear();
-        apply();
-      });
-    }
-
-    /* ---------- 日历 ---------- */
-    var calTitle = document.querySelector("[data-moments-cal-title]");
-    var calGrid = document.querySelector("[data-moments-cal-grid]");
-    function shiftMonth(key, delta) {
-      var y = parseInt(key.slice(0, 4), 10);
-      var m = parseInt(key.slice(5, 7), 10) - 1 + delta;
-      var d = new Date(y, m, 1);
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-    }
-    function renderCalendar() {
-      if (!calGrid || !calTitle) return;
-      var y = parseInt(calCursor.slice(0, 4), 10);
-      var m = parseInt(calCursor.slice(5, 7), 10);
-      calTitle.textContent = y + " 年 " + m + " 月";
-      calTitle.classList.toggle("is-active", state.month === calCursor);
-
-      var startDow = new Date(y, m - 1, 1).getDay();
-      var daysInMonth = new Date(y, m, 0).getDate();
-      var today = new Date();
-      var todayKey =
-        today.getFullYear() + "-" +
-        String(today.getMonth() + 1).padStart(2, "0") + "-" +
-        String(today.getDate()).padStart(2, "0");
-
-      calGrid.replaceChildren();
-      for (var i = 0; i < startDow; i++) {
-        var pad = document.createElement("span");
-        pad.className = "wx-cal__cell is-empty";
-        calGrid.appendChild(pad);
-      }
-      for (var day = 1; day <= daysInMonth; day++) {
-        var key = calCursor + "-" + String(day).padStart(2, "0");
-        var cnt = META.countByDate[key] || 0;
-        var cell = document.createElement("button");
-        cell.type = "button";
-        cell.className = "wx-cal__cell";
-        cell.textContent = String(day);
-        if (cnt > 0) {
-          cell.classList.add("has-moments");
-          cell.title = key + " · " + cnt + " 条";
-          cell.addEventListener("click", function (k) {
-            return function () {
-              state.date = state.date === k ? "" : k;
-              apply();
-              renderCalendar();
-            };
-          }(key));
+          chip.dataset.reset = key;
+          chip.textContent = (key === "q" ? "搜索：" : "") + value + " ×";
+          chips.append(chip);
         }
-        if (key === todayKey) cell.classList.add("is-today");
-        if (key === state.date) cell.classList.add("is-active");
-        calGrid.appendChild(cell);
+        for (const btn of panel.querySelectorAll("[data-kind]")) {
+          const on = state[btn.dataset.kind] === btn.dataset.value;
+          btn.classList.toggle("is-active", on);
+          btn.setAttribute("aria-pressed", String(on));
+        }
       }
-    }
-    var calPrev = document.querySelector("[data-moments-cal-prev]");
-    var calNext = document.querySelector("[data-moments-cal-next]");
-    var calToday = document.querySelector("[data-moments-cal-today]");
-    if (calPrev) calPrev.addEventListener("click", function () { calCursor = shiftMonth(calCursor, -1); renderCalendar(); });
-    if (calNext) calNext.addEventListener("click", function () { calCursor = shiftMonth(calCursor, 1); renderCalendar(); });
-    if (calToday) calToday.addEventListener("click", function () { calCursor = META.currentMonth; renderCalendar(); });
-    if (calTitle) {
-      calTitle.addEventListener("click", function () {
-        /* 点月份标题 → 筛整月（再点一次取消） */
-        state.month = state.month === calCursor ? "" : calCursor;
-        state.date = "";
-        apply();
-        renderCalendar();
-      });
-    }
-
-    /* ---------- 标签 ---------- */
-    var tagsWrap = document.querySelector("[data-moments-tags]");
-    function syncTagActive() {
-      if (!tagsWrap) return;
-      Array.prototype.forEach.call(tagsWrap.querySelectorAll("[data-moments-tag]"), function (btn) {
-        btn.classList.toggle("is-active", btn.getAttribute("data-moments-tag") === state.tag);
-      });
-    }
-    if (tagsWrap) {
-      tagsWrap.addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-moments-tag]");
+      function calendar(delta = 0) {
+        const [year, month] = cursor.split("-").map(Number);
+        const first = new Date(year, month - 1 + delta, 1);
+        const y = first.getFullYear(), m = first.getMonth() + 1;
+        const pad = n => String(n).padStart(2, "0");
+        cursor = y + "-" + pad(m);
+        title.textContent = y + " 年 " + m + " 月";
+        title.classList.toggle("is-active", state.month === cursor);
+        title.setAttribute("aria-pressed", String(state.month === cursor));
+        grid.replaceChildren();
+        let recorded = 0;
+        const last = new Date(y, m, 0).getDate();
+        for (let day = 1; day <= last; day++) {
+          const key = cursor + "-" + pad(day);
+          const rows = days.get(key);
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "wx-cal__cell";
+          if (day === 1) cell.style.gridColumnStart = first.getDay() + 1;
+          cell.textContent = day;
+          cell.disabled = !rows;
+          if (key === today) cell.classList.add("is-today");
+          if (rows) {
+            recorded++;
+            cell.dataset.day = key;
+            cell.classList.add("has-moments");
+            cell.classList.toggle("is-active", key === state.date);
+            cell.setAttribute("aria-pressed", String(key === state.date));
+            cell.title = key + " · " + rows.length + " 条\n" + rows.map(d => [d.mood, d.preview].filter(Boolean).join(" · ")).join("\n");
+            cell.setAttribute("aria-label", cell.title);
+            const dots = document.createElement("span");
+            for (const row of rows.slice(0, 3)) {
+              const dot = document.createElement("i");
+              if (row.tone) dot.style.backgroundColor = "var(--mood-" + row.tone + "-fg)";
+              dots.append(dot);
+            }
+            cell.append(dots);
+          }
+          grid.append(cell);
+        }
+        find("[data-month-days]").textContent = "记录 " + recorded + " 天";
+      }
+      function switchPanel(view) {
+        panel.dataset.mobileView = view;
+        for (const btn of root.querySelectorAll("[data-moments-tool]")) {
+          btn.setAttribute("aria-expanded", String(btn.dataset.momentsTool === view));
+        }
+        if (view) panel.querySelector(".wx-filter__block--" + view).open = true;
+        if (view === "search") search.focus();
+      }
+      root.addEventListener("click", e => {
+        const btn = e.target.closest("button");
         if (!btn) return;
-        var tag = btn.getAttribute("data-moments-tag");
-        state.tag = state.tag === tag ? "" : tag;
-        syncTagActive();
-        apply();
-      });
-    }
-    /* ---------- 清空 ---------- */
-    function clearAll() {
-      state = { q: "", tag: "", date: "", month: "" };
-      if (searchInput) searchInput.value = "";
-      syncSearchClear();
-      syncTagActive();
-      calCursor = META.currentMonth;
-      renderCalendar();
-      apply();
-    }
-    Array.prototype.forEach.call(document.querySelectorAll("[data-moments-clear]"), function (btn) {
-      btn.addEventListener("click", clearAll);
-    });
-
-    /* ---------- 初始化（Swup 导航后回到默认视图）---------- */
-    function init() {
-      state = { q: "", tag: "", date: "", month: "" };
-      calCursor = META.currentMonth;
-      if (searchInput) searchInput.value = "";
-      syncSearchClear();
-      syncTagActive();
-      renderCalendar();
-      items().forEach(function (el) { el.classList.remove("is-filter-match", "is-filter-hide"); });
-      var bar = document.querySelector("[data-moments-filter-bar]");
-      if (bar) bar.hidden = true;
-      var empty = document.querySelector("[data-moments-empty-filter]");
-      if (empty) empty.hidden = true;
-      var sentinel = document.getElementById("load-more-sentinel");
-      if (sentinel) sentinel.hidden = false;
-      var pinned = document.getElementById("pinned-block");
-      if (pinned) pinned.style.display = "";
+        const d = btn.dataset;
+        if (d.momentsTool) return switchPanel(panel.dataset.mobileView === d.momentsTool ? "" : d.momentsTool);
+        if (btn.matches("[data-moments-cal-prev]")) return calendar(-1);
+        if (btn.matches("[data-moments-cal-next]")) return calendar(1);
+        if (btn.matches("[data-moments-cal-today]")) {
+          cursor = currentMonth;
+          return calendar();
+        }
+        if (d.kind) state[d.kind] = state[d.kind] === d.value ? "" : d.value;
+        else if (d.day) {
+          state.month = "";
+          state.date = state.date === d.day ? "" : d.day;
+        } else if (btn === title) {
+          state.date = "";
+          state.month = state.month === cursor ? "" : cursor;
+        } else if (btn.matches("[data-moments-clear]")) {
+          for (const key of Object.keys(state)) state[key] = "";
+          cursor = currentMonth;
+        } else if (d.reset) state[d.reset] = "";
+        else if (btn.matches("[data-moments-search-clear]")) state.q = "";
+        else return;
+        search.value = state.q;
+        render();
+        calendar();
+        if (d.day || d.kind || btn === title) {
+          switchPanel("");
+          if (bar.getBoundingClientRect().top < 0) find(".wx-main").scrollIntoView();
+          if (d.day) grid.querySelector('[data-day="' + d.day + '"]')?.focus({preventScroll:true});
+        }
+      }, { signal });
+      root.addEventListener("keydown", e => {
+        if (e.key === "Escape" || (e.key === "Enter" && e.target === search)) switchPanel("");
+      }, { signal });
+      search.addEventListener("input", () => {
+        state.q = search.value.trim();
+        render();
+      }, { signal });
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || active()) return;
+        limit += 5;
+        render();
+      }, { rootMargin: "200px" });
+      signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+      search.value = "";
+      switchPanel("");
+      calendar();
+      render();
+      observer.observe(sentinel);
     }
     init();
     document.addEventListener("swup:content:replaced", init);
-    document.addEventListener("astro:page-load", init);
-  })();
-  </script>
-
-  <!-- 移动端右下角 3 个按钮：点谁弹谁（面板复用左栏那块 .wx-filter，断点决定它是列还是浮层） -->
-  <script is:inline>
-  (function () {
-    /* 委托到 document，且每次都重新取元素：Swup 换页后按钮/面板是新节点，无需重绑 */
-    if (window.__momentsToolsBound) return;
-    window.__momentsToolsBound = true;
-
-    var view = "";
-
-    function nodes() {
-      return {
-        tools: document.querySelector("[data-moments-tools]"),
-        panel: document.querySelector("[data-moments-filter]"),
-      };
-    }
-
-    function sync() {
-      var n = nodes();
-      if (!n.tools || !n.panel) return;
-
-      Array.prototype.forEach.call(n.tools.querySelectorAll("[data-moments-tool]"), function (btn) {
-        var on = btn.getAttribute("data-moments-tool") === view;
-        btn.classList.toggle("is-active", on);
-        btn.setAttribute("aria-expanded", on ? "true" : "false");
-      });
-
-      if (view) {
-        n.panel.setAttribute("data-mobile-view", view);
-        n.panel.classList.add("is-mobile-open");
-      } else {
-        n.panel.removeAttribute("data-mobile-view");
-        n.panel.classList.remove("is-mobile-open");
-      }
-    }
-
-    function setView(next) {
-      view = next;
-      sync();
-      if (view !== "search") return;
-      var input = nodes().panel.querySelector("[data-moments-search]");
-      if (input) setTimeout(function () { input.focus(); }, 60);
-    }
-
-    document.addEventListener("click", function (e) {
-      var n = nodes();
-      if (!n.tools || !n.panel) return;
-
-      var btn = e.target.closest("[data-moments-tool]");
-      if (btn) {
-        var next = btn.getAttribute("data-moments-tool") || "";
-        setView(view === next ? "" : next);
-        return;
-      }
-      /* 点面板外部收起；面板内部的点击（选日期/标签）保持打开 */
-      if (view && !n.panel.contains(e.target)) setView("");
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && view) setView("");
-    });
-
-    /* 手机上这 3 个按钮只在浮岛收起（＝FloatingDock 的两个按钮冒出来）时显示，
-       并排在 FloatingDock 那一列的上方；浮岛回来就收起。
-       ⚠️ 浮岛（MobileDock）在布局里排在本页内容之后，脚本执行时它还不存在，
-       所以这里一律「用的时候再取」：滚动事件驱动 + 元素首次出现时挂上观察器 */
-    var observedIsland = null;
-    function syncWithIsland() {
-      var n = nodes();
-      var island = document.getElementById("mobile-dock");
-      if (!n.tools || !n.panel || !island) return;
-      if (island !== observedIsland) {
-        observedIsland = island;
-        new MutationObserver(syncWithIsland).observe(island, { attributes: true, attributeFilter: ["class"] });
-      }
-      var lifted = island.classList.contains("is-hidden");
-      n.tools.classList.toggle("is-island-hidden", lifted);
-      /* 浮岛回来 → 按钮收起，浮层也跟着收 */
-      if (!lifted && view) setView("");
-    }
-    window.addEventListener("scroll", syncWithIsland, { passive: true });
-    document.addEventListener("swup:content:replaced", syncWithIsland);
-    document.addEventListener("astro:page-load", syncWithIsland);
-    syncWithIsland();
-
-    /* Swup 换页后回到默认视图 */
-    document.addEventListener("swup:content:replaced", function () { view = ""; sync(); });
-    document.addEventListener("astro:page-load", function () { view = ""; sync(); });
   })();
   </script>
 
@@ -1232,7 +884,7 @@ const filterMeta = {
     min-height: 60px;
   }
 
-  .load-more-sentinel.hidden {
+  .load-more-sentinel[hidden] {
     display: none;
   }
 
