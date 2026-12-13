@@ -203,7 +203,7 @@ Layout.astro          ← HTML 骨架：<html>, <head>, <body>, 全局组件, �
 
 - **站尾（Doodle Crew，2026-11-25）**：`Footer.astro` 只是壳，把 `footerConfig` 灌进
   `src/components/layout/DoodleCrewFooter.svelte`（`client:visible`）。内容改
-  `src/config/footerConfig.ts`（巨型字 / 可选导航（当前为空） / 角色 / 涂鸦 / 按钮），样式在
+  `src/config/footerConfig.ts`（巨型字 / 四列链接 / 角色 / 涂鸦 / 按钮），样式在
   `src/styles/components/doodle-crew-footer.css`，纯计算在 `doodle-crew-footer/engine.ts`。
   Footer 必须放在 `#main-grid` 与 `max-w-(--page-width)` **容器外**才是整屏宽（内容由 `.dcf`
   自己居中）；`data-site-footer` 是右侧目录面板的钳制参考线，别删。旧的
@@ -807,7 +807,7 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 - **现状**：「关于」下拉 = 关于 / 友链 / 赞助 / 更新日志（`src/config/navBarConfig.ts:159`，按 `siteConfig.pages.changelog` 开关追加）；「开心」下拉不再含更新日志，只剩书架 / 影视与游戏 / 足迹 / 技能。
 - **两份硬编码依旧要一起改**：桌面 `navBarConfig.ts` 的 `recordChildren` 与「关于」`children`；移动端 `src/components/layout/MobileMenuSheet.astro` 的 `groups`（手写静态列表，**不从 navBarConfig 读**，本次同步改了「开心」组与「关于」组两处）。
 - **「开心」默认跳转兜底已换**：`/books/` → `/movies-games/` → **`/life/places/`**（原为 `/changelog/`；更新日志搬走后不能再指向不在这栏里的页面）。
-- 2026-12-14 起，`src/config/footerConfig.ts` 的 `columns` 为空，桌面和移动端均不显示页脚导航，更新日志页面仍可通过 `/changelog/` 访问。
+- 页脚 `src/config/footerConfig.ts:58` 仍保留更新日志入口，与导航分组无关，不要跟着删。
 
 ### 5.26 首页欢迎弹窗（2026-11-26 新增）
 
