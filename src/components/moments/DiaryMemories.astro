@@ -1,0 +1,57 @@
+---
+import { Icon } from "astro-icon/components";
+import Key from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+---
+
+<diary-memories data-photo-error={i18n(Key.memoryMissing)} data-no-text={i18n(Key.memoryNoText)}>
+  <div class="dm-tools">
+    <button type="button" data-mode="random">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 6h2c6 0 7 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m6-6c1-2 2-3 5-3h1m-3-3 3 3-3 3"/>
+      </svg>{i18n(Key.memoryRandom)}
+    </button>
+    <button type="button" data-mode="photos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 6"/>
+      </svg>{i18n(Key.memoryGallery)}
+    </button>
+    <button type="button" data-mode="report">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 20h16M6 16v-4m6 4V4m6 12V8"/>
+      </svg>{i18n(Key.memoryReport)}
+    </button>
+  </div>
+  <button type="button" class="dm-recall" data-mode="recall" hidden>
+    <strong>{i18n(Key.memoryToday)}</strong>
+    <span></span><Icon name="material-symbols:chevron-right-rounded"/>
+  </button>
+  <dialog class="dm-dialog" aria-labelledby="dm-title">
+    <header>
+      <h2 id="dm-title"></h2>
+      <button type="button" data-close aria-label={i18n(Key.memoryClose)} autofocus><Icon name="material-symbols:close-rounded" is:inline /></button>
+    </header>
+    <section data-panel="random">
+      <div class="dm-page" aria-live="polite"></div>
+      <footer>
+        <button type="button" data-again>{i18n(Key.memoryAgain)}</button>
+        <button type="button" data-read>{i18n(Key.memoryRead)}</button>
+      </footer>
+    </section>
+    <section data-panel="photos">
+      <p class="dm-empty" hidden>{i18n(Key.memoryEmpty)}</p>
+      <div class="dm-wall"></div>
+    </section>
+    <section data-panel="report">
+      <div class="dm-period">
+        <select aria-label={i18n(Key.memoryPeriod)}></select>
+        <button type="button" data-save>{i18n(Key.memorySave)}</button>
+      </div>
+      <div class="dm-summary"></div>
+    </section>
+  </dialog>
+</diary-memories>
+
+<script>
+  import "@/utils/diary-memories";
+</script>

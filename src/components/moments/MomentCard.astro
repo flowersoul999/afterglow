@@ -308,6 +308,14 @@ const dayLabel = Astro.url.pathname.includes("/pinned")
 					<Icon name="material-symbols:delete-outline" class="moment-edit-icon" />
 				</button>
 			</div>
+			<button type="button" class="diary-copy" data-copy-diary={moment.id}
+				title={i18n(Key.memoryCopy)} aria-label={i18n(Key.memoryCopy)}
+				data-success={i18n(Key.memoryCopied)}>
+				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+					<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/>
+				</svg>
+				<span aria-live="polite"></span>
+			</button>
 			<button
 				class="comment-toggle-btn"
 				data-moment-id={moment.id}
@@ -324,6 +332,21 @@ const dayLabel = Astro.url.pathname.includes("/pinned")
 </div>
 
 <script>
+	document.addEventListener("click", async (event) => {
+		const button = event.target instanceof Element && event.target.closest<HTMLButtonElement>("[data-copy-diary]");
+		if (!button || !button.dataset.copyDiary) return;
+		const url = new URL("/moments/", location.origin);
+		url.searchParams.set("diary", button.dataset.copyDiary);
+		try {
+			await navigator.clipboard.writeText(url.href);
+			const label = button.querySelector("span");
+			if (!label) return;
+			label.textContent = button.dataset.success ?? "";
+			window.setTimeout(() => { label.textContent = ""; }, 1800);
+		} catch {
+			window.prompt(button.title, url.href);
+		}
+	});
 	let resize: ResizeObserver | undefined;
 	function setupDiaryText() {
 		resize?.disconnect();
@@ -674,6 +697,7 @@ const dayLabel = Astro.url.pathname.includes("/pinned")
 	 * 底部行：标签 + 评论按钮
 	 * ============================================ */
 	.card-bottom-row {
+		flex-wrap: wrap;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
@@ -744,6 +768,7 @@ const dayLabel = Astro.url.pathname.includes("/pinned")
 	 * 评论按钮
 	 * ============================================ */
 	.card-comment-toggle {
+		margin-inline-start: auto;
 		display: flex;
 		align-items: center;
 		flex-shrink: 0;

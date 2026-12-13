@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
+import DiaryMemories from "@/components/moments/DiaryMemories.astro";
 import MomentCard from "@/components/moments/MomentCard.astro";
 import MomentCommentChat from "@/components/moments/MomentCommentChat.svelte";
 import MomentsCover from "@/components/moments/MomentsCover.astro";
@@ -52,6 +53,7 @@ const filterIndex = allMoments.map((m) => {
 		first,
 		hidden: !m.data.pinned && regular++ >= 5,
 		preview: text.slice(0, 48),
+		length: Array.from(text.replace(/\s/gu, "")).length,
 		search: [text, m.data.tags?.join(" "), mood?.label, m.data.location]
 			.join(" ")
 			.toLowerCase(),
@@ -177,6 +179,7 @@ const filterIndex = allMoments.map((m) => {
     </aside>
     </div>
     <div class="wx-main">
+      {allMoments.length > 0 && <DiaryMemories />}
       <!-- 筛选状态条（无筛选时隐藏） -->
       <div class="wx-filter-bar" data-moments-filter-bar hidden>
         <span class="wx-filter-bar__label">筛选</span>
@@ -216,6 +219,8 @@ const filterIndex = allMoments.map((m) => {
                 data-mood={meta.mood?.label}
                 data-tone={meta.mood?.tone}
                 data-preview={meta.preview}
+                data-length={meta.length}
+                data-hour={formatDateTimeToYYYYMMDDHHmm(moment.data.published).slice(11, 13)}
                 data-date={meta.date}
                 data-month={meta.month}
                 data-search={meta.search}
@@ -499,6 +504,34 @@ const filterIndex = allMoments.map((m) => {
       calendar();
       render();
       observer.observe(sentinel);
+
+      // 定位跨越分页或置顶的日记。已显示时保留原来的筛选与滚动上下文。
+      function locate(id) {
+        const card = document.getElementById(id);
+        const item = card?.closest(".wx-feed-item");
+        if (!item || !root.contains(item)) return;
+        if (!item.getClientRects().length) {
+          Object.assign(state, { q: "", mood: "", topic: "", month: "", date: item.dataset.date });
+          cursor = item.dataset.month;
+          search.value = "";
+          switchPanel("");
+          render();
+          calendar();
+        }
+        requestAnimationFrame(() => {
+          if (signal.aborted) return;
+          card.tabIndex = -1;
+          card.focus({ preventScroll: true });
+          const expand = card.querySelector(".diary-expand");
+          if (expand && !expand.hidden && expand.getAttribute("aria-expanded") === "false") expand.click();
+          card.scrollIntoView({ block: card.offsetHeight > innerHeight * .75 ? "start" : "center" });
+          card.classList.add("diary-target");
+          setTimeout(() => card.classList.remove("diary-target"), 2400);
+        });
+      }
+      root.addEventListener("diary:locate", e => locate(e.detail), { signal });
+      const shared = new URLSearchParams(location.search).get("diary");
+      if (shared) locate(shared);
     }
     init();
     document.addEventListener("swup:content:replaced", init);

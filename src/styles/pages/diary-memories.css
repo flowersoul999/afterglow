@@ -1,0 +1,140 @@
+/* 日记回忆与分享 */
+diary-memories { display: block; margin-bottom: .65rem; }
+.dm-tools, .dm-recall, .dm-dialog {
+  color: var(--deep-text);
+  background: var(--card-bg);
+  border: 1px solid var(--line-divider);
+  border-radius: .9rem;
+}
+.dm-tools {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: .2rem;
+}
+.dm-tools button, .dm-recall:not([hidden]), .dm-dialog header, .dm-dialog footer,
+.dm-period, .dm-summary p, .dm-summary button, .diary-copy {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  font-size: .875rem;
+}
+.dm-tools button { justify-content: center; border-radius: .7rem; }
+.dm-tools svg { width: 1.15rem; height: 1.15rem; }
+.dm-tools button:hover, .dm-dialog button:hover, .dm-recall:hover, .diary-copy:hover {
+  background: var(--btn-plain-bg-hover);
+}
+.dm-recall:not([hidden]) {
+  width: 100%;
+  margin-top: .65rem;
+  padding: .75rem 1rem;
+  background: color-mix(in srgb,var(--mood-amber-bg) 62%,var(--card-bg));
+  border-color: var(--mood-amber-bd);
+}
+.dm-recall strong { color: var(--mood-amber-fg); }
+.dm-recall span, .dm-summary button span {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diary-copy {
+  position: relative;
+  justify-content: center;
+  min-width: 44px;
+  border-radius: 50%;
+  color: var(--content-meta);
+}
+.diary-copy span:not(:empty) {
+  position: absolute;
+  bottom: 100%;
+  padding: .32rem .65rem;
+  background: var(--deep-text);
+  color: var(--float-panel-bg);
+  border-radius: .5rem;
+  white-space: nowrap;
+}
+.moment-card.diary-target { outline: 2px solid var(--primary); outline-offset: -2px; }
+body:has(.dm-dialog[open]) { overflow: hidden; }
+.dm-dialog {
+  position: fixed;
+  margin: auto;
+  padding: 0;
+  width: min(36rem,calc(100vw - 1.5rem));
+  max-height: 82dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1.15rem;
+  background: var(--float-panel-bg);
+}
+.dm-dialog::backdrop { background: oklch(.18 .02 230 / .44); backdrop-filter: blur(4px); }
+.dm-dialog header {
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: .45rem .65rem .45rem 1.25rem;
+  background: var(--float-panel-bg);
+  border-bottom: 1px solid var(--line-divider);
+}
+.dm-dialog h2 { font-weight: 700; font-size: 1.08rem; }
+.dm-dialog header button { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.25rem; border-radius: 50%; }
+.dm-dialog section { padding: 1.15rem; }
+.dm-dialog footer { justify-content: flex-end; margin-top: 1rem; }
+.dm-dialog footer button, .dm-period button, .dm-period select {
+  min-height: 44px;
+  padding: 0 .95rem;
+  border-radius: .75rem;
+  color: var(--deep-text);
+  border: 1px solid var(--line-divider);
+  background: var(--card-bg);
+}
+.dm-dialog [data-read], .dm-period button {
+  color: var(--float-panel-bg);
+  background: var(--deep-text);
+}
+.dm-dialog [data-read]:hover, .dm-period button:hover { background: color-mix(in srgb, var(--deep-text) 90%, var(--card-bg)); }
+.dm-page small, .dm-summary time, .dm-totals small, .dm-summary p span { color: var(--content-meta); }
+.dm-page small { display: block; margin-bottom: 1rem; }
+.dm-page p { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.85; }
+.dm-page img { max-height: 32dvh; max-width: 100%; margin: 0 auto 1rem; border-radius: .7rem; }
+.dm-wall { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .65rem; }
+.dm-wall button { border-radius: .7rem; overflow: hidden; background: var(--btn-plain-bg-hover); }
+.dm-wall img, .dm-wall span { display: grid; place-items: center; width: 100%; aspect-ratio: 1; object-fit: cover; font-size: .75rem; }
+.dm-wall time { display: block; padding: .4rem 0; font-size: .8rem; }
+.dm-period, .dm-summary p { justify-content: space-between; flex-wrap: wrap; }
+.dm-totals {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  background: var(--btn-plain-bg-hover);
+  text-align: center;
+  border-radius: .8rem;
+  margin: 1rem 0;
+  padding: 1rem .25rem;
+}
+.dm-totals b { display: block; font-size: clamp(1rem,4vw,1.4rem); font-variant-numeric: tabular-nums; }
+.dm-totals small { font-size: .78rem; }
+.dm-summary meter { flex: 1; min-width: 0; height: .8rem; }
+.dm-summary button { width: 100%; border-top: 1px solid var(--line-divider); padding: .5rem .1rem; }
+.dm-summary time { font-size: .8rem; }
+@media (max-width: 540px) {
+  .dm-wall { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dm-tools button { font-size: .8rem; gap: .25rem; }
+  .dm-tools svg { width: 1rem; }
+  .dm-dialog section { padding: .85rem; }
+  .dm-period button, .dm-period select { padding: 0 .5rem; }
+  .dm-recall:not([hidden]) { padding: .6rem .75rem; }
+}
+
+.dm-summary h3 {
+  margin: .85rem 0 .25rem;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--deep-text);
+}
+.dm-summary meter::-webkit-meter-optimum-value { background: var(--dm-tone, var(--primary)); }
+.dm-summary meter::-moz-meter-bar { background: var(--dm-tone, var(--primary)); }
+.dm-summary meter::-webkit-meter-bar { border: none; background: var(--line-divider); }
+.dm-summary p:has(meter) { min-height: 2rem; }
+.moment-card.diary-target { scroll-margin-top: 6rem; }
