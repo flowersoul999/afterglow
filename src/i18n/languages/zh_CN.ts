@@ -21,7 +21,7 @@ export const zh_CN: Translation = {
 	[Key.menuInterview]: "面经",
 	[Key.menuLife]: "动态",
 	[Key.menuAlbum]: "相册",
-	[Key.menuFun]: "开心",
+	[Key.menuFun]: "兴趣",
 	[Key.menuMovies]: "影视",
 	[Key.menuPlaces]: "足迹",
 	[Key.menuSkills]: "技能",

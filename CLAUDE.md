@@ -600,9 +600,9 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 
 ### 5.21 导航首位补回「主页」（2026-11-03）
 
-- **现状顺序**：主页 / 导航 / 文章 / 动态 / 开心 / 关于。
+- **现状顺序**：主页 / 导航 / 文章 / 动态 / 兴趣 / 关于。
 - **为什么加回**：2026-10-29 删掉「主页」的理由是「左上 Logo 本身就是 `<a href="/">`」，但视觉上 Logo 只是「头像 + JOJOSTAR」的胶囊，没有可点暗示，站长自己在导航里找不到回首页的路。**别再以「Logo 能回首页」为由删掉这一项。**
-- **两份导航要一起改**。桌面在 `src/config/navBarConfig.ts` 的 `links` 首位放 `LinkPreset.Home`。手机在 `MobileMenuSheet.astro` 的 `.menu-sheet__quick` 里保留主页、网站导航和背景切换，`groups` 单独维护文章、动态、开心、关于四组直达链接。
+- **两份导航要一起改**。桌面在 `src/config/navBarConfig.ts` 的 `links` 首位放 `LinkPreset.Home`。手机在 `MobileMenuSheet.astro` 的 `.menu-sheet__quick` 里保留主页、网站导航和背景切换，`groups` 单独维护文章、动态、兴趣、关于四组直达链接。
 
 **手机菜单 · 像素小屋（2026-12-12）**。手机浮岛和菜单在 Swup 容器外，`MobileDock.astro` 等页面解析完成后单次绑定原生 `dialog`，每次打开时更新当前路径、背景和设备时间。当地 06:00 到 18:00 之前显示白天，其余时间显示夜景，开启期间按分钟校时。窗景下的快捷行包括主页、网站导航、音乐与背景。搜索和主题位于底栏，主题调用 `setTheme`。点击遮罩、关闭、链接或按 Esc 可收起，切页和进入桌面宽度也会关闭并释放时钟。窗景使用 `MenuCottage.astro` 内联绘制，16 个图标在 `MenuPixelIcon.astro`，图谱继续受 `siteConfig.pages.categories` 控制。共享样式沿用 `components/mobile-menu-sheet.css`，账号区样式留在 `components/editor.css`，减少动态时关闭动效。
 - ⚠️ **高亮别删那个特判**：`src/utils/navbar-active-motion.ts` 的 `pathMatches()` 里 `if (hp === "/") return cp === "/";` —— 去掉后 `startsWith("/")` 对任何页面都成立，「主页」会在全站常亮。
@@ -611,8 +611,8 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 
 - **改了什么**：原先「开心」下拉里挂着 7 个技能图入口（计算机基础 / 前端技能图 / 后端技能图 / Agent 开发 / 音乐（修行录）/ 英语（修行录）/ 理财（修行录）），菜单过长。现合并成**唯一一项「技能」**，落在 `/skills/`（前端技能图），图标 `material-symbols:account-tree-rounded`。
 - **只删导航入口，不删路由**：`/cs/` `/skills/` `/backend/` `/agent/` `/music/` `/english/` `/finance/` 七条路由、七套 `src/data/*Skills.ts`、`src/components/skills/*`、`page-type.ts` 的 `SKILL_GRAPH_PATHS` 与 `skills` 页型（满宽无侧栏）**全部原样保留**。页间跳转靠每页顶部的 `SkillGraphSwitch` 切换条，它才是七张图的真正总入口 —— 别再把它当装饰删掉。
-- **两份硬编码要同步改**：桌面走 `src/config/navBarConfig.ts` 的 `recordChildren`，「开心」分组；移动端抽屉 `src/components/layout/MobileMenuSheet.astro` 的 `groups` 是另写的一份（**不从 navBarConfig 读**）。以后增删「开心」下拉项，两处必须一起改，否则手机端和桌面端会不一致。
-- **「开心」默认跳转**：仍是 `/books/` → `/movies-games/` 兜底；最后一档 2026-11-26 起改为 `/life/places/`（更新日志已移到「关于」，见 5.25）。
+- **两份硬编码要同步改**：桌面走 `src/config/navBarConfig.ts` 的 `recordChildren`，「兴趣」分组；移动端抽屉 `src/components/layout/MobileMenuSheet.astro` 的 `groups` 是另写的一份（**不从 navBarConfig 读**）。以后增删「兴趣」下拉项，两处必须一起改，否则手机端和桌面端会不一致。
+- **「兴趣」默认跳转**：仍是 `/books/` → `/movies-games/` 兜底；最后一档 2026-11-26 起改为 `/life/places/`（更新日志已移到「关于」，见 5.25）。
 
 ### 5.19 动态图片写在正文（2026-10-21）
 
@@ -701,7 +701,7 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 
 - **/schedules/ 日历、/bills/ 账单、/apps/ 应用展示、/music/ 音乐页面**的路由文件与导航入口（导航栏 + 移动菜单的「我的」分组）已删除。
 - ⚠️ **`/music/` 这个路由 2026-10-29 被重新占用了**：现在是「音乐（修行录）」技能图（`src/pages/music.astro`），和当年那个音乐播放页毫无关系。别再按「音乐页已下线」去理解这个路径，也别因为它跳过来就把这个页面删了。
-- 「开心」分组（原「记录」，2026-10-29 改名）的默认跳转：/books/ → /movies-games/ → /life/places/（兜底**不用** /music/，原因同上；2026-11-26 前兜底是 /changelog/，更新日志移到「关于」后改掉了）。
+- 「兴趣」分组（原「记录」，2026-10-29 改为「开心」，2026-12-14 改为「兴趣」）的默认跳转：/books/ → /movies-games/ → /life/places/（兜底**不用** /music/，原因同上；2026-11-26 前兜底是 /changelog/，更新日志移到「关于」后改掉了）。
 - ⚠️ **不要顺手删这几个集合与内容**：bills(117) / schedules(7) / apps(1) 的 schema 与 md 都还在（页面先下线、数据保留），SiteStats 仍在用 bills 统计。想彻底清掉要站长确认。
 - ⚠️ **音乐功能与音乐页面无关**：右下角悬浮坞的音乐按钮/抽屉 + musicConfig + bangumi 的 music 条目是另一条链路，删页面时不要动它们。
 
@@ -1440,6 +1440,8 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 ---
 
 ## 20. 文档同步规范（强制）
+
+**导航名称（2026-12-14）**：桌面导航和手机菜单同步将「开心」改为「兴趣」，保留书架、影视与游戏、足迹、技能的顺序与链接。
 
 **日记回忆（2026-12-14）**：`DiaryMemories.astro` 与 `src/utils/diary-memories.ts` 从时间线全部卡片读取公开数据，筛选不影响回忆与统计。按站点时区找往年、1/3/6 个月前同日；报告按标题及纯文本正文去空白计字，图片按卡片图片计数，长图在浏览器本地生成。分享路径 `/moments/?diary=<编码后的集合条目 ID>`，重命名条目会影响旧链接。样式 `pages/diary-memories.css` 经主入口加载。
 
