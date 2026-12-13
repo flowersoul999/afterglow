@@ -68,9 +68,10 @@
 	width: 100%;
 }
 
-/* 小剧场加入首屏后收紧顶部留白，给统计和底部导航留出空间。 */
+/* 小剧场加入首屏后收紧顶部留白，给统计和底部导航留出空间。
+   像素天空要从首屏顶端开始铺，这里不再额外下推，否则天空上方会露出一条空白。 */
 .home-mobile-hero:has(.pixel-day--compact) .home-mobile-hero__main {
-	margin-top: clamp(2rem, 8svh, 4.5rem);
+	margin-top: 0;
 }
 
 /* —— 头像：旋转彩色描边环 + 上班状态胶囊 —— */
@@ -79,7 +80,9 @@
 	--sky-cloud-back: #adbcd8;
 	--sky-cloud-front: #d2def0;
 	position: relative;
+	/* 宽度补回父级左右内边距，负 margin 同步抵消，避免右侧溢出把整页撑宽 */
 	width: calc(100% + 2 * var(--hero-gutter));
+	margin-inline: calc(-1 * var(--hero-gutter));
 	aspect-ratio: 208 / 62;
 }
 
