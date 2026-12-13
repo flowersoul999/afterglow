@@ -27,7 +27,7 @@
 
 .home-mobile-hero {
 	--hero-gutter: clamp(1.75rem, 7.5vw, 2.5rem);
-	--hero-width: 26rem;
+	--hero-width: 21rem;
 	--sky-glow: #ffdea5;
 	--sky-halo: #f9edd4;
 	--hero-accent: #306c83;

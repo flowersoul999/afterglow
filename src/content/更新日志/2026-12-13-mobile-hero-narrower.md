@@ -2,7 +2,7 @@
 version: "v6.58.2"
 date: 2026-12-13
 time: "15:25"
-type: style
+type: improvement
 description: 手机首屏内容列两侧留白加宽，看起来不再那么满
 ---
 
