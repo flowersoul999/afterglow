@@ -1,0 +1,170 @@
+---
+import Icon from "@/components/common/Icon.astro";
+import Key from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+
+const styles = [
+	{
+		id: "mist",
+		label: Key.homeSkyMist,
+		icon: "material-symbols:waves-rounded",
+	},
+	{
+		id: "orbit",
+		label: Key.homeSkyOrbit,
+		icon: "material-symbols:planet-outline-rounded",
+	},
+	{
+		id: "clouds",
+		label: Key.homeSkyClouds,
+		icon: "material-symbols:cloud-outline-rounded",
+	},
+];
+---
+
+<div class="home-sky">
+	<svg
+		class="home-pixel-sky"
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 208 62"
+		width="100%"
+		shape-rendering="crispEdges"
+		aria-hidden="true"
+		focusable="false"
+	>
+		<defs>
+			<!-- 云边直接裁到页面底色，切换毛玻璃、深色时不留色块。 -->
+			<clipPath id="home-sky-cloud-edge">
+				<path d="M0 54H9V56H17V59H30V61H48V59H58V56H63V55H67V53H73V55H80V58H96V59H116V56H128V54H137V55H142V58H150V60H162V59H167V57H172V55H180V56H186V53H190V51H201V49H208V0H0Z" />
+			</clipPath>
+			<linearGradient id="bay-sky" x2="0" y2="1">
+				<stop stop-color="#8ccaeb" />
+				<stop offset=".65" stop-color="#cae7eb" />
+				<stop offset="1" stop-color="#ffdfb4" />
+			</linearGradient>
+			<linearGradient id="bay-night" x2="0" y2="1">
+				<stop stop-color="#223363" />
+				<stop offset=".64" stop-color="#596da1" />
+				<stop offset="1" stop-color="#de9c9b" />
+			</linearGradient>
+			<linearGradient id="bay-water" x2="0" y2="1">
+				<stop stop-color="#94dcd7" />
+				<stop offset="1" stop-color="#4ba7b7" />
+			</linearGradient>
+			<linearGradient id="bay-beam">
+				<stop stop-color="#fff3b4" stop-opacity=".68" />
+				<stop offset="1" stop-color="#ffe4af" stop-opacity="0" />
+			</linearGradient>
+			<radialGradient id="bay-halo">
+				<stop stop-color="#ffc573" stop-opacity=".72" />
+				<stop offset="1" stop-color="#ffbb6d" stop-opacity="0" />
+			</radialGradient>
+			<g id="bay-pine">
+				<path fill="#345d58" d="M0 0h2v-4h4v-2H4v-2H3v-1h2v-2H3v-3H2v-3H0v3h-1v3h-2v2h2v1h-1v2h-2v2h4z" />
+				<path fill="#5b9370" d="M0-16h1v4h1v1H0v2h-3v-2h2v-3h1zM-1-8h2v2H0v1h-4v-1h2v-1h1z" />
+			</g>
+			<g id="bay-town">
+				<path fill="#fee3bc" d="M0 0v-6h7v6z" />
+				<path fill="#965951" d="M-1-5v-2h2v-2h4v2h2v1h1v1zM1-4h2v2H1zM5-4h1v2H5z" />
+			</g>
+		</defs>
+		<g class="home-pixel-sky__bay">
+			<g class="home-pixel-sky__day">
+				<path fill="url(#bay-sky)" d="M0 0h208v40H0z" />
+				<path fill="#ffe5a2" d="M153 7h8v2h3v3h2v8h-2v3h-3v2h-8v-2h-3v-3h-2v-8h2V9h3z" />
+				<path fill="#fff5c7" d="M154 9h6v1h2v3h2v6h-2v2h-2v2h-6v-2h-2v-2h-2v-6h2v-3h2z" />
+				<path fill="#fef7e6" d="M0 12h6v-2h7v2h6v2h8v1H0zM44 22h6v-2h6v-4h4v-2h9v2h5v3h6v2h7v2H44zM118 26h5v-2h7v-2h4v-3h8v2h5v2h5v2h7v2h-41zM165 15h7v-3h4V9h11v2h6v3h8v1h7v2h-43z" />
+				<path fill="#ffe7d1" d="M51 23h28v1H51zM41 26h16v1H41zM123 27h29v1h-29zM176 17h32v1h-32zM164 20h16v1h-16zM92 13h15v1H92z" />
+				<path fill="#607e92" d="M74 9h3v1h2V9h2V8h2v1h-1v1h-2v1h-4v-1h-2zM85 5h2v1h1V5h2v1h-1v1h-3V6h-1zM90 18h2v1h2v-1h2v1h-1v1h-4v-1h-1z" />
+			</g>
+			<g class="home-pixel-sky__night">
+				<path fill="url(#bay-night)" d="M0 0h208v40H0z" />
+				<path fill="#dde3fc" d="M4 5h1v1H4zM25 9h1v1h-1zM42 4h1v1h-1zM52 12h1v1h-1zM63 4h1v1h-1zM76 14h1v1h-1zM82 23h1v1h-1zM86 5h1v1h-1zM91 12h1v1h-1zM96 27h1v1h-1zM108 9h1v1h-1zM118 17h1v1h-1zM132 8h1v1h-1zM146 21h1v1h-1zM168 4h1v1h-1zM177 17h1v1h-1zM185 11h1v1h-1zM198 19h1v1h-1zM201 4h1v1h-1z" />
+			</g>
+
+			<!-- 海面、倒影与逐渐靠近的两岸。 -->
+			<path fill="url(#bay-water)" d="M0 39h208v23H0z" />
+			<path fill="#9cbfc6" d="M0 22h9v3h7v2h10v3h23v-2h7v-2h8v2h5v2h5v2h7v2h7v1h10v2h15v-2h7v-2h6v-2h8v2h6v2h6v2h13v-2h8v-3h6v-2h5v-2h5v-2h9v-3h9v2h7v14H0z" />
+			<path fill="#6799a2" d="M0 29h48v5h13v-2h8v2h7v2h5v2h8v1H0zM164 39v-2h7v-2h6v-3h6v-2h9v-2h6v-2h10v13z" />
+			<path fill="#e8f0d8" d="M58 40h29v1H58zM70 43h8v1h-8zM110 41h26v1h-26zM150 40h14v1h-14zM153 42h6v1h-6zM156 44h9v1h-9zM151 47h9v1h-9zM157 49h8v1h-8zM153 52h8v1h-8zM158 55h4v1h-4zM150 57h9v1h-9zM155 60h8v1h-8zM181 54h9v1h-9zM127 60h9v1h-9z" />
+			<path fill="#4595a8" d="M52 47h17v1H52zM62 51h12v1H62zM45 56h20v2h6v1H45zM133 53h11v1h-11zM170 50h14v1h-14zM179 46h29v4h-13v1h-7v-2h-9zM166 59h11v1h-11z" />
+			<path fill="#abddd4" d="M69 48h9v1h-9zM72 55h9v1h-9zM52 60h10v1H52zM134 57h7v1h-7zM144 55h5v1h-5zM165 46h8v1h-8zM172 53h5v1h-5zM191 52h8v1h-8z" />
+
+			<!-- 右侧港口与一艘帆船。 -->
+			<path fill="#4d8475" d="M166 42v-3h6v-2h6v-2h4v-3h6v-1h6v-2h8v-3h6v19h-32v-3z" />
+			<use href="#bay-town" x="175" y="43" />
+			<use href="#bay-town" x="185" y="41" />
+			<use href="#bay-town" x="194" y="42" />
+			<use href="#bay-pine" x="205" y="41" />
+			<path fill="#527067" d="M167 43h15v-2h12v1h14v5h-21v-1h-14v-1h-6z" />
+			<path fill="#384f63" d="M143 36h1v13h-1zM136 49h16v1h-1v1h-2v1h-10v-1h-2v-1h-1z" />
+			<path fill="#fdf4d9" d="M142 38v10h-6v-2h2v-3h2v-3h1v-2zM145 40h1v2h1v2h2v2h1v2h-5zM148 52h5v1h-5z" />
+			<path fill="#d9624d" d="M143 36h5v1h-2v1h-3zM137 49h13v1h-13z" />
+			<path fill="#52786d" d="M176 62v-3h6v-2h5v-2h6v-4h5v-1h7v-3h3v15z" />
+			<path fill="#80aa72" d="M183 57h4v-3h7v2h3v-4h7v-3h4v5h-4v2h-5v2h-11v1h-5z" />
+
+			<!-- 左岸的灯塔，红白横纹、露台和守塔人的小房子。 -->
+			<path fill="#636b72" d="M0 43h45v3h11v2h6v3h-4v3h-5v2h-5v3h-7v3H0z" />
+			<path fill="#a18e79" d="M15 49h34v2h7v2h-9v3h-7v4h-7v2H0V49zM45 57h4v1h-4zM51 54h2v1h-2z" />
+			<path fill="#8db168" d="M0 37h13v2h11v3h23v2h9v2h5v2h-4v1H46v2h-9v2H16v2H0z" />
+			<path fill="#c1cf76" d="M20 45h30v1h7v1H46v2h-8v1H19z" />
+			<use href="#bay-pine" x="7" y="41" />
+			<use href="#bay-pine" x="16" y="44" />
+			<path fill="#684548" d="M35 7h2v4h2v2h2v1h2v2h-2v6h2v2h-2v6h1v8h1v8H29v-8h1v-8h1v-6h-2v-2h2v-6h-2v-2h2v-1h2v-2h2z" />
+			<path fill="#fdf1d7" d="M32 24h8v6h1v8h1v7H30v-7h1v-8h1z" />
+			<path fill="#c5ced0" d="M32 24h2v7h-1v7h-1v7h-2v-7h1v-8h1z" />
+			<path fill="#d45544" d="M31 30h10v6H31zM30 41h12v4H30zM31 14h2v-1h2v-2h2v2h2v1h2v1H31z" />
+			<path fill="#f5bc62" d="M32 17h8v5h-8z" />
+			<path fill="#4b4953" d="M34 16h1v6h-1zM37 16h1v6h-1zM28 19h1v3h-1zM43 19h1v3h-1zM28 21h16v1H28zM35 26h2v3h-2zM35 37h2v2h-2zM35 41h3v4h-3z" />
+			<use href="#bay-town" x="21" y="45" />
+			<path fill="#47775f" d="M0 37h6v3h5v3h7v3h7v2h6v2h4v3h5v3h-5v3h-6v3H0z" />
+			<path fill="#6e9c66" d="M0 41h8v2h4v4h7v-1h5v3h5v2h-9v-1h-7v2H7v-5H0zM0 55h5v-2h7v3h4v3H0zM25 54h9v2h-5v1h-4z" />
+			<path fill="#f8d589" d="M3 45h2v1H3zM11 48h2v2h-2zM23 50h2v1h-2zM44 48h2v1h-2zM8 57h2v1H8zM189 57h2v1h-2zM202 54h2v2h-2z" />
+
+			<g class="home-pixel-sky__night">
+				<path fill="#18235a" opacity=".44" d="M0 0h208v62H0z" />
+				<path fill="#fdf2c8" d="M156 7h3v1h-2v2h-2v6h2v2h2v1h5v-1h2v2h-2v2h-3v1h-7v-2h-3v-3h-1v-6h2V9h2V8h2z" />
+				<path class="home-pixel-sky__stars" fill="#ffecb1" d="M13 12h1v3h-1zM12 13h3v1h-3zM58 7h1v3h-1zM57 8h3v1h-3zM72 20h1v3h-1zM71 21h3v1h-3zM103 14h1v3h-1zM102 15h3v1h-3zM123 4h1v3h-1zM122 5h3v1h-3zM135 19h1v3h-1zM134 20h3v1h-3zM173 9h1v3h-1zM172 10h3v1h-3zM193 17h1v3h-1zM192 18h3v1h-3z" />
+				<path class="home-pixel-sky__beam" fill="url(#bay-beam)" d="M39 18 98 9v21L39 20z" />
+				<circle fill="url(#bay-halo)" cx="36" cy="19" r="14" />
+				<path fill="#ffe69b" d="M32 17h2v4h-2zM35 17h2v4h-2zM38 17h2v4h-2zM35 26h2v3h-2zM22 41h2v2h-2zM26 41h1v2h-1zM176 39h2v2h-2zM180 39h1v2h-1zM186 37h2v2h-2zM190 37h1v2h-1zM195 38h2v2h-2zM199 38h1v2h-1z" />
+				<path fill="#ffe1a2" opacity=".77" d="M153 42h6v1h-6zM156 44h8v1h-8zM152 47h8v1h-8zM157 49h6v1h-6zM154 52h5v1h-5zM158 55h3v1h-3zM152 57h6v1h-6zM156 60h6v1h-6zM177 47h4v1h-4zM185 49h5v1h-5zM195 48h4v1h-4zM179 51h2v1h-2zM186 52h3v1h-3z" />
+			</g>
+			<g class="home-pixel-sky__clouds">
+				<path fill="var(--sky-cloud-back)" opacity=".66" d="M0 43H7V45H11V48H14V52H27V54H40V52H51V50H61V48H67V46H76V47H85V50H92V49H120V52H136V54H150V53H157V50H163V48H173V50H178V51H187V48H190V46H196V43H202V41H208V75H0Z" />
+				<path fill="var(--sky-cloud-front)" d="M0 48H6V50H11V53H19V56H29V55H37V57H49V56H52V53H58V51H70V52H73V54H82V56H97V55H124V52H128V50H136V53H140V55H151V57H168V55H174V53H188V52H192V50H197V47H208V75H0Z" />
+			</g>
+		</g>
+	</svg>
+
+	<svg class="home-sky-orbit" viewBox="0 0 208 106" fill="none" aria-hidden="true" focusable="false">
+		<g stroke="#8398b8" stroke-width=".55">
+			<ellipse cx="104" cy="63" rx="63" ry="20" transform="rotate(-12 104 63)" stroke-opacity=".65" stroke-dasharray="1.5 2"/>
+			<path d="M44 77Q52 93 116 77T164 49" stroke-opacity=".5"/>
+		</g>
+		<g shape-rendering="crispEdges">
+			<path class="home-pixel-sky__night" fill="#ecc578" d="M143 29h4v1h-2v2h-2v5h1v2h3v1h4v-1h2v-1h1v2h-1v2h-2v1h-7v-1h-2v-2h-2v-8h1v-2h2z"/>
+			<path class="home-pixel-sky__day" fill="#f6c154" d="M142 29h8v2h2v2h2v7h-2v2h-2v2h-8v-2h-2v-2h-2v-7h2v-2h2z" />
+			<path fill="#859dc6" d="M38 51h6v-2h4v-3h4v-3h9v2h3v3h5v2h4v2H38zM147 75h4v-2h6v-3h2v-2h7v2h3v2h3v2h5v2h-30z"/>
+			<path fill="#f9fcfd" d="M38 50h6v-2h4v-3h4v-3h9v2h3v3h5v2h4v2H38zM147 74h4v-2h6v-3h2v-2h7v2h3v2h3v2h5v2h-30z"/>
+			<path fill="#c0cfe5" d="M48 53h11v1H48zM64 53h4v1h-4zM156 77h13v1h-13z"/>
+			<path fill="#e0a752" d="M72 30h2v3h1v1h3v2h-3v1h-1v3h-2v-3h-1v-1h-3v-2h3v-1h1zM56 65h1v2h2v1h-2v2h-1v-2h-2v-1h2zM139 76h2v2h2v2h-2v2h-2v-2h-2v-2h2zM176 51h1v2h2v1h-2v2h-1v-2h-2v-1h2z"/>
+			<path fill="#8196be" d="M86 25h2v2h-2zM115 23h2v2h-2zM126 29h1v2h2v1h-2v2h-1v-2h-2v-1h2zM71 78h2v2h-2zM147 53h2v2h-2zM34 62h2v2h-2zM48 76h4v4h-4zM161 49h4v4h-4zM52 34h2v2h-2zM168 38h2v2h-2z"/>
+		</g>
+	</svg>
+
+	<details class="home-mobile-picker home-sky-picker" data-sky-picker>
+		<summary aria-label={i18n(Key.homeSkyStyle)} title={i18n(Key.homeSkyStyle)}>
+			<Icon name="material-symbols:image-outline-rounded" aria-hidden="true" />
+		</summary>
+		<div class="home-mobile-picker__options" role="group" aria-label={i18n(Key.homeSkyStyle)}>
+			{styles.map(({ id, icon, label }) => (
+				<button type="button" data-sky-option={id} aria-pressed={id === "mist" ? "true" : "false"}>
+					<Icon name={icon} aria-hidden="true" />
+					{i18n(label)}
+					<Icon name="material-symbols:check-rounded" aria-hidden="true" />
+				</button>
+			))}
+		</div>
+	</details>
+</div>

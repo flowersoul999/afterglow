@@ -1,0 +1,98 @@
+---
+import Key from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+---
+
+<svg class="home-mita" viewBox="0 0 128 124" role="img" aria-label={i18n(Key.dialogueMita)} xmlns="http://www.w3.org/2000/svg">
+	<defs>
+		<linearGradient id="mita-hair" x2="0" y2="1">
+			<stop stop-color="#413f73"/>
+			<stop offset=".38" stop-color="#6464ab"/>
+			<stop offset=".76" stop-color="#46457f"/>
+			<stop offset="1" stop-color="#292957"/>
+		</linearGradient>
+		<linearGradient id="mita-skin" x2="0" y2="1">
+			<stop stop-color="#fad7ca"/>
+			<stop offset=".46" stop-color="#fff8ef"/>
+			<stop offset=".76" stop-color="#fff5ee"/>
+			<stop offset="1" stop-color="#dfd2cb"/>
+		</linearGradient>
+		<radialGradient id="mita-blush">
+			<stop stop-color="#ff999b" stop-opacity=".66"/>
+			<stop offset="1" stop-color="#ffabb0" stop-opacity="0"/>
+		</radialGradient>
+		<linearGradient id="mita-iris" x2="0" y2="1">
+			<stop stop-color="#667ba5"/>
+			<stop offset=".4" stop-color="#21204a"/>
+			<stop offset=".7" stop-color="#514489"/>
+			<stop offset="1" stop-color="#b09bff"/>
+		</linearGradient>
+		<linearGradient id="mita-red">
+			<stop stop-color="#9e344b"/><stop offset=".48" stop-color="#fc969a"/><stop offset="1" stop-color="#b93553"/>
+		</linearGradient>
+		<linearGradient id="mita-blue" x2="0" y2="1">
+			<stop stop-color="#242e69"/><stop offset=".42" stop-color="#5163ae"/><stop offset="1" stop-color="#252f67"/>
+		</linearGradient>
+		<clipPath id="mita-eye-mask">
+			<path d="M22 72C28 53 45 49 51 61Q56 73 47 78Q36 82 25 79Z"/>
+		</clipPath>
+	</defs>
+	<g stroke="#211c43" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M14 83Q0 97 6 123Q23 126 32 108L34 88M112 82Q127 95 122 122Q107 124 99 108L94 91" fill="url(#mita-hair)"/>
+		<path d="M36 123Q37 113 53 111V99H75V111Q91 113 92 123Z" fill="#c54c5c"/>
+		<path d="M75 113Q92 102 88 114Q94 127 75 118M49 110Q63 115 78 110V119Q64 124 49 119Z" fill="#a53749"/>
+		<g class="mita-head">
+			<path d="M10 82Q-1 82 5 93Q0 101 11 102Q11 111 19 109Q25 116 32 106L35 94M117 82Q130 83 123 94Q128 104 118 102Q116 112 108 108Q100 116 96 103L93 95" fill="#c7cae6"/>
+			<path fill="url(#mita-skin)" d="M12 58Q14 13 63 15Q115 13 116 63C116 95 93 110 65 111C34 112 10 98 12 58Z"/>
+			{[false, true].map(right => (
+				<g transform={right ? "translate(128 -2) scale(-1 1)" : undefined}>
+					<ellipse fill="url(#mita-blush)" stroke="none" cx="36" cy="83" rx="17" ry="11"/>
+					<path class="mita-brow" d="M28 56Q44 43 50 50" fill="none" stroke="#744550" stroke-width="1.4"/>
+					<g class={right ? "mita-eye mita-right" : "mita-eye"}>
+						<g clip-path="url(#mita-eye-mask)" stroke="none">
+							<rect x="20" y="49" width="36" height="34" fill="#fffdfb"/>
+							<ellipse cx="39" cy="70" rx="11.8" ry="15" fill="url(#mita-iris)" stroke="#242043" stroke-width="1"/>
+							<ellipse cx="40.5" cy="75" rx="9" ry="5.7" fill="#bdb0fb" opacity=".66"/>
+							<ellipse cx="41" cy="69" rx="2.9" ry="5.3" fill="#16132e"/>
+							<ellipse cx="30" cy="65" rx="3.7" ry="2.25" fill="#fffefa" transform="rotate(-20 30 65)"/>
+							<ellipse cx="44" cy="75.5" rx="1.8" ry="2.4" fill="#f0e3ff"/>
+							<circle cx="38.5" cy="77.5" r="1.6" fill="#e6caff"/>
+						</g>
+						<path d="M18 61Q22 64 26 60C37 49 48 49 53 60Q39 50 25 71L23 76Q22 68 18 61Z" fill="#272459" stroke-width="1.1"/>
+						<path d="M25 79Q37 81 47 78M29 80L27 82" fill="none" stroke-width=".95"/>
+					</g>
+					<path class={right ? "mita-lid mita-right" : "mita-lid"} d="M25 73Q37 60 49 71" fill="none" stroke-width="4"/>
+					<path class="mita-rest" d="M25 67Q35 77 49 68" fill="none" stroke-width="3"/>
+				</g>
+			))}
+			<g class="mita-mouth" stroke="#af616b" stroke-width="1.4">
+				<path class="mita-grin" d="M56 86Q59 91 64 86Q69 91 72 86" fill="none"/>
+				<path class="mita-laugh" d="M56 85Q64 87 72 85C71 97 57 97 56 85Z" fill="#ec8592"/>
+				<path class="mita-oh" d="M63 84Q65 82 68 90Q69 93 64 93Q59 93 60 90Z" fill="#ffaead"/>
+				<g class="mita-fangs">
+					<path d="M49 83Q64 89 79 82Q67 102 49 83Z" fill="#fa8e9c"/>
+					<path d="M51 84Q65 88 77 83L74 89L72 87L56 88L55 90Z" fill="#fffdf4" stroke="none"/>
+				</g>
+			</g>
+			{/* 刘海压在眼睛前方，鬓发和发箍共用头部旋转中心。 */}
+			<path fill="url(#mita-hair)" d="M22 111Q9 94 9 77L3 83Q7 77 6 61C4 19 30 2 63 2C97 1 123 24 122 63Q127 78 119 98L114 91L105 114Q109 95 108 82L102 92Q111 72 104 53Q79 44 62 27Q60 34 55 39L58 27Q50 43 26 56Q18 67 26 86L19 76Q16 94 22 111Z"/>
+			<path d="M53 12Q46 40 55 57Q42 46 43 32M67 20Q81 63 118 70Q88 72 73 45" fill="url(#mita-hair)"/>
+			<path d="M26 54Q38 47 43 32M13 94Q10 74 16 59M111 97Q117 77 111 58" fill="none" opacity=".55"/>
+			<path d="M8 51C16 -12 108 -14 119 47C95 -3 32 -2 8 51Z" fill="url(#mita-red)"/>
+			<path d="M33 29L30 36M38 32L37 34M83 26L86 32M90 29L91 31" stroke="#bab9eb" stroke-width="3.8" opacity=".78"/>
+			<g fill="url(#mita-red)" transform="rotate(6 18 54)">
+				<rect x="10" y="47" width="17" height="5" rx="2.5"/>
+				<rect x="10" y="55" width="17" height="5" rx="2.5"/>
+			</g>
+			<g class="mita-hat">
+				<path fill="url(#mita-blue)" d="M14 31Q8 13 14 -3Q34 -4 58 11H72Q91 -2 114 -3Q120 10 113 33Z"/>
+				<path fill="url(#mita-blue)" d="M8 53Q0 51 3 41C16 10 43 4 64 4Q110 4 124 42Q127 52 118 54Z"/>
+				<path fill="#40559a" d="M56 5Q64-6 72 5Z"/>
+				<path d="M64 9V39M48 10Q19 25 19 46M82 11Q104 22 109 45" stroke="#293569" fill="none"/>
+				<path fill="url(#mita-blue)" d="M7 46Q60 25 121 46L117 60Q69 39 11 61Z"/>
+				<ellipse cx="114" cy="50" rx="3.5" ry="4.6" fill="#bf5976" stroke-width="1"/>
+			</g>
+			<path class="mita-question" d="M107 18C105 9 119 8 119 16Q119 21 113 23V27M113 34V34.5" transform="rotate(-13 113 22)" fill="none" stroke="#fffaf2" stroke-width="5.7"/>
+		</g>
+	</g>
+</svg>

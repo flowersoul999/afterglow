@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" shape-rendering="crispEdges">
+  <path fill="#281e43" stroke="#fbe1ec" stroke-width="1.5" d="M4 2h4v1h2v2h2V3h2V1h5v1h1v1h6v1h3v2h3v2h2v3h2v4h1v10h1v4h-1v3h-2v2h-3v2h1v3H7v-3h1v-2H5v-2H3v-3H2v-4h1V15h1v-4H2V7h1V3h1Z"/>
+  <path fill="#41458a" d="M5 14h2v-4h4V7h6V5h9v1h3v2h2v2h2v3h2v4h1v9h1v3h-2v2h-2v2h-4v-2H11v2H7v-2H5v-2H3v-3h1V16h1Z"/>
+  <path fill="#353465" d="M4 23h5v4h3v3h4v2h-3v2H9v-2H7v-2H5v-2H4ZM36 23h-5v4h-3v3h-4v2h3v2h4v-2h2v-2h2v-2h1Z"/>
+  <path fill="#7563b2" d="M5 21h2v6H6v2H5ZM33 21h2v8h-1v-2h-1Z"/>
+
+  <!-- 高领毛衣 -->
+  <path fill="#a82d52" d="M8 39v-3h2v-2h4v-3h12v3h4v2h2v3Z"/>
+  <path fill="#eb4457" d="M9 39v-3h3v-1h3v-3h10v3h3v1h3v3Z"/>
+  <path fill="#812648" d="M13 34h2v1h10v-1h2v2h-2v1H15v-1h-2Z"/>
+  <path fill="#ff8b75" d="M10 36h2v1h-2ZM28 36h2v1h-2ZM16 34h6v1h-6Z"/>
+
+  <!-- 脸颊 -->
+  <path fill="#392441" d="M8 14h24v6h2v5h-2v3h-2v2h-3v2h-3v1h-8v-1h-3v-2h-3v-2H8v-3H6v-5h2Z"/>
+  <path fill="#efa08d" d="M7 21h3v4H8v-1H7ZM33 21h-3v4h2v-1h1ZM9 15h22v12h-2v2h-3v2h-3v1h-6v-1h-3v-2h-3v-2H9Z"/>
+  <path fill="#ffdec2" d="M10 16h20v11h-2v2h-3v1h-2v1h-6v-1h-3v-1h-2v-2h-2Z"/>
+  <path fill="#ff9292" d="M10 25h5v2h-5ZM25 25h5v2h-5Z"/>
+  <path fill="#ffefe1" d="M11 25h2v1h-2ZM26 25h2v1h-2Z"/>
+  <path fill="#843753" d="M17 27h2v1h2v-1h2v1h-1v1h-4v-1h-1Z"/>
+
+  <!-- 眼睛 -->
+  <path fill="#fff7ee" d="M11 20h6v5h-6ZM23 20h6v5h-6Z"/>
+  <path fill="#271e44" d="M10 18h2v1h5v1h1v4h-1v1h-4v-1h-1v-3h-1v-1h-1ZM30 18h-2v1h-5v1h-1v4h1v1h4v-1h1v-3h1v-1h1Z"/>
+  <path fill="#6652b0" d="M13 21h4v3h-4ZM23 21h4v3h-4Z"/>
+  <path fill="#30285e" d="M14 20h2v3h-2ZM24 20h2v3h-2Z"/>
+  <path fill="#7bc7f7" d="M13 23h3v1h-3ZM23 23h3v1h-3Z"/>
+  <path fill="#fef9ff" d="M13 20h2v2h-2ZM23 20h2v2h-2ZM16 23h1v1h-1ZM26 23h1v1h-1Z"/>
+
+  <!-- 刘海和一字发夹 -->
+  <path fill="#302957" d="M6 14h2v-4h5V7h14v3h4v4h3v7h-3v-4h-2v-2h-1v2h-3v-1h-2v2h-4v-2h-1v1h-3v1h-4v-2h-1v2H9v3H6Z"/>
+  <path fill="#484995" d="M6 15h2v-4h4V8h7V6h7v2h3v2h2v2h2v6h-1v-2h-2v-2h-2v-2h-1v4h-2v-1h-2v-3h-1v5h-2v-2h-2v-2h-1v3h-3v1h-2v-2h1v-3h-1v2h-2v2H8v3H6Z"/>
+  <path fill="#7569c2" d="M5 17h1v-3h2v-2h3v2H9v2H7v2H5ZM13 12h2v-2h6v2h-2v-1h-2v2h-4ZM23 10h3v1h2v2h-2v-1h-3Z"/>
+  <path fill="#ab93e3" d="M14 11h2v1h-2ZM17 10h3v1h-3ZM9 12h2v1H9ZM23 10h2v1h-2Z"/>
+  <path fill="#28254d" d="M28 11h3v2h3v4h-3v-2h-3Z"/>
+  <path fill="#67dcfd" d="M28 12h2v1h2v1h2v2h-2v-1h-2v-1h-2Z"/>
+
+  <!-- 发箍和蝴蝶结 -->
+  <path fill="#9e2c54" d="M15 4h11v1h3v2h2v1h2v2h2v4h-2v-3h-2v-1h-2V8h-3V7H15Z"/>
+  <path fill="#fa525f" d="M16 4h10v2h3v1h2v2h-2V8h-3V7h-4V6h-6Z"/>
+  <path fill="#ffaf98" d="M20 4h5v1h-5Z"/>
+  <path fill="#612548" d="M4 2h4v1h2v2h2V3h2V1h5v2h1v5h-2v2h-3v1h-3v1H9v-1H7v1H3v-2H2V7h1V3h1Z"/>
+  <path fill="#da3450" d="M4 3h3v1h2v2h3V5h2V3h2V2h2v2h1v3h-2v2h-3v1h-2V9H9v1H7v1H4V9H3V7h1Z"/>
+  <path fill="#fa575d" d="M4 3h3v1h1v2h1v1H6V6H4ZM13 6h1V4h2V3h2v3h-2v1h-3ZM9 7h3v3H9Z"/>
+  <path fill="#ffac93" d="M5 4h2v1H5ZM15 4h2v1h-2ZM9 7h2v1H9Z"/>
+  <path fill="#912646" d="M6 7h2v2H6ZM13 8h3v1h-3Z"/>
+</svg>

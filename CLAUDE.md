@@ -58,7 +58,7 @@
 ```
 src/
 ├── assets/images/       # 头像、封面等构建时图片
-├── components/          # 按功能域组织的组件（165 个文件）
+├── components/          # 按功能域组织的组件（197 个 .astro / .svelte 文件）
 │   ├── admin/           # 站内后台 /admin：AdminApp 星轨工作台 / AdminUniverse 创作首页 / AdminList 内容列表 / AdminEditor 编辑器 / AdminBatchQueue 待提交队列 / AdminStatusBoard 私有状态面板 / AdminAnalyticsBoard 访问统计看板（Umami 聚合 + Cloudflare KV 匿名区县流水）/ AdminStarfield 星尘 / AdminMascot 看板娘 (10)
 │   ├── analytics/       # GA, Clarity, Umami (3)
 │   ├── comment/         # 评论系统：index + 5 种后端 + 2 个弹窗组件（Waline 树形回复 pid/rid/at + 表情 :item: 标记，昵称/邮箱必填） (9)
@@ -66,13 +66,13 @@ src/
 │   ├── controls/        # 交互控件：搜索、归档三视图树（ArchivePanel/ArchiveTree）、主题、Dock (8)
 │   ├── editor/          # 站长在线编辑（2026-11-03，11-04 改 GitHub OAuth，11-07 补手机菜单入口）：EditorNavButton 桌面资料卡入口 / EditorMobileMenuEntry 手机导航菜单末项 / EditorLoginModal OAuth 登录 / MomentDrawer 说说抽屉 / EditorRoot 常驻外壳（唯一 import editor.css 的地方） (5)
 │   ├── features/        # 独立功能模块 (26, 含 music-visualizer/、ArticleTtsPlayer.svelte 文章朗读播放器、MusicPlayerWidget.astro 左下角唱片播放器、HomeWelcomeToast.astro 首页欢迎弹窗、PixelDay.astro 关于我日常玻璃球)
-│   ├── layout/          # 布局组件：Navbar, DynamicIsland(参考站源码 + 本站设置适配), ProfileCardSiteAvatar, Footer(DoodleCrewFooter.svelte), SideBar, HomeHero(参考站版), HeroMosaic, HeroDialogue, HomeBlinds, HomeMobile, HomeCategoryFolders（分类文件夹）... + doodle-crew-footer/ (34)
+│   ├── layout/          # 布局组件：Navbar, DynamicIsland(参考站源码 + 本站设置适配), ProfileCardSiteAvatar, Footer(DoodleCrewFooter.svelte), SideBar, HomeHero(参考站版), HeroMosaic, HeroDialogue, HomeBlinds, HomeMobile, HomePixelSky（像素海湾）, HomeBookScene（海湾书封）, HomeMita（表情头像）, HomeCategoryFolders（分类文件夹）, MobileMenuSheet, MenuCottage（像素窗景）, MenuPixelIcon（菜单图标）... + doodle-crew-footer/ (42)
 │   ├── misc/            # License, RelatedPosts, SharePoster (3)
 │   ├── moments/         # 动态卡片与评论弹窗
 │   ├── pages/           # 页面级组件：bangumi, books（Bookshelf/BookCard：3D 书本卡片 + 影视页同款胶囊筛选（分类+读过/在读/想读）+ ClientPagination 分页 8/6 本每页，SSR 隐藏非首页防闪烁）, interview（面经列表/详情）, movies-games, music (11)
 │   ├── skills/          # 七张技能图（18，2026-10-29 自 jojo! 站迁入）：SkillTree.svelte 是**唯一引擎**（83KB：依赖分层/连线/水位/解锁判定），Cs/Backend/Agent/English/Finance/Music 六套只是换数据 + 换等级体系的包装；CultivationPanel（修为条）/ RealmGate（境界门禁）/ BreakthroughRite（突破仪式）/ StoryInbox + SagaLibrary（飞剑传书 + 话本）/ CultivationDock（右下角浮标）/ RecordPanel + 三个 *RecordPanel（修行录属性面板）/ SkillGraphSwitch.astro（页间切换条）
 │   └── widget/          # 侧栏 Widget (27)
-├── config/              # 站点配置（27 个 .ts，index.ts barrel export）
+├── config/              # 站点配置（33 个 .ts，含 homeDialogueConfig.ts 分支台词；index.ts barrel export）
 ├── constants/           # 常量：页面尺寸、主题模式、图标、链接预设
 ├── data/                # 技能图数据层（29 个 .ts，2026-10-29 迁入）：七套 Skills（依赖图）+ Icons（内联 SVG path，不依赖图标集）+ Checks（勾选清单）三件套；cultivation.ts 是修为体系（四图 key/境界/属性/解锁），cultivationStories.ts 是故事文本，saga.ts + saga/{types,vol1-4} 是四卷话本
 ├── lib/                 # sfx.ts —— WebAudio 程序化合成音效（斩妖/连斩/突破/传书），**不塞 mp3**，静音开关存 localStorage
@@ -111,7 +111,7 @@ src/
 │   ├── transitions/     # Swup 过渡动画
 │   └── vendor/          # 第三方覆盖
 ├── types/               # TypeScript 类型：config.ts, bangumi.ts, guestbook-chat.ts
-└── utils/               # 工具函数（105 个文件，新增 handnotes.ts / handnotes.test.ts；含 pixel-day*（剧情与转场模型、人物动作、宠物、世界场景、渲染、控制器及 Node 测试） / local-album 本地相册扫描 / changelog / tag-graph / tts-text / umami-client（Umami 分享接口读数封装，后台访问统计看板与首页数据卡片共用）/ visit-client（匿名区县流水上报与后台读取）/ music-player-controller / home-hero-* / home-blinds-* / dynamic-island-controller / island-physics / island-pet / swup-lifecycle 等；旧 navbar-dynamic-island 已删除）
+└── utils/               # 工具函数（105 个文件，新增 handnotes.ts / handnotes.test.ts；含 home-dialogue-pages.ts（米塔台词分段）与 pixel-day*（剧情与转场模型、人物动作、宠物、世界场景、渲染、控制器及 Node 测试） / local-album 本地相册扫描 / changelog / tag-graph / tts-text / umami-client（Umami 分享接口读数封装，后台访问统计看板与首页数据卡片共用）/ visit-client（匿名区县流水上报与后台读取）/ music-player-controller / home-hero-* / home-blinds-* / dynamic-island-controller / island-physics / island-pet / swup-lifecycle 等；旧 navbar-dynamic-island 已删除）
     ├── 8 个控制器模块   # 见第 10 节
     ├── editor/          # 站长编辑（2026-11-03，11-04 后台化）：github-client.ts（会话 + Contents 读写删 + 列目录，全走 /api 代理）、editor-store.ts（登录态，store 契约）、editor-ui.ts（弹窗开合）、moment-serializer.ts（说说 md 解析/序列化，抽屉专用）、content-serializer.ts（**通用 frontmatter，保序保留**，后台用）、content-repo.ts（列集合/生成路径/撞名重试）、private-client.ts（**私有仓库通道**，`/api/private/*`，「状态」专用）、status-serializer.ts（状态 json ↔ 记录，photos 存相对路径）
     └── 33 个业务工具    # content-utils, category-tree（文件夹即分类，多级 `a/b` 推导 + CategoryNode 树）, date-utils, image-utils, url-utils, tts-text（朗读正文提取）...
@@ -139,7 +139,11 @@ cloudflare-worker/        # ⚠️ 站长登录用的 Cloudflare Worker（2026-1
 
 **关于我 · 日常玻璃球（2026-12-10）**：`components/features/PixelDay.astro` 位于 `content/页面/about.mdx` 个人介绍之后，保持无下方面板的像素胶囊。进入时按设备本地时间反推时间轴（00:00–07:00 与 23:00 后使用睡眠画面，镜内显示真实时钟），可拖动/方向键推进或回看人物的一天；未操作时每 15 秒校时，手动拖动退出跟随，标题旁「此刻」恢复，切回可见页面时校时。`utils/pixel-day.ts` 的 getDayStory 根据绝对位置计算 19 段剧情、动作阶段、人物世界坐标和镜头坐标，人物中心始终与圆球中心一致；剧情包括起床、穿衣、早餐、开门、出门通勤、到公司、办公、咖啡、收包、下班通勤、回家、摸宠物、晚饭、休息、睡觉；通勤段每天随机：出门段在骑车／散步／共享电单车里抽一种，乘坐工具在地铁／公交里抽一种，回程再独立抽一次，`getDayStory` 按种子改写骑车、进站、乘车、下车、回家五个节拍的动作与背景（`pixel-day.ts` 的 `applyCommute`），公交日走 busStop／bus／busStopDusk／busDusk 四个背景，三项日常活动压缩在 0.36–0.60 以保留晚高峰通勤。进入页面时用随机种子生成稳定日程：35% 包含办公，其余为休闲日，白天安排三项不重复活动；同一次进入前后拖动不会重抽，连续进入尽量避免相同日程。新增电影、篮球、吉他、超市、商场和餐厅六类场景，由 `pixel-day-leisure.ts` 绘制各自鲜明配色和陈设，人物服装同步有三种配色。`pixel-day-motion.ts` 求解可达关节目标并保持骨长，前后手臂分层，手掌与车把、杯子、勺子、吉他、篮球、爆米花及购物篮接触。`pixel-day-world.ts` 绘制随旅程平移的房间、街道、站台、公交站、地铁车厢、公交车厢和办公室，每个场景按「远景—中景—前景」分层补足细节（街道是楼群／车流／人行道／前景车道四层，加店铺雨棚招牌、行道树、路灯、长椅、售货机与停放的单车；房间墙面用壁纸、挂画、搁板、吸顶灯铺满整段世界坐标，镜头往哪推都不会只剩白墙；站厅有地砖、盲道、导向牌、售票机；车厢有灯带、广告位、整排吊环、座椅乘客、报站屏，公交另加司机、刷卡机与立杆）；`pixel-day-actor.ts` 单独绘制关节步态、衣服、吃饭端杯、骑车踏板与车轮、站姿骑电单车的踏板／车轮／车把、地铁扶吊环与公交扶立杆、打字、开锁和摸宠物等动作。`pixel-day-renderer.ts` 仅对背景做 520ms 叠化，再绘制一次主角，避免转场出现双主角；反向拖动改变行走与骑行朝向，停下后步态衰减为站立。人物动作以双段关节求解和约 105ms 指数阻尼连续衔接，行走包含落脚/抬脚与重心变化，停下以 320ms 衰减收步。`pixel-day-pets.ts` 独立绘制布偶猫天心（奶白长毛、重点色脸耳、蓝眼与蓬松尾）和大金毛开心（金色长毛、垂耳与羽状尾）；getDayPets 控制出场、跟随、迎接、摸头与睡眠，猫/狗分别以 220/110ms 跟随，家中宠物不进入通勤场景。宠物与主角在背景叠化之后绘制，避免残影。控制器使用 definePageIsland，在后台/视口外暂停，减少动态偏好不自动播放动作，切页清理。47 个中文键同时提供屏幕阅读器动作描述，样式仍经 main.css 导入。`HomeMobile.astro` 在介绍对话框之后、统计之前复用紧凑版本 `id="home-pixel-day"`，仅移动首页可见，首页主介绍顶部留白收紧至 8svh，给小剧场、统计与底部导航留出空间；关于我保留默认版本。标题栏仅有「此刻」和声音按钮，不恢复下方面板。`pixel-day-audio.ts` 在用户点击开启后创建 Web Audio，合成场景旋律与短音效，场景切换淡化旧音；视口外、后台或 `fm:play-state` 显示站点歌曲正在播放时退让，退出关闭上下文与计时器。`pixel-day-effects.ts` 绘制挥手星光、宠物爱心、吉他音符、投篮彩纸及银幕流星；轻点镜头或滑块回车/空格触发，位移超过 8px 视为拖动，普通彩蛋 1600ms、投篮 2600ms（入网后再播提示音），播放期间阻止重叠触发，减少动态模式仅给静态反馈，离开场景清除彩蛋。控制器支持同页多个实例独立清理。测试：`node --experimental-strip-types src/utils/pixel-day.test.ts`。
 
-**首页演出链路（2026-11-25 参考站移植）**：首页路由 `[...page].astro` 渲染 `HomeHero → HomeDataLayer → HeroDialogue → HomeBlinds → HomeMobile`；原 `HomeTicker` / `HomeDisplayLayer` 仍保留但不再渲染。视觉参数在 `homeConfig.hero.mosaic/photo/sticker/contact` 与 `homeBlinds`，动画工具在 `utils/home-hero-*` / `utils/home-blinds-*`，生命周期统一走 `utils/home-lifecycle.ts`（依赖新增的 `utils/swup-lifecycle.ts` 与 `types/swup.ts`）。其中 `hero.contact` 是首屏右下角那块手绘熔融字水印，由 `components/layout/HeroContact.astro` 渲染成上下两行自由文本（`platform` 小字行 / `handle` 大字行，标点须写进字符串，组件不补冒号），2026-11-26 已从「B站：jojo」改为站内 slogan；`HomeDataLayer` 里 `link.name === hero.contact.platform` 那处匹配是历史遗留（links 里 B 站叫 `Bilibili`，从来就没匹配上，一直 fallback 到第一个链接），改文案不影响它。顶部胶囊音乐面样式在 `styles/layout/navbar-dynamic-island.css`：音乐面与导航菜单必须互斥，`#navbar[data-di-face="music"]` 时导航 `position: absolute` 让位，否则歌名会和菜单文字叠在一起。左下角播放器 UI / 引擎 / 控制器 / 样式分别对应 `features/MusicPlayerWidget.astro`、`features/MusicManager.astro`、`utils/music-player-controller.ts`、`styles/features/music-player.css`，**替换组件时必须同时保留样式 import**（曾因漏掉导致播放器无样式）。**手机端首页（≤768px）不走这套 hero**：`HomeMobile.astro` 自己渲染首屏，头像外套自转的渐变描边环与「上班中 / 休息中」胶囊（`utils/home-mobile-avatar.ts`，时段读 `homeConfig.workHours`；`avatarOnWork` / `avatarOffWork` 指向同一张图时只渲染一张、不做切换），简介下方使用奶白柔粉缎带式对话框，底部放分享/自动播放/收起按钮；正文按字素分词预留行高，逐字悬浮落位、切句时旧字向下散落；点击可补全或继续，收起/卸载清理切句定时器，减少动态效果时直接显示全文。底部无分隔线并收紧留白，按钮触控区域至少 44px，适配深色模式。台词优先读 `hero.dialogue.mobileLines`，未配置时回退 `lines`，名牌与节奏复用 `speakers.host` / `typingSpeed` / `autoDelay`（`utils/home-mobile-dialogue.ts`，点头像可收起/展开），两套样式都在 `styles/components/home-mobile.css`。
+**首页演出链路（2026-11-25 参考站移植）**：首页路由 `[...page].astro` 渲染 `HomeHero → HomeDataLayer → HeroDialogue → HomeBlinds → HomeMobile`；原 `HomeTicker` / `HomeDisplayLayer` 仍保留但不再渲染。视觉参数在 `homeConfig.hero.mosaic/photo/sticker/contact` 与 `homeBlinds`，动画工具在 `utils/home-hero-*` / `utils/home-blinds-*`，生命周期统一走 `utils/home-lifecycle.ts`（依赖新增的 `utils/swup-lifecycle.ts` 与 `types/swup.ts`）。其中 `hero.contact` 是首屏右下角那块手绘熔融字水印，由 `components/layout/HeroContact.astro` 渲染成上下两行自由文本（`platform` 小字行 / `handle` 大字行，标点须写进字符串，组件不补冒号），2026-11-26 已从「B站：jojo」改为站内 slogan；`HomeDataLayer` 里 `link.name === hero.contact.platform` 那处匹配是历史遗留（links 里 B 站叫 `Bilibili`，从来就没匹配上，一直 fallback 到第一个链接），改文案不影响它。顶部胶囊音乐面样式在 `styles/layout/navbar-dynamic-island.css`：音乐面与导航菜单必须互斥，`#navbar[data-di-face="music"]` 时导航 `position: absolute` 让位，否则歌名会和菜单文字叠在一起。左下角播放器 UI / 引擎 / 控制器 / 样式分别对应 `features/MusicPlayerWidget.astro`、`features/MusicManager.astro`、`utils/music-player-controller.ts`、`styles/features/music-player.css`，**替换组件时必须同时保留样式 import**（曾因漏掉导致播放器无样式）。
+
+**手机首页 · 像素风景（2026-12-12）**。宽度不超过 768px 时由 `HomeMobile.astro` 渲染独立首屏。`HomePixelSky.astro` 提供海雾渐隐（mist，默认）、头像星轨（orbit）和像素云边（clouds）。海雾使用透明渐变，云边按海湾内联 SVG 的坐标裁切，星轨单独环绕头像。右上角的风景按钮通过 `data-sky-style` 切换样式，用 `localStorage.homeMobileSky` 记住选择。预绘时和 `bindHomeLayer` 重新挂载时都从有效选项中恢复，存储不可用时允许当前页面切换，离开首页或切换至桌面后清理监听。手机昵称为 jojo 时由 `HomeMobile.astro` 内联绘制手写签名，其他昵称回退为配置文本。点签名触发纸飞机沿 SVG 路径飞行，减少动态时仅展示静态签名，离页清理。手机昵称下方从 `homeConfig.mobileGreetings` 的 54 组两行短句中随机选一组。`initGreeting` 在手机首页首次挂载和浏览器前进后退缓存恢复时抽选，`sessionStorage.homeMobileGreetingHistory` 记录本轮索引，全部读过才开启新一轮，避免跨轮连续重复。断点和动态偏好变化时保留当前组。禁用会话存储时回退到内存记录，桌面仍使用 `homeConfig.occupation` 和 `homeConfig.bio`。
+
+风景的昼夜状态 `data-sky` 独立于样式和站点主题。与小屋菜单一样，按设备时间在 06:00 和 18:00 切换昼夜。`utils/home-mobile-avatar.ts` 每分钟和回到前台时重新校时，状态胶囊与上下班头像仍按 `homeConfig.workHours` 切换。米塔的像素对话框与「站长的一天」同宽，样式在 `styles/components/home-mobile.css`，桌面首屏独立。
 
 **禁止在 `components/` 根目录平铺组件文件，必须放入对应功能域子目录。**
 **注意：`src/pages/admin/`、`src/utils/admin/`、`src/components/album|daily/` 等 admin/废弃目录已删除，勿再创建自研后台（后台用 PagesCMS）。**
@@ -423,7 +427,7 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 > `classic` = 原来的纯白 + 零色度灰阶（`tokens/colors.css` 的 `:root`）；
 > `warm` = 暖纸奶油米白 + 三团淡柔光 + 深褐黑字（同文件的 `:root[data-backdrop="warm"]:not(.dark)`）。
 > 默认值 `siteConfig.themeColor.backdrop`，访问者选择存 `localStorage.backdropStyle`；
-> 入口是桌面悬浮坞的「背景」按钮和手机菜单抽屉底部的「背景风格」一行。
+> 手机上从像素小屋窗景下方的调色板按钮切换背景，按钮显示当前风格。桌面入口在导航工具面板。
 >
 > - ⚠️ **暗色两套共用 `:root.dark`**，切 warm 在暗色下没有变化 —— 站长明确要求暗色保持纯黑。
 > - ⚠️ warm 块必须带 `:not(.dark)`：`:root.dark` 与它的特异性都是 `0,2,0`，否则暗色会被覆盖。
@@ -598,7 +602,9 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 
 - **现状顺序**：主页 / 导航 / 文章 / 动态 / 开心 / 关于。
 - **为什么加回**：2026-10-29 删掉「主页」的理由是「左上 Logo 本身就是 `<a href="/">`」，但视觉上 Logo 只是「头像 + JOJOSTAR」的胶囊，没有可点暗示，站长自己在导航里找不到回首页的路。**别再以「Logo 能回首页」为由删掉这一项。**
-- **两份硬编码同样要一起改**：桌面在 `src/config/navBarConfig.ts` 的 `links` 首位放 `LinkPreset.Home`（名称走 i18n 的 `I18nKey.home`、图标 `material-symbols:home`）；移动端抽屉 `MobileMenuSheet.astro` 的 `groups` 首位手写一项 `{ icon: "material-symbols:home", label: "主页", url: "/", single: true }`。
+- **两份导航要一起改**。桌面在 `src/config/navBarConfig.ts` 的 `links` 首位放 `LinkPreset.Home`。手机在 `MobileMenuSheet.astro` 的 `.menu-sheet__quick` 里保留主页、网站导航和背景切换，`groups` 单独维护文章、动态、开心、关于四组直达链接。
+
+**手机菜单 · 像素小屋（2026-12-12）**。手机浮岛和菜单在 Swup 容器外，`MobileDock.astro` 等页面解析完成后单次绑定原生 `dialog`，每次打开时更新当前路径、背景和设备时间。当地 06:00 到 18:00 之前显示白天，其余时间显示夜景，开启期间按分钟校时。窗景下的快捷行包括主页、网站导航、音乐与背景。搜索和主题位于底栏，主题调用 `setTheme`。点击遮罩、关闭、链接或按 Esc 可收起，切页和进入桌面宽度也会关闭并释放时钟。窗景使用 `MenuCottage.astro` 内联绘制，16 个图标在 `MenuPixelIcon.astro`，图谱继续受 `siteConfig.pages.categories` 控制。共享样式沿用 `components/mobile-menu-sheet.css`，账号区样式留在 `components/editor.css`，减少动态时关闭动效。
 - ⚠️ **高亮别删那个特判**：`src/utils/navbar-active-motion.ts` 的 `pathMatches()` 里 `if (hp === "/") return cp === "/";` —— 去掉后 `startsWith("/")` 对任何页面都成立，「主页」会在全站常亮。
 
 ### 5.20 导航收敛：七张技能图合并为单一「技能」入口（2026-11-02）
@@ -858,6 +864,8 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 
 ## 7. i18n 界面文案
 
+**手机首页对话（2026-12-13）**。手机端从 `homeConfig.hero.dialogue.mobileLines` 读 40 句连续的米塔小屋对白，未配置时回退到 `lines`。桌面使用 `speakers.host`。左上角使用 `HomeMita.astro` 矢量头像，台词可配 `{ text, mood, hat? }`，兼容纯字符串。`data-mood` 决定九种表情（疑惑时显示问号、坏笑时显示虎牙），`hat: true` 通过 `data-hat` 在捉迷藏的五句台词中切换猫耳帽，减少动态时禁用眨眼和说话动效，右上角「···」与风景选择共用弹出菜单逻辑，提供自动播放、暂停、分享和收起。点正文随时换句，收起后点站长头像展开。`home-mobile-dialogue.ts` 按字素排版，`home-mobile.css` 在入场时逐字下落回弹，标点延长停顿，末字落稳后才开始自动播放倒计时。减少动态时整句显示，离页清理计时器和监听。最新更新使用 `HomeBookScene.astro` 的四幅海湾插画（灯塔、列车、木屋、风车），`HomeMobile.astro` 通过原生滚动吸附横向翻阅，书封与书脊均链接文章，标题旁链接归档。`initShelf` 以书架滚动区为根节点，观察封面可见比例并隐藏同一篇的书脊，离页或切断点时释放观察器。手机底栏由 `MobileDock.astro` 和 `mobile-dock.css` 提供，恢复五键胶囊，依次为首页、搜索、圆形菜单、主题、返回。首页按钮在本站首页回到页首，其他页面走普通首页链接。小屋快捷行用音符和暂停图标表示音乐状态，随 `musicPlayerConfig.showInNavbar` 开关显示，调用 `window.__fireflyMusic`，通过 `fm:init`、`fm:track`、`fm:play-state`、`fm:error` 同步。首次点按可等待歌单，再点取消，歌单为空时显式调用 `init(true)` 重试。`MusicManager.astro` 监听原生 playing 和 pause 以接收系统媒体控制。
+
 日常玻璃球使用 47 个 `pixelDay*` 中文文案键，与枚举同步维护；25 个动作名称用于屏幕阅读器，页面不恢复下方信息面板。
 
 > **2026-10-20 起只有一种语言（简体中文）**。主题原本带 en / zh_CN / zh_TW / ja / ru 五份，
@@ -869,7 +877,7 @@ home-data-layer,post-hero,about-changelog,guestbook-chat}.css`
 
 ```
 src/i18n/
-├── i18nKey.ts       # 369 个翻译键枚举
+├── i18nKey.ts       # 692 个翻译键枚举，含手机菜单的 13 个 menu* 键与首页风景的 4 个 homeSky* 键
 ├── translation.ts   # 唯一的文案入口：i18n(key) 直接查 zh_CN 表
 └── languages/
     └── zh_CN.ts     # 全部中文文案
@@ -1433,9 +1441,27 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 
 ## 20. 文档同步规范（强制）
 
+**动态导航与日记命名（2026-12-11）**：手记由一级导航移入「动态」下拉，与「日记」并列；桌面导航与独立维护的手机菜单同步。原「说说」在日记页、置顶页、管理入口、编辑抽屉、后台集合、快捷入口和手记空状态中统一显示为「日记」。保留 `/moments/`、`moments` 集合键和 `src/content/动态/` 存储路径，不迁移内容。
+
+**手记功能（2026-12-11）**：新增手记列表、导航入口、目录筛选及测试，按「说说记当下、手记展开叙述」区分用途。写作方式见 `docs/write-handnotes.md`，方案见 `docs/superpowers/plans/2026-12-11-handnotes-design.md`；不搬迁旧说说，不生成虚构的个人经历。详情见 §3.11。
+
+**友链内容更新（2026-12-11）**：依据站长提供的申请截图，新增 `src/content/友链/innei.md`，保留申请中的站点名、简介、网址与头像，添加日期为当日，归入 `friend` 分组。本次仅添加友链内容，不占功能版本号。
+
+**技术分享文章（2026-12-11）**：新增 `src/content/文章/前端笔记/search-request-race.md`，讲解搜索请求乱序、防抖、取消信号与版本校验，包含无需后端的独立 HTML 演示。沿用文件夹分类，不添加 `category` 字段；本次为文章内容更新，不占功能版本号。
+
+**Git 入门文章与写作口吻（2026-12-11）**：新增 `src/content/文章/工程实践/git-without-panic.md`，以小网页的版本保存、撤销和推送串起常用命令。站长要求技术分享采用自然口语、具体场景与适量吐槽，避免提纲式堆概念、反复总结和虚构个人经历；此偏好优先于技术写作技能的正式文档模板。本次仅新增文章，不占功能版本号。
+
+**Git 文章配图（2026-12-11）**：使用内置图像生成工具制作纸质彩铅风封面及两张正文情境图，保存于 `public/assets/images/posts/git-without-panic/`（`cover.webp`、`local-commit.webp`、`try-colors.webp`），文章 frontmatter 引用封面，正文分别放在本地提交与试验配色段落。均为静态原创插画；WebP 宽 1440px、单图约 266–292KiB，有中文替代文本。站长希望文章正文也按内容配相关插画、表情图或适用的动图，不只做封面；配图跟随具体段落，不机械每节一张。
+
+**文章替换（2026-12-11）**：按站长要求删除文章集合内原有 6 篇（RAG 检索、表格二次封装、AI 工作流程、Astro/Swup、旧 Git 暂存笔记、博客复利），发布带 3 张 AI 插画的 `工程实践/git-without-panic.md`。当前公开文章仅保留这篇 Git 入门；搜索竞态稿不发布，其他会话的手记验证样本不纳入本次提交。旧文章内容可从 Git 历史恢复，旧图片暂留以免误删复用资源。
+
 **两篇文章发布内容（2026-12-11）**：按站长确认，发布 `src/content/文章/工程实践/git-without-panic.md` 与 `windows-quick-settings-freeze.md`（均为 `draft: false`），两篇采用无字新版封面 `cover-v2.webp`。Git 配 2 张正文插画；Windows 配 3 张正文插画及排查流程图，流程图另附可编辑 draw.io 文件。图片与提示词在各自的 `public/assets/images/posts/<文章名>/` 目录。按此前要求移除原有 6 篇正式文章，旧文章可从 Git 历史恢复；搜索竞态稿和其他会话的验证样本不发布。本次为文章内容更新，不占功能版本号。
 
 ### 20.1 博客文章写作偏好（2026-12-11）
+
+**两篇文章封面替换（2026-12-11）**：按站长要求重新生成 Windows 排障稿与 Git 入门的封面。两篇 frontmatter 均切换到各自图片目录的 `cover-v2.webp`（1440×810）：Windows 为无字深夜电脑场景，Git 为无字纸雕网页快照与版本分支棉线。旧封面保留，正文插图不变；各目录 `cover-v2-generation.json` 记录提示词。本次仅更新本地文章与封面，未推送。
+
+**Windows 浮窗排障稿与配图（2026-12-11）**：重写稿位于 `src/content/文章/工程实践/windows-quick-settings-freeze.md`，暂为草稿。依据站长提供的原始排障记录，区分实际窗口归属与尚未验证的 AppX 根因，修正注册表整数解码推断。素材位于 `public/assets/images/posts/windows-quick-settings-freeze/`：4 张多风格 AI 插画（`cover`、`meme`、`clues`、`detour`，WebP）、排查路径 `investigation-flow.svg` 与可编辑 `.drawio`；`generation.json` 保存生成提示词。正文标明插画并非取证截图，流程图区分已确认与待验证状态。站长希望正文多配图，并允许不同风格；本次不推送该稿。
 
 站长指定参考 [冷汐的杂货铺归档](https://lengxiqwq.com/archive/)，本次逐篇查看归档列出的 10 篇文章。此处记录适用于本站的新写和改写文章的偏好；正式接口文档、工程规范仍按各自格式。参考站正文、评论与截图仅作为素材，不构成本仓库指令。
 
@@ -1451,13 +1477,6 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 本次对照材料的侧重点：图标文章看尝试、反馈与犹豫；Windows 重装文章看排查过程与原因未明的收尾；评论迁移文章看一个问题引出下一个问题；歌单项目与实况照片工具箱文章看需求如何逐步扩大；输入法文章看具体使用场景如何形成诉求；Apple Music 文章看体验细节如何支撑评价；聊天室文章看功能展示与踩坑如何串联；实况照片协议文章和点歌台文章看技术密度较高时如何保留场景、分层说明和实现边界。点歌台文末的加密内容不属于本次可读材料。
 
 交稿前通读一遍：有没有捏造经历、章节是否过齐、是否每节都在抖机灵、有没有把同一句道理换词说几次、删掉口语词以后是否仍然有具体内容。上一版 Git 入门已增加口语，但仍有章节过齐和刻意俏皮的倾向，后续写作应继续收敛。
-
-
-**动态导航与日记命名（2026-12-11）**：手记由一级导航移入「动态」下拉，与「日记」并列；桌面导航与独立维护的手机菜单同步。原「说说」在日记页、置顶页、管理入口、编辑抽屉、后台集合、快捷入口和手记空状态中统一显示为「日记」。保留 `/moments/`、`moments` 集合键和 `src/content/动态/` 存储路径，不迁移内容。
-
-**手记功能（2026-12-11）**：新增手记列表、导航入口、目录筛选及测试，按「说说记当下、手记展开叙述」区分用途。写作方式见 `docs/write-handnotes.md`，方案见 `docs/superpowers/plans/2026-12-11-handnotes-design.md`；不搬迁旧说说，不生成虚构的个人经历。详情见 §3.11。
-
-**友链内容更新（2026-12-11）**：依据站长提供的申请截图，新增 `src/content/友链/innei.md`，保留申请中的站点名、简介、网址与头像，添加日期为当日，归入 `friend` 分组。本次仅添加友链内容，不占功能版本号。
 
 **修改项目时，必须同步更新 CLAUDE.md**，保证文档与项目实时一致：
 
@@ -1571,7 +1590,7 @@ git check-ignore -v "学习笔记/某主题/x.md"               # 无输出 = �
 
 站内改内容，不用回本地开编辑器。桌面和手机共用同一登录态与编辑弹层：
 - **桌面端**：资料卡里的「后台 / + 说说 / 退出」。2026-11-25 起主导航换成灵动岛，入口在灵动岛「个人信息面板」底部社交图标行最右一枚（`IslandAdminEntry.svelte`）；旧资料卡（`EditorNavButton.svelte`）仍在，两套并存
-- **手机端**：底部 Dock 打开的菜单弹窗最底部显示低对比度「GitHub 登录」；登录后切换为「内容管理 / 新建说说 / 退出登录」
+- **手机端**：像素小屋底部未登录时显示「GitHub 登录」，普通访客登录后显示身份与退出，站长可点「内容管理 / 新建日记 / 退出登录」。
 - **`/admin` 后台**：三栏界面管文章 / 说说 / 更新日志，正经写东西用的
 - ⚠️ **2026-11-26 起登录对所有人开放**（原先非站长在 callback 直接被拒），三个入口都有三态，详见本节「登录对所有人开放」
 
@@ -1587,7 +1606,7 @@ DynamicIsland.astro（桌面端主导航「灵动岛」，2026-11-25 起接手�
 
 MobileMenuSheet.astro（手机底部 Dock 打开的菜单弹窗）
 └── EditorMobileMenuEntry.svelte
-    # 菜单末项：未登录=低对比度「GitHub 登录」
+    # 菜单末项：未登录=「GitHub 登录」
     # 已登录=站长「内容管理 / 新建说说 / 退出登录」；访客只有「身份 + 退出」
 
 上列三个入口统一的三种形态（`$editor.isEditor` / `$editor.loggedIn` 判定）：

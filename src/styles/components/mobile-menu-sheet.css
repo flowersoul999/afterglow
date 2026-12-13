@@ -1,372 +1,308 @@
-/* ============================================
-   悬浮卡片式菜单 — 参考截图
-   左/右/下留缝隙，不填满页面，无底部工具栏
-   仅 ≤768px 生效
-   ============================================ */
-
-.menu-sheet-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  background: rgba(0, 0, 0, 0.32);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.menu-sheet-overlay.is-open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
+/* 手机菜单：窗景按设备当地时间变化，菜单本身跟随站点主题。 */
 .menu-sheet {
+  --sheet-edge: clamp(0.5rem, 3vw, 1rem);
+  --sheet-paper: color-mix(in oklab, var(--card-bg) 94%, #f6d7a4);
+  --sheet-line: color-mix(in oklab, var(--deep-text) 12%, transparent);
+  --sheet-ink: color-mix(in oklab, var(--deep-text) 85%, #69482f);
+  --sheet-shade: color-mix(in oklab, var(--deep-text) 5%, transparent);
+  --sheet-pop: #b65537;
+  --sheet-sky-ink: #243c51;
+  --sheet-glow: rgb(255 252 231 / 74%);
   position: fixed;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  z-index: 81;
-  max-height: min(72vh, 560px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  /* 亮色跟随背景风格（classic 纯白 / warm 暖白）；暗色由下面的 :root.dark 覆盖 */
-  background: var(--float-panel-bg);
-  border-radius: 20px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
-  transform: translateY(12px) scale(0.98);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-  will-change: transform;
+  inset: auto 0 max(var(--sheet-edge), env(safe-area-inset-bottom));
+  margin: 0 auto;
+  width: min(29rem, 100% - 2 * var(--sheet-edge));
+  max-width: none;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom) - env(safe-area-inset-top));
   padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--sheet-paper);
+  backdrop-filter: blur(26px);
+  color: var(--sheet-ink);
+  box-shadow: 0 12px 46px rgb(25 27 39 / 22%);
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :root.dark .menu-sheet {
-  background: #1c1c1e;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255,255,255,0.06) inset;
+  --sheet-paper: color-mix(in oklab, var(--card-bg) 78%, #20243a);
+  --sheet-ink: var(--deep-text);
+  --sheet-pop: #f5ac82;
 }
 
-.menu-sheet.is-open {
-  transform: translateY(0) scale(1);
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* 顶部标题栏 */
-.menu-sheet__header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1rem 0.75rem;
-  background: inherit;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 20px 20px 0 0;
-}
-
-:root.dark .menu-sheet__header {
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-.menu-sheet__header-title {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--deep-text);
-  letter-spacing: 0.02em;
-}
-
-.menu-sheet__close {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  border: none;
-  background: rgba(0, 0, 0, 0.06);
-  color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  padding: 0;
-  margin-left: auto;
-  transition: background 0.15s ease;
-}
-
-:root.dark .menu-sheet__close {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.menu-sheet__close:active {
-  background: rgba(0, 0, 0, 0.1);
-}
-
-/* 导航列表 */
-.menu-sheet__nav {
-  padding: 0.5rem 0.75rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-}
-
-/* 外观设置区（背景风格）—— 和导航行同一节奏，但单独一块，上面不再重复分隔线 */
-.menu-sheet__appearance {
-  padding: 0 0.75rem 0.75rem;
-}
-
-.menu-sheet__appearance .menu-sheet__row {
-  border-bottom: none;
-  border-radius: 10px;
-}
-
-/* 右侧当前值，例如「暖纸 / 黑白」 */
-.menu-sheet__row-value {
-  margin-left: auto;
-  font-size: 0.75rem;
-  line-height: 1;
-  color: var(--content-meta);
-  letter-spacing: 0.02em;
-}
-
-.menu-sheet__row,
-.menu-sheet__group-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.875rem 0.5rem;
-  border: none;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  background: transparent;
-  color: var(--deep-text);
-  text-decoration: none;
-  cursor: pointer;
-  font-family: inherit;
-  text-align: left;
-  transition: background 0.15s ease;
-}
-
-:root.dark .menu-sheet__row,
-:root.dark .menu-sheet__group-header {
-  border-bottom-color: rgba(255, 255, 255, 0.06);
-}
-
-.menu-sheet__row:last-child,
-.menu-sheet__group:last-child .menu-sheet__group-header,
-.menu-sheet__group:last-child {
-  border-bottom: none;
-}
-
-.menu-sheet__row:active,
-.menu-sheet__group-header:active {
-  background: rgba(0, 0, 0, 0.04);
-  border-radius: 10px;
-}
-
-:root.dark .menu-sheet__row:active,
-:root.dark .menu-sheet__group-header:active {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.menu-sheet__row-icon,
-.menu-sheet__group-header .menu-sheet__row-icon {
-  font-size: 1.25rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--deep-text);
-  flex-shrink: 0;
-  opacity: 0.9;
-}
-
-.menu-sheet__row-label {
-  flex: 1;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--deep-text);
-  line-height: 1.2;
-}
-
-.menu-sheet__row-external {
-  font-size: 1rem;
-  color: var(--content-meta);
-  opacity: 0.5;
-  display: flex;
-}
-
-.menu-sheet__chevron {
-  font-size: 1.25rem;
-  color: var(--content-meta);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  display: flex;
-  flex-shrink: 0;
-}
-
-details[open] .menu-sheet__chevron {
-  transform: rotate(180deg);
-}
-
-/* 展开的子项 — 流畅的弹簧展开 */
-.menu-sheet__group {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  /* 让 details 的高度可动画 */
-  interpolate-size: allow-keywords;
-}
-
-.menu-sheet__group::details-content {
-  display: block;
-  block-size: 0;
+:root:has(.menu-sheet[open]) {
   overflow: hidden;
-  transition:
-    block-size 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    content-visibility 0.38s allow-discrete;
 }
 
-.menu-sheet__group[open]::details-content {
-  block-size: auto;
+.menu-sheet::backdrop {
+  background: rgb(18 21 32 / 38%);
+  backdrop-filter: blur(4px);
 }
 
-/* 回退：不支持 ::details-content / interpolate-size 的浏览器用 grid 动画 */
-@supports not selector(::details-content) {
-  .menu-sheet__group-body {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    overflow: hidden;
-    transition:
-      grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.28s ease;
-  }
-
-  .menu-sheet__group[open] .menu-sheet__group-body {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-
-  .menu-sheet__group-body > * {
-    min-height: 0;
-    overflow: hidden;
-  }
+.menu-sheet[data-sky="night"] {
+  --sheet-sky-ink: #fff5d5;
+  --sheet-glow: rgb(24 30 71 / 67%);
 }
 
-:root.dark .menu-sheet__group {
-  border-bottom-color: rgba(255, 255, 255, 0.06);
+.menu-sheet__window {
+  position: relative;
+  color: var(--sheet-sky-ink);
 }
 
-.menu-sheet__group:last-child {
-  border-bottom: none;
+.menu-cottage {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.menu-sheet__group-header {
-  list-style: none;
-}
-
-.menu-sheet__group-header::-webkit-details-marker {
+.menu-sheet[data-sky="night"] .menu-cottage__day,
+.menu-sheet:not([data-sky="night"]) .menu-cottage__night {
   display: none;
 }
 
-.menu-sheet__group-body {
-  display: flex;
-  flex-direction: column;
-  padding: 0.125rem 0 0.5rem 2.5rem;
-  /* 子项依次浮入 */
-  --stagger: 32ms;
+.menu-sheet__sign {
+  position: absolute;
+  inset: 12% auto auto 5.5%;
+  max-width: 43%;
+  text-shadow: 0 1px 2px var(--sheet-glow);
+  pointer-events: none;
 }
 
-.menu-sheet__subrow {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.625rem 0.5rem;
-  border-radius: 10px;
-  color: var(--deep-text);
+.menu-sheet__sign h2 {
+  margin: 0;
+  font-size: clamp(1.125rem, 5.3vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: 0.025em;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-sheet__sign time {
+  display: block;
+  margin-top: 0.18rem;
+  font-size: clamp(11px, 3vw, 0.875rem);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: pre;
+}
+
+.menu-sheet__close {
+  position: absolute;
+  inset: 0.125rem 0.125rem auto auto;
+  width: max(44px, 2.75rem);
+  height: max(44px, 2.75rem);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: inherit;
+}
+
+.menu-sheet__close svg {
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0.32rem;
+  background: var(--sheet-glow);
+  border-radius: 50%;
+}
+
+.menu-sheet__nav {
+  padding: 0 clamp(0.75rem, 4vw, 1.25rem) 0.375rem;
+}
+
+.menu-sheet__nav :is(a, button) {
+  color: inherit;
   text-decoration: none;
-  transition:
-    background 0.15s ease,
-    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  opacity: 0;
-  transform: translateY(6px);
+  border-radius: 0.75rem;
+  cursor: pointer;
 }
 
-.menu-sheet__group[open] .menu-sheet__subrow {
-  opacity: 1;
-  transform: translateY(0);
+.menu-sheet__quick {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr 1.18fr;
+  align-items: center;
+  padding-block: 0.3rem;
+  border-bottom: 1px solid var(--sheet-line);
 }
 
-.menu-sheet__group[open] .menu-sheet__subrow:nth-child(1) { transition-delay: 40ms; }
-.menu-sheet__group[open] .menu-sheet__subrow:nth-child(2) { transition-delay: 72ms; }
-.menu-sheet__group[open] .menu-sheet__subrow:nth-child(3) { transition-delay: 104ms; }
-.menu-sheet__group[open] .menu-sheet__subrow:nth-child(4) { transition-delay: 136ms; }
-.menu-sheet__group[open] .menu-sheet__subrow:nth-child(5) { transition-delay: 168ms; }
-.menu-sheet__group[open] .menu-sheet__subrow:nth-child(6) { transition-delay: 200ms; }
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-sheet__group::details-content,
-  .menu-sheet__group-body,
-  .menu-sheet__subrow,
-  .menu-sheet__chevron {
-    transition: none;
-  }
-  .menu-sheet__subrow {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.menu-sheet__subrow:active {
-  background: rgba(0, 0, 0, 0.04);
-}
-
-:root.dark .menu-sheet__subrow:active {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.menu-sheet__subrow-icon {
-  font-size: 1.125rem;
-  width: 1.125rem;
-  height: 1.125rem;
+.menu-sheet__quick > * {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--content-meta);
-  flex-shrink: 0;
+  min-height: max(44px, 2.75rem);
+  gap: 0.35rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.menu-sheet__subrow-label {
-  flex: 1;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--deep-text);
-  opacity: 0.85;
+.menu-sheet__quick > * + *::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 1rem;
+  border-left: 1px solid var(--sheet-line);
 }
 
-/* 「分类」子项右侧的文章数 */
-.menu-sheet__subrow-count {
-  margin-left: auto;
-  padding-left: 0.6rem;
-  font-size: 0.7rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--content-meta);
-  flex-shrink: 0;
+.menu-sheet__quick svg {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
-.menu-sheet__subrow-external {
-  font-size: 0.875rem;
-  color: var(--content-meta);
-  opacity: 0.5;
+.menu-sheet__quick:not(:has(.menu-music)) {
+  grid-template-columns: 0.9fr 1.15fr 1fr;
+}
+
+.menu-music span {
   display: flex;
-  flex-shrink: 0;
+  align-items: center;
+  gap: inherit;
+}
+
+.menu-music[data-playing="true"] span:first-child,
+.menu-music:not([data-playing="true"]) span:last-child {
+  display: none;
+}
+
+.menu-music[data-playing="true"] span { color: var(--sheet-pop); }
+
+#menu-music-feedback:not(:empty),
+.menu-sheet__quick:has(.menu-music[aria-busy="true"]) + #menu-music-feedback {
+  display: block;
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--sheet-pop);
+}
+
+#menu-sheet-backdrop svg:last-child {
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--content-meta);
+}
+
+.menu-sheet__group {
+  display: grid;
+  grid-template-columns: 2.7rem 1fr;
+  align-items: center;
+  padding-block: 0.42rem;
+}
+
+.menu-sheet__group + .menu-sheet__group {
+  border-top: 1px dashed var(--sheet-line);
+}
+
+.menu-sheet__group h3 {
+  color: var(--content-meta);
+  font-weight: 600;
+  font-size: 0.93rem;
+  letter-spacing: 0.065em;
+  margin: 0;
+}
+
+.menu-sheet__items {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.menu-sheet__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.2rem;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.menu-pixel-icon {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  image-rendering: pixelated;
+}
+
+.menu-sheet__nav a[aria-current] {
+  color: var(--sheet-pop);
+  background: color-mix(in oklab, var(--sheet-pop) 10%, transparent);
+  font-weight: 700;
+}
+
+.menu-sheet :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.menu-sheet__nav :is(a, button):active {
+  background: var(--sheet-shade);
+}
+
+@media (hover: hover) {
+  .menu-sheet__nav :is(a, button):hover {
+    background: var(--sheet-shade);
+  }
+}
+
+@media (max-width: 360px) {
+  #menu-sheet-backdrop svg:last-child { display: none; }
+  .menu-sheet__group {
+    grid-template-columns: 2.45rem 1fr;
+  }
+  .menu-sheet__quick > * {
+    gap: 0.2rem;
+    font-size: 0.86rem;
+  }
+  .menu-sheet__item {
+    font-size: 0.86rem;
+    min-height: 3.7rem;
+  }
+  .menu-pixel-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-sheet[open] {
+    animation: menu-sheet-rise 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .menu-sheet[open] .menu-cottage__smoke {
+    animation: menu-sheet-smoke 3s steps(4) infinite;
+  }
+  .menu-sheet[open] .menu-cottage__stars {
+    animation: menu-sheet-starlight 2s steps(3) infinite alternate;
+  }
+  .menu-sheet__item:active .menu-pixel-icon {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes menu-sheet-rise {
+  from { transform: translateY(2rem); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes menu-sheet-smoke {
+  from { opacity: 0.86; }
+  to { transform: translate(-2px, -3px); opacity: 0; }
+}
+
+@keyframes menu-sheet-starlight {
+  to { opacity: 0.38; }
 }
 
 @media (min-width: 769px) {
-  .menu-sheet-overlay,
   .menu-sheet {
     display: none;
   }

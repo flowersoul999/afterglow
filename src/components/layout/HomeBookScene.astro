@@ -1,0 +1,108 @@
+---
+interface Props {
+	scene: string;
+}
+const { scene } = Astro.props;
+---
+
+<svg class="home-cover__scene" viewBox="0 0 340 150" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+	{scene === "bay" && (
+		<>
+			<circle fill="#ffda87" cx="239" cy="54" r="32"/>
+			<path fill="#fafbf0" d="M0 27h49q8-14 25-6q23-21 44 1q16-5 23 7H0ZM208 65h47q6-9 16-7q19-23 36-3q17-3 25 8h8v4H208Z"/>
+			<path fill="#93cbd2" d="M0 77Q77 41 155 72L214 89Q252 80 276 73Q304 61 340 70V99H0Z"/>
+			<path fill="#529fae" d="M0 72L48 60L121 85L177 91L266 87L322 73L340 76V102H0Z"/>
+			<path fill="#3395ab" d="M0 91H340V150H0Z"/>
+			<path fill="#6cc5cb" d="M0 92H340V99L208 98L296 106L40 114Z"/>
+			<path fill="#f8e3a8" d="M196 92H281L244 95L267 97H224L239 94ZM216 100H251L239 102H217ZM228 105H257L246 107Z"/>
+			<path fill="#eaf5e9" d="M176 110h27l-26 1M290 114h50l-17 2M152 101h32l-11 1M221 122h35l-14 1M204 132h30l-9 1"/>
+			<g transform="translate(190 75)">
+				<path fill="#fff5d7" d="M7 1V24H-6ZM9 8L17 24H9Z"/>
+				<path fill="#304f64" d="M-8 25H20L15 29H-3Z"/>
+			</g>
+			<path fill="#174964" d="M0 76L65 85L114 93L136 118L191 132L221 150H0Z"/>
+			<path fill="#377d77" d="M0 63L34 70L88 77L127 95L137 112L69 105L0 90Z"/>
+			<path fill="#7ca76d" d="M0 74L54 79L111 88L133 100L54 91Z"/>
+			<g transform="translate(81 0)">
+				<path fill="#fffae5" d="M-8 31H8L14 88H-14Z"/>
+				<path fill="#e36346" d="M-9 42H9L10.5 55H-10.5ZM-12 67H12L13 79H-13ZM-14 18L0 7L14 18Z"/>
+				<path fill="#1c435b" d="M-9 18H9V29H-9ZM-13 29H13V33H-13ZM-2 36H2V41H-2ZM-2 58H2V65H-2ZM-3 88V82A3 3 0 0 1 3 82V88Z"/>
+				<path fill="#ffdd88" d="M-6 20H-1V27H-6ZM1 20H6V27H1Z"/>
+				<path stroke="#254c58" stroke-width="1.5" d="M0 3V10M-12 30V25H12V30" fill="none"/>
+			</g>
+			<path fill="#f8dfb6" d="M29 77V63H58V82Z"/>
+			<path fill="#b3573e" d="M24 65L36 55H51L62 65Z"/>
+			<path fill="#164256" d="M0 82L51 92L98 117L155 150H0Z"/>
+			<path fill="#236264" d="M0 108L35 103L77 124L113 150H0Z"/>
+			{[25,34,45,66,73,80,94,117,129,145].map((x, i) => (
+				<circle cx={x} cy={98 + x / 3 + (i % 3) * 4} r={i % 2 ? 1.8 : 2.6} fill={i % 3 ? "#ffc977" : "#fff0c9"}/>
+			))}
+		</>
+	)}
+	{scene === "sunset" && (
+		<>
+			<circle cx="213" cy="58" r="46" fill="#fff0ac"/>
+			<path fill="#f9c394" d="M0 47H145L91 49H0ZM162 54H338L281 58H190Z"/>
+			<path fill="#df8974" d="M0 26L81 68L139 53L211 89L340 26V150H0Z"/>
+			<path fill="#ac6271" d="M0 60L69 50L200 106L340 49V150H0Z"/>
+			<path fill="#784861" d="M0 73L125 101L194 120L340 68V150H0Z"/>
+			<path fill="#f0a17a" d="M0 111H340V150H0Z"/>
+			<path fill="#fee1a8" d="M141 116H248L196 119H166ZM175 127H235L215 130H180ZM164 136H224L186 139Z"/>
+			<g fill="#493c57">
+				<path d="M0 88H340V96H0Z"/>
+				{[0,65,130,195,260,325].map(x=>(
+					<path transform={`translate(${x} 94)`} d="M0 0H65V56H58V33C58-2 7-2 7 33V56H0Z"/>
+				))}
+				<path d="M34 38H37V88H34ZM28 41H44V43H28ZM283 33H286V88H283ZM276 36H293V38H276Z"/>
+			</g>
+			<path stroke="#58445b" d="M0 46L36 42Q151 79 284 37L340 43" fill="none"/>
+			{[61,117,173].map(x=>(
+				<g transform={`translate(${x} 66)`}>
+					<rect width="55" height="21" rx="4" fill="#f9e0ac"/>
+					<path fill="#c04f42" d="M0 13H55V20H0Z"/>
+					{[4,14,24,34,44].map(u=><rect x={u} y="4" width="7" height="8" rx="1" fill="#56405a"/>)}
+				</g>
+			))}
+			<path fill="#392f48" d="M0 98Q55 112 103 150H0ZM340 101L209 150H340Z"/>
+		</>
+	)}
+	{scene === "night" && (
+		<>
+			<path fill="#ffe8af" d="M230 9A32 32 0 1 0 268 50A33 33 0 0 1 230 9Z"/>
+			{[17,36,68,94,135,158,177,202,269,280,305,332].map((x,i)=>(
+				<path transform={`translate(${x} ${(i*29)%63+6}) scale(${i%3===0 ? 1 : 0.45})`} fill="#fff1c7" d="M0-5L1-1L5 0L1 1L0 5L-1 1L-5 0L-1-1Z"/>
+			))}
+			<path fill="#d0ddff" d="M66 41L145 3L68 43Z"/>
+			<path fill="#7885be" d="M0 80L72 55L117 79L174 29L258 91L311 49L340 69V150H0Z"/>
+			<path fill="#c9d4ec" d="M137 62L174 29L216 60L189 50L187 58L170 45L165 53L158 51Z"/>
+			<path fill="#465b98" d="M0 60L147 100L259 66L340 75V150H0Z"/>
+			<path fill="#273762" d="M0 99L147 81L226 116L340 85V150H0Z"/>
+			<path fill="#111f42" d="M0 85L152 109L340 116V150H0Z"/>
+			{[15,41,68,155,173,266,282,316,332].map((x,i)=>(
+				<path fill="#18284d" transform={`translate(${x} ${i%2?56:70})`} d="M0 0L-10 28H-6L-15 51H-3V65H3V51H15L6 28H10Z"/>
+			))}
+			<path fill="#b16c63" d="M81 110V86L108 63L135 86V110Z"/>
+			<path fill="#ffa55d" d="M91 90H101V102H91ZM114 90H124V102H114Z"/>
+			<path fill="#ffedb5" d="M73 89L108 58L144 89H134L108 68L83 89Z"/>
+			<path fill="#3c5687" d="M0 115L82 109L177 129L286 117L340 128V150H0Z"/>
+		</>
+	)}
+	{scene === "meadow" && (
+		<>
+			<circle fill="#fce3a2" cx="110" cy="55" r="33"/>
+			<path fill="#fdfbe0" d="M0 49H56Q72 28 90 45Q110 42 119 51H0ZM229 35Q249 19 267 28Q294 1 315 28H340V35Z"/>
+			<path fill="#83b5a3" d="M0 84Q78 24 224 90L340 56V150H0Z"/>
+			<path fill="#69956d" d="M0 103Q178 92 340 50V150H0Z"/>
+			<path fill="#ffefd0" d="M205 99L211 51H231L237 99Z"/>
+			<path fill="#97594c" d="M204 51L221 34L238 51Z"/>
+			{[30,120,210,300].map(angle=><path transform={`rotate(${angle} 221 49)`} d="M221 49V8H213V36H219V49Z" fill="#3f5955"/>)}
+			<circle cx="221" cy="49" r="4" fill="#edbf68"/>
+			<path fill="#b4c671" d="M0 84Q167 85 340 124V150H0Z"/>
+			<path fill="#497f63" d="M0 96Q99 105 340 143V150H0Z"/>
+			{Array.from({length: 29}, (_,i)=><circle cx={i*11} cy={99+(i*13)%50} r={i%3+1} fill={i%2?"#fff7d7":"#fed275"}/>)}
+		</>
+	)}
+	{scene !== "night" && (
+		<path d="M144 27q6-1 10 5q3-7 9-8M166 14q4 0 7 4q2-5 7-5M125 41q4 0 7 4q2-5 7-5" stroke="#345266" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+	)}
+</svg>

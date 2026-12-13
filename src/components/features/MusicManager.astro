@@ -331,10 +331,7 @@ const managerConfigStr = JSON.stringify({
 
         if (autoPlay) {
             ensureAnalyser();
-            audio.play().then(function () {
-                state.isPlaying = true;
-                emit('fm:play-state', { isPlaying: true });
-            }).catch(function (e) {
+            audio.play().catch(function (e) {
                 console.warn('Autoplay blocked:', e);
             });
         } else {
@@ -347,9 +344,9 @@ const managerConfigStr = JSON.stringify({
     function togglePlay() {
         if (audio.paused) {
             ensureAnalyser();
-            audio.play().then(function () {
-                state.isPlaying = true;
-                emit('fm:play-state', { isPlaying: true });
+            audio.play().catch(function (error) {
+                if (error.name === 'AbortError') return;
+                emit('fm:error', { message: config.i18n.error });
             });
         } else {
             audio.pause();
@@ -459,14 +456,29 @@ const managerConfigStr = JSON.stringify({
         playNext(true);
     });
 
+    // 锁屏控制、系统中断和恢复也要同步各处的播放按钮。
+    audio.addEventListener('playing', function () {
+        if (audio.paused || state.isPlaying) return;
+        state.isPlaying = true;
+        emit('fm:play-state', { isPlaying: true });
+    });
+
+    audio.addEventListener('pause', function () {
+        if (!audio.paused || !state.isPlaying) return;
+        state.isPlaying = false;
+        emit('fm:play-state', { isPlaying: false });
+    });
+
     audio.addEventListener('error', function () {
         state.error = 'Audio playback error';
         emit('fm:error', { message: state.error });
     });
 
     // ── Init (idempotent) ────────────────────────────────────
-    async function init() {
-        if (state.initialized || state.initializing) return;
+    async function init(retryEmpty) {
+        if (state.initializing) return;
+        if (state.initialized && (!retryEmpty || state.playlist.length)) return;
+        state.initialized = false;
         state.initializing = true;
 
         try {

@@ -1,5 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
+import Key from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 /**
  * 移动端底部悬浮 Dock — 仅 ≤768px 显示
  * 5 栏位单浮岛：首页、搜索、菜单（凸出）、主题、返回
@@ -7,37 +9,37 @@ import { Icon } from "astro-icon/components";
  */
 ---
 
-<div class="mobile-dock" id="mobile-dock">
-	<button class="mobile-dock__btn" id="mobile-dock-home-btn" aria-label="首页" type="button">
+<nav aria-label={i18n(Key.menuNavigation)} class="mobile-dock" id="mobile-dock">
+	<a class="mobile-dock__btn" id="mobile-dock-home-btn" href="/">
 		<span class="mobile-dock__icon"><Icon name="material-symbols:home-outline-rounded" is:inline /></span>
-		<span class="mobile-dock__label">首页</span>
-	</button>
+		<span class="mobile-dock__label">{i18n(Key.dockHome)}</span>
+	</a>
 
-	<button class="mobile-dock__btn" id="mobile-dock-search-btn" aria-label="搜索" type="button">
+	<button class="mobile-dock__btn" id="mobile-dock-search-btn" aria-label={i18n(Key.search)} type="button">
 		<span class="mobile-dock__icon"><Icon name="material-symbols:search-rounded" is:inline /></span>
-		<span class="mobile-dock__label">搜索</span>
+		<span class="mobile-dock__label">{i18n(Key.search)}</span>
 	</button>
 
-	<button class="mobile-dock__btn mobile-dock__btn--center" id="mobile-dock-menu-btn" aria-label="菜单" type="button">
+	<button class="mobile-dock__btn mobile-dock__btn--center" id="mobile-dock-menu-btn" aria-label={i18n(Key.dockMenu)} aria-haspopup="dialog" aria-controls="menu-sheet" aria-expanded="false" type="button">
 		<span class="mobile-dock__icon">
 			<Icon name="material-symbols:menu-rounded" is:inline class="mobile-dock-menu-icon-collapsed" />
 			<Icon name="material-symbols:close-rounded" is:inline class="mobile-dock-menu-icon-open" style="display:none" />
 		</span>
 	</button>
 
-	<button class="mobile-dock__btn" id="mobile-dock-theme-btn" aria-label="主题切换" type="button">
+	<button class="mobile-dock__btn" id="mobile-dock-theme-btn" aria-label={i18n(Key.dockTheme)} type="button">
 		<span class="mobile-dock__icon">
 			<Icon name="material-symbols:wb-sunny-outline-rounded" is:inline class="mobile-dock-theme-icon-light" />
-			<Icon name="material-symbols:dark-mode-outline-rounded" is:inline class="mobile-dock-theme-icon-dark" style="display:none" />
+			<Icon name="material-symbols:dark-mode-outline-rounded" is:inline class="mobile-dock-theme-icon-dark" />
 		</span>
-		<span class="mobile-dock__label">主题</span>
+		<span class="mobile-dock__label">{i18n(Key.theme)}</span>
 	</button>
 
-	<button class="mobile-dock__btn" id="mobile-dock-back-btn" aria-label="返回" type="button">
+	<button class="mobile-dock__btn" id="mobile-dock-back-btn" aria-label={i18n(Key.dockBack)} type="button">
 		<span class="mobile-dock__icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="mobile-dock__svg-icon"><path fill="currentColor" d="M11.994 4c1.059 0 1.924.818 2 1.856l.006.15v1.988a2.005 2.005 0 0 1-1.856 2L12 10H3.484l1.91 1.82a.52.52 0 0 1 0 .77a.616.616 0 0 1-.829 0l-2.05-1.95a1.55 1.55 0 0 1 0-2.31l2.05-1.95a.617.617 0 0 1 .83 0a.52.52 0 0 1 0 .77L3.45 9H12c.514-.003.935-.39.993-.888L13 7.994V6.006c0-.516-.388-.941-.888-1L11.994 5H9.5a.5.5 0 0 1-.09-.992L9.5 4z" /></svg></span>
-		<span class="mobile-dock__label">返回</span>
+		<span class="mobile-dock__label">{i18n(Key.dockBack)}</span>
 	</button>
-</div>
+</nav>
 
 <script is:inline data-swup-ignore-script>
 (function() {
@@ -63,11 +65,89 @@ import { Icon } from "astro-icon/components";
 
 	window.addEventListener("scroll", onScroll, { passive: true });
 
+	// 与底栏同生命周期，复用跨页播放器，不新建音频或另拉一份歌单。
+	function bindMusic() {
+		var button = document.getElementById("mobile-dock-music-btn");
+		var player = window.__fireflyMusic;
+		if (!button || !player) return;
+		var feedback = document.getElementById("menu-music-feedback");
+		var queued = false;
+		var requested = false;
+		var feedbackTimer;
+
+		function syncMusic() {
+			var state = player.getState();
+			var label = queued ? button.dataset.loading :
+				state.isPlaying ? button.dataset.pause : button.dataset.play;
+			button.dataset.playing = String(state.isPlaying);
+			button.setAttribute("aria-busy", String(queued));
+			// 播放器初始化和失败通知可能紧邻到达，避免覆盖失败提示。
+			if (queued) feedback.textContent = button.dataset.loading;
+			else if (feedback.textContent === button.dataset.loading) feedback.textContent = "";
+			button.setAttribute("aria-label", label + (state.track ? " · " + state.track.name : ""));
+			button.title = button.getAttribute("aria-label");
+		}
+
+		function reportFailure() {
+			queued = false;
+			requested = false;
+			syncMusic();
+			clearTimeout(feedbackTimer);
+			feedback.textContent = button.dataset.failure;
+			feedbackTimer = setTimeout(() => { feedback.textContent = ""; }, 2600);
+		}
+
+		button.addEventListener("click", () => {
+			clearTimeout(feedbackTimer);
+			feedback.textContent = "";
+			var state = player.getState();
+			if (!state.initialized || !state.track) {
+				queued = !queued;
+				syncMusic();
+				if (queued) player.init(true);
+			} else {
+				requested = !state.isPlaying;
+				player.togglePlay();
+			}
+		});
+		window.addEventListener("fm:init", () => {
+			// 初始化事件先于首曲装载，等播放器设置完音源再兑现点按。
+			queueMicrotask(() => {
+				if (!queued) return syncMusic();
+				queued = false;
+				var state = player.getState();
+				if (!state.track) return reportFailure();
+				syncMusic();
+				if (!state.isPlaying) {
+					requested = true;
+					player.togglePlay();
+				}
+			});
+		});
+		window.addEventListener("fm:track", syncMusic);
+		window.addEventListener("fm:play-state", () => {
+			requested = false;
+			syncMusic();
+		});
+		window.addEventListener("fm:error", () => {
+			if (queued || requested) reportFailure();
+		});
+		syncMusic();
+	}
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", bindMusic, { once: true });
+	} else {
+		bindMusic();
+	}
+
 	document.getElementById("mobile-dock-home-btn")?.addEventListener("click", function(e) {
+		if (!document.getElementById("home-mobile")) return;
 		e.stopPropagation();
-		var isHome = window.location.pathname === "/" || window.location.pathname === "";
-		if (!isHome) window.location.href = "/";
+		e.preventDefault();
+		window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 	});
+
+	document.getElementById("mobile-dock-back-btn")?.addEventListener("click", () => window.history.back());
 
 	document.getElementById("mobile-dock-search-btn")?.addEventListener("click", function(e) {
 		e.stopPropagation();
@@ -85,154 +165,120 @@ import { Icon } from "astro-icon/components";
 	function setMenuOpenState(open) {
 		if (menuCollapsedIcon) menuCollapsedIcon.style.display = open ? "none" : "";
 		if (menuOpenIcon) menuOpenIcon.style.display = open ? "" : "none";
+		menuBtn?.setAttribute("aria-expanded", String(open));
 		isOverlayOpen = open;
 	}
 
-	function getMenuSheetElements() {
-		return {
-			sheet: document.getElementById("menu-sheet"),
-			overlay: document.getElementById("menu-sheet-overlay"),
-			close: document.getElementById("menu-sheet-close"),
-		};
-	}
+	// 菜单排在 Dock 之后，等两个组件都挂载再绑定。二者都在 Swup 容器外。
+	function bindMenuSheet() {
+		var sheet = document.getElementById("menu-sheet");
+		if (!sheet || !menuBtn) return;
+		var clock = document.getElementById("menu-sheet-clock");
+		var clockTimer;
+		var dayFormat = new Intl.DateTimeFormat("zh-CN", { weekday: "short" });
 
-	function openMenuSheet() {
-		var els = getMenuSheetElements();
-		els.sheet?.classList.add("is-open");
-		els.overlay?.classList.add("is-open");
-		els.overlay?.setAttribute("aria-hidden", "false");
-		setMenuOpenState(true);
-	}
-
-	function closeMenuSheet() {
-		var els = getMenuSheetElements();
-		if (els.sheet) {
-			els.sheet.classList.remove("is-open");
-			els.sheet.style.maxHeight = "";
+		function syncClock() {
+			clearTimeout(clockTimer);
+			if (!sheet.open) return;
+			var now = new Date();
+			var hour = now.getHours();
+			sheet.dataset.sky = hour >= 6 && hour < 18 ? "day" : "night";
+			clock.dateTime = now.toISOString();
+			clock.textContent = (now.getMonth() + 1) + "/" + now.getDate() + "  " +
+				dayFormat.format(now) + "  " + now.toTimeString().slice(0, 5);
+			clockTimer = setTimeout(syncClock, 60000 - now.getTime() % 60000);
 		}
-		els.overlay?.classList.remove("is-open");
-		els.overlay?.setAttribute("aria-hidden", "true");
-		setMenuOpenState(false);
-	}
 
-	document.addEventListener("mobile-menu-sheet:close", closeMenuSheet);
+		var BACKDROP_ORDER = ["neutral", "warm", "glass", "classic"];
+		var BACKDROP_LABELS = { neutral: "素白", warm: "暖纸", glass: "毛玻璃", classic: "黑白" };
+		var menuBackdropBtn = document.getElementById("menu-sheet-backdrop");
+		var menuBackdropValue = document.getElementById("menu-sheet-backdrop-value");
 
-	menuBtn?.addEventListener("click", function(e) {
-		e.stopPropagation();
-		var els = getMenuSheetElements();
-		if (els.sheet?.classList.contains("is-open")) {
-			closeMenuSheet();
-		} else {
-			openMenuSheet();
+		function updateBackdropRow() {
+			var current = document.documentElement.getAttribute("data-backdrop") || "neutral";
+			var idx = BACKDROP_ORDER.indexOf(current);
+			var next = BACKDROP_ORDER[(idx + 1) % BACKDROP_ORDER.length] || "neutral";
+			if (menuBackdropValue) menuBackdropValue.textContent = BACKDROP_LABELS[current] || "素白";
+			menuBackdropBtn?.setAttribute(
+				"aria-label",
+				"背景风格：" + (BACKDROP_LABELS[current] || "素白") + "，点击切换为" + (BACKDROP_LABELS[next] || "素白"),
+			);
 		}
-	});
 
-	function bindMenuSheetCloseEvents() {
-		var els = getMenuSheetElements();
-		if (!els.sheet) return;
-		els.close?.addEventListener("click", function(e) {
+		menuBackdropBtn?.addEventListener("click", function(e) {
 			e.stopPropagation();
-			closeMenuSheet();
+			var current = document.documentElement.getAttribute("data-backdrop") || "neutral";
+			var idx = BACKDROP_ORDER.indexOf(current);
+			var next = BACKDROP_ORDER[(idx + 1) % BACKDROP_ORDER.length] || "neutral";
+			try {
+				localStorage.setItem("backdropStyle", next);
+			} catch (_) {}
+			document.documentElement.setAttribute("data-backdrop", next);
+			// 桌面端导航栏工具面板里有同款滑块，派发事件让它的选中态跟着走
+			window.dispatchEvent(new CustomEvent("backdrop-change", { detail: next }));
+			updateBackdropRow();
 		});
-		els.overlay?.addEventListener("click", function() {
-			closeMenuSheet();
+
+		function closeMenuSheet() {
+			if (sheet.open) sheet.close();
+		}
+
+
+		menuBtn.addEventListener("click", function() {
+			if (sheet.open) return;
+			var path = window.location.pathname.replace(/\/?$/, "/");
+			sheet.querySelectorAll("nav a[href]").forEach(function(link) {
+				if (path === link.pathname) link.setAttribute("aria-current", "page");
+				else if (link.pathname !== "/" && path.startsWith(link.pathname)) link.setAttribute("aria-current", "location");
+				else link.removeAttribute("aria-current");
+			});
+			updateBackdropRow();
+			setMenuOpenState(true);
+			sheet.showModal();
+			sheet.scrollTop = 0;
+			syncClock();
+		});
+		sheet.addEventListener("close", function() {
+			if (sheet.open) return;
+			clearTimeout(clockTimer);
+			setMenuOpenState(false);
+		});
+		sheet.addEventListener("click", function(e) {
+			// 原生 dialog 的遮罩点击会落在 dialog 本身，内部空白不关闭。
+			if (e.target === sheet) {
+				var rect = sheet.getBoundingClientRect();
+				if (e.clientX < rect.left || e.clientX > rect.right ||
+					e.clientY < rect.top || e.clientY > rect.bottom) closeMenuSheet();
+			} else if (e.target.closest("#menu-sheet-close, a[href]")) {
+				closeMenuSheet();
+			}
+		});
+		document.addEventListener("mobile-menu-sheet:close", closeMenuSheet);
+		document.addEventListener("swup:content:replaced", closeMenuSheet);
+		document.addEventListener("astro:page-load", closeMenuSheet);
+		window.matchMedia("(min-width: 769px)").addEventListener("change", function(e) {
+			if (e.matches) closeMenuSheet();
 		});
 	}
 
 	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", bindMenuSheetCloseEvents);
+		document.addEventListener("DOMContentLoaded", bindMenuSheet, { once: true });
 	} else {
-		bindMenuSheetCloseEvents();
+		bindMenuSheet();
 	}
-
-	document.addEventListener("keydown", function(e) {
-		if (e.key === "Escape") {
-			var els = getMenuSheetElements();
-			if (els.sheet?.classList.contains("is-open")) {
-				closeMenuSheet();
-			}
-		}
-	});
-
-	var dockThemeBtn = document.getElementById("mobile-dock-theme-btn");
-	var dockThemeLightIcon = dockThemeBtn?.querySelector(".mobile-dock-theme-icon-light");
-	var dockThemeDarkIcon = dockThemeBtn?.querySelector(".mobile-dock-theme-icon-dark");
-
-	function toggleTheme() {
-		var isDark = document.documentElement.classList.contains("dark");
-		var next = isDark ? "light" : "dark";
-		localStorage.setItem("theme", next);
-		if (next === "dark") {
-			document.documentElement.classList.add("dark");
-		} else {
-			document.documentElement.classList.remove("dark");
-		}
-		updateAllThemeIcons();
-	}
-
-	function updateAllThemeIcons() {
-		var isDark = document.documentElement.classList.contains("dark");
-		if (dockThemeLightIcon) dockThemeLightIcon.style.display = isDark ? "none" : "";
-		if (dockThemeDarkIcon) dockThemeDarkIcon.style.display = isDark ? "" : "none";
-	}
-
-	dockThemeBtn?.addEventListener("click", function(e) {
-		e.stopPropagation();
-		toggleTheme();
-	});
-
-	updateAllThemeIcons();
-	window.addEventListener("theme-change", updateAllThemeIcons);
-
-	// ===== 背景风格（warm 暖纸 / glass 毛玻璃 / classic 黑白 三态轮换）=====
-	// 移动底栏只有 5 个位（6 个会挤爆 375px 屏），所以入口放在菜单抽屉里，
-	// 就是 MobileMenuSheet 底部那一行「背景风格」。这里负责它的点击与文案。
-	// 状态与 UnifiedDock 的同名按钮共用 localStorage.backdropStyle + <html data-backdrop>。
-	var BACKDROP_ORDER = ["neutral", "warm", "glass", "classic"];
-	var BACKDROP_LABELS = { neutral: "素白", warm: "暖纸", glass: "毛玻璃", classic: "黑白" };
-	var menuBackdropBtn = document.getElementById("menu-sheet-backdrop");
-	var menuBackdropValue = document.getElementById("menu-sheet-backdrop-value");
-
-	function updateBackdropRow() {
-		var current = document.documentElement.getAttribute("data-backdrop") || "warm";
-		var idx = BACKDROP_ORDER.indexOf(current);
-		var next = BACKDROP_ORDER[(idx + 1) % BACKDROP_ORDER.length] || "warm";
-		if (menuBackdropValue) menuBackdropValue.textContent = BACKDROP_LABELS[current] || "暖纸";
-		menuBackdropBtn?.setAttribute(
-			"aria-label",
-			"背景风格：" + (BACKDROP_LABELS[current] || "暖纸") + "，点击切换为" + (BACKDROP_LABELS[next] || "暖纸"),
-		);
-	}
-
-	menuBackdropBtn?.addEventListener("click", function(e) {
-		e.stopPropagation();
-		var current = document.documentElement.getAttribute("data-backdrop") || "warm";
-		var idx = BACKDROP_ORDER.indexOf(current);
-		var next = BACKDROP_ORDER[(idx + 1) % BACKDROP_ORDER.length] || "warm";
-		try {
-			localStorage.setItem("backdropStyle", next);
-		} catch (_) {}
-		document.documentElement.setAttribute("data-backdrop", next);
-		// 桌面端导航栏工具面板里有同款滑块，派发事件让它的选中态跟着走
-		window.dispatchEvent(new CustomEvent("backdrop-change", { detail: next }));
-		updateBackdropRow();
-	});
-
-	updateBackdropRow();
-
-	document.getElementById("mobile-dock-back-btn")?.addEventListener("click", function(e) {
-		e.stopPropagation();
-		window.history.back();
-	});
 
 	document.addEventListener("astro:page-load", function() {
-		closeMenuSheet();
 		lastScrollY = window.scrollY;
 		dockEl.classList.remove("is-hidden");
 	});
-
-	document.addEventListener("swup:content:replaced", function() {
-		closeMenuSheet();
-	});
 })();
+</script>
+
+<script>
+	import { setTheme } from "@/utils/setting-utils";
+
+	document.getElementById("mobile-dock-theme-btn")?.addEventListener("click", () => {
+		setTheme(document.documentElement.classList.contains("dark") ? "light" : "dark");
+		window.dispatchEvent(new CustomEvent("theme-change"));
+	});
 </script>

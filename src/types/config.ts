@@ -496,7 +496,23 @@ export type HeroDialogueConfig = {
 	/** 气泡台词，按顺序弹出（参考站版式） */
 	lines?: string[];
 	/** 手机端独立台词；未配置时沿用桌面气泡台词 */
-	mobileLines?: string[];
+	mobileLines?: Array<
+		| string
+		| {
+				text: string;
+				hat?: boolean;
+				mood:
+					| "smile"
+					| "smirk"
+					| "curious"
+					| "happy"
+					| "sing"
+					| "wink"
+					| "shock"
+					| "closed"
+					| "hush";
+		  }
+	>;
 };
 
 export type HeroMosaicInitialTile = {

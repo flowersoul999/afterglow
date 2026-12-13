@@ -2,8 +2,10 @@
 import { Picture } from "astro:assets";
 import * as path from "node:path";
 import Icon from "@components/common/Icon.astro";
-import HomeWelcomeToast from "@components/features/HomeWelcomeToast.astro";
 import PixelDay from "@components/features/PixelDay.astro";
+import HomeBookScene from "@components/layout/HomeBookScene.astro";
+import HomeMita from "@components/layout/HomeMita.astro";
+import HomePixelSky from "@components/layout/HomePixelSky.astro";
 import type { ImageMetadata } from "astro";
 import { homeConfig, siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
@@ -20,7 +22,7 @@ import {
 } from "@/utils/home-data-layer.js";
 import { getGuidePostSets } from "@/utils/home-guide-grid.js";
 import { getFallbackFormat, getImageFormats } from "@/utils/image-utils";
-import { getPostUrlBySlug } from "@/utils/url-utils";
+import { getPostUrlBySlug, url } from "@/utils/url-utils";
 
 const posts = await getSortedPosts();
 const categories = await getCategoryList();
@@ -31,7 +33,15 @@ const totalWords = posts.reduce(
 );
 const avgWords = posts.length > 0 ? Math.round(totalWords / posts.length) : 0;
 const { pinned: pinnedPosts, recent: recentPosts } = getGuidePostSets(posts, 4);
-const timelinePosts = recentPosts.slice(0, 6);
+const shelfBooks = recentPosts.map((post, index) => ({
+	number: String(index + 1).padStart(2, "0"),
+	title: post.data.title,
+	category: post.data.category,
+	href: getPostUrlBySlug(post.id),
+	date: post.data.published,
+	words: countReadableCharacters(post.body || ""),
+	scene: ["bay", "sunset", "night", "meadow"][index],
+}));
 const displayName = homeConfig.displayName || homeConfig.name;
 
 const avatarFiles = import.meta.glob<ImageMetadata>(
@@ -57,16 +67,16 @@ const avatarOffImg =
 	avatarOffValue !== avatarOnValue ? await resolveAvatar(avatarOffValue) : null;
 const workHours = homeConfig.workHours ?? { start: 9, end: 18 };
 
-// 手机端优先用 mobileLines，未配置则回退 lines；speakers.host 出名牌、
-// typingSpeed / autoDelay 出打字节奏，关掉 enabled 就整块不渲染
+// 手机端逐句台词，优先使用 mobileLines。
 const heroDialogue = homeConfig.hero.dialogue;
-const dialogueLines =
+const rawDialogue =
 	heroDialogue?.enabled === false
 		? []
 		: (heroDialogue?.mobileLines ?? heroDialogue?.lines ?? []);
+const dialogueLines = rawDialogue.map((line) =>
+	typeof line === "string" ? { text: line, mood: "smile", hat: false } : line,
+);
 const hasDialogue = dialogueLines.length > 0;
-const dialogueSpeaker =
-	heroDialogue?.speakers?.host || homeConfig.displayName || homeConfig.name;
 const dialogueTypingSpeed = heroDialogue?.typingSpeed ?? 45;
 const dialogueAutoDelay = heroDialogue?.autoDelay ?? 1600;
 
@@ -90,6 +100,8 @@ const statsShareId = umamiConfig?.shareId ?? "";
 <div
 	class="home-mobile"
 	id="home-mobile"
+	data-sky-style="mist"
+	data-sky-storage="homeMobileSky"
 	data-greetings={JSON.stringify(homeConfig.mobileGreetings)}
 	data-stats-base-url={statsBaseUrl}
 	data-stats-share-id={statsShareId}
@@ -97,6 +109,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 	{/* 第一层：个人信息区 */}
 	<section class="home-mobile-hero">
 		<div class="home-mobile-hero__main">
+			<HomePixelSky />
 			<div
 				class="home-mobile-hero__avatar-wrap"
 				data-mobile-avatar
@@ -116,8 +129,6 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					data-label-expand={i18n(I18nKey.dialogueExpand)}
 					data-avatar-toggle={hasDialogue ? "" : undefined}
 				>
-					{/* 旋转的彩色描边环：上班粉紫、休息时降饱和（CSS 按 data-work-status 换色） */}
-					<span class="home-mobile-hero__avatar-ring" aria-hidden="true"></span>
 					<span class="home-mobile-hero__avatar-frame">
 						{avatarOnImg ? (
 							<Picture
@@ -170,15 +181,53 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					</span>
 				</span>
 			</div>
-			<p class="home-mobile-hero__name" aria-label={displayName}>
-				{
-					displayName.split("").map((char) => (
-						<span class="home-mobile-hero__name-mask" aria-hidden="true">
-							<span class="home-mobile-hero__name-char">{char}</span>
-						</span>
-					))
-				}
-			</p>
+			<button
+				type="button"
+				class="home-mobile-hero__name"
+				data-flight
+				data-name={displayName}
+				aria-label={displayName + "，" + i18n(I18nKey.homeFlight)}
+			>
+				<svg viewBox="0 0 260 62" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+					{/* 海平面、日月与两只海鸟 */}
+					<g stroke="var(--hero-accent)" stroke-width="1.9">
+						<path class="home-sign-sun" d="M35 32A10 10 0 0 1 55 32Z" fill="#ffcd75" stroke="none"/>
+						<path class="home-sign-moon" d="M48 14A9 9 0 1 0 55 26Q43 26 48 14Z" fill="#f9c773" stroke="none"/>
+						<path d="M21 33q5 3 10 0t10 0t10 0t10 0t10 0M33 40q5 3 10 0t10 0t10 0" opacity=".72"/>
+						<path d="M56 20q4-1 7 3q1-5 6-6M69 12q3 0 5 2q1-3 4-4" stroke-width="1.65"/>
+					</g>
+					{displayName === "jojo" ? (
+						<g transform="translate(-1 1) rotate(-4 130 31)">
+							<path d="M91 49Q129 39 172 43Q176 44 174 47Q131 45 91 52Z" fill="#fbc567" opacity=".72"/>
+							<g stroke="currentColor" stroke-width="6.4">
+								<path d="M107 20C104 32 102 56 92 55C78 54 106 38 113 31"/>
+								<path d="M125 21C117 19 108 37 117 39C127 42 135 19 126 20C119 22 130 36 144 23"/>
+								<path d="M146 20C143 32 141 56 131 55C117 54 145 38 152 31"/>
+								<path d="M164 21C156 19 147 37 156 39C166 42 174 19 165 20C158 22 170 36 179 26"/>
+							</g>
+							<g fill="currentColor">
+								<circle cx="109" cy="10" r="4.1"/>
+								<circle cx="148" cy="10" r="4.1"/>
+							</g>
+						</g>
+					) : (
+						<text x="130" y="41" fill="currentColor" text-anchor="middle" font-size={Math.min(32, 92 / displayName.length)} font-weight="800">{displayName}</text>
+					)}
+					<path d="M181 38C204 46 213 21 202 22C188 23 202 49 221 30"
+						stroke="var(--hero-accent)" stroke-width="1.7" stroke-dasharray="2.5 4.4" opacity=".7"/>
+					<g transform="translate(230 21)">
+						<g>
+							<animateMotion begin="indefinite" dur="1.85s" rotate="auto"
+								path="M0 0C40 -22 5 -109 -57 -136C-132 -169 -229 -98 -212 -38C-196 13 -163 -29 -198 -36C-225 -41 -218 37 -109 37Q-34 37 0 0"/>
+							<g stroke="var(--hero-accent)" stroke-width="1.65">
+								<path d="M-16 -4L14 -11L3 13L-3 5L-10 9L-8 1Z" fill="#fcfbec"/>
+								<path d="M-8 1L14 -11L-3 5L-10 9Z" fill="#78bdcf"/>
+								<path d="M-3 5L3 13L14 -11Z" fill="#bbe4ed"/>
+							</g>
+						</g>
+					</g>
+				</svg>
+			</button>
 			<p class="home-mobile-hero__caption">{homeConfig.mobileGreetings[0]?.[0]}</p>
 			<p class="home-mobile-hero__bio">{homeConfig.mobileGreetings[0]?.[1]}</p>
 			{hasDialogue && (
@@ -187,113 +236,55 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					id="home-mobile-dialogue"
 					data-mobile-dialogue
 					data-open="true"
+					data-mood={dialogueLines[0].mood}
+					data-hat={dialogueLines[0].hat ? "" : undefined}
 					data-lines={JSON.stringify(dialogueLines)}
-					data-typing-speed={String(dialogueTypingSpeed)}
 					data-auto-delay={String(dialogueAutoDelay)}
+					data-typing-speed={String(dialogueTypingSpeed)}
 					data-copied-label={i18n(I18nKey.dialogueShareCopied)}
+					data-error-label={i18n(I18nKey.dialogueShareFailed)}
 					aria-label={i18n(I18nKey.characterDialogue)}
 				>
-					<HomeWelcomeToast placement="mobile" />
-					<span class="home-mobile-dialogue__tab">
-						{dialogueSpeaker}
-						<span class="home-mobile-dialogue__star" aria-hidden="true">✦</span>
-					</span>
-					<button type="button" class="home-mobile-dialogue__text" data-dialogue-action="next">
-						<span data-dialogue-text>{dialogueLines[0]}</span>
-					</button>
-					<div class="home-mobile-dialogue__tools">
-						<button
-							type="button"
-							class="home-mobile-dialogue__tool"
-							data-dialogue-action="share"
-							aria-label={i18n(I18nKey.dialogueShare)}
-							title={i18n(I18nKey.dialogueShare)}
-						>
-							<svg
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-								focusable="false"
-							>
-								<path d="M9.6 14.4 14.4 9.6" />
-								<path d="M11.2 7.4 13 5.6a3.9 3.9 0 0 1 5.4 5.4l-1.8 1.8" />
-								<path d="M12.8 16.6 11 18.4a3.9 3.9 0 0 1-5.4-5.4l1.8-1.8" />
-							</svg>
-						</button>
-						<button
-							type="button"
-							class="home-mobile-dialogue__tool"
-							data-dialogue-action="auto"
-							aria-pressed="false"
-							aria-label={i18n(I18nKey.dialogueAutoPlay)}
-							title={i18n(I18nKey.dialogueAutoPlay)}
-						>
-							<svg
-								viewBox="0 0 24 24"
-								fill="currentColor"
-								class="home-mobile-dialogue__icon-play"
-								aria-hidden="true"
-								focusable="false"
-							>
-								<path d="M8.4 5.6a.6.6 0 0 1 .92-.51l9 6.4a.6.6 0 0 1 0 .99l-9 6.4a.6.6 0 0 1-.92-.5z" />
-							</svg>
-							<svg
-								viewBox="0 0 24 24"
-								fill="currentColor"
-								class="home-mobile-dialogue__icon-pause"
-								aria-hidden="true"
-								focusable="false"
-							>
-								<rect x="7.5" y="5.5" width="3.4" height="13" rx="1.2" />
-								<rect x="13.1" y="5.5" width="3.4" height="13" rx="1.2" />
-							</svg>
-						</button>
-						<button
-							type="button"
-							class="home-mobile-dialogue__tool"
-							data-dialogue-action="close"
-							aria-label={i18n(I18nKey.dialogueCollapse)}
-							title={i18n(I18nKey.dialogueCollapse)}
-						>
-							<svg
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								aria-hidden="true"
-								focusable="false"
-							>
-								<path d="M7 7l10 10M17 7 7 17" />
-							</svg>
-						</button>
+					<div class="home-mobile-dialogue__head">
+						<HomeMita />
+						<span role="status" data-dialogue-feedback></span>
+						<details class="home-mobile-picker home-mobile-dialogue__menu" data-dialogue-menu>
+							<summary aria-label={i18n(I18nKey.dialogueMore)} title={i18n(I18nKey.dialogueMore)}>
+								<Icon name="material-symbols:more-horiz-rounded" aria-hidden="true" />
+							</summary>
+							<div class="home-mobile-picker__options" role="group" aria-label={i18n(I18nKey.dialogueMore)}>
+								<button type="button" data-dialogue-action="auto" aria-pressed="false">
+									<span>
+										<Icon name="material-symbols:play-arrow-rounded" aria-hidden="true" />
+										{i18n(I18nKey.dialogueAutoPlay)}
+									</span>
+									<span>
+										<Icon name="material-symbols:pause-rounded" aria-hidden="true" />
+										{i18n(I18nKey.dialoguePause)}
+									</span>
+								</button>
+								<button type="button" data-dialogue-action="share">
+									<Icon name="material-symbols:share-outline-rounded" aria-hidden="true" />
+									{i18n(I18nKey.dialogueShare)}
+								</button>
+								<button type="button" data-dialogue-action="close">
+									<Icon name="material-symbols:keyboard-arrow-up-rounded" aria-hidden="true" />
+									{i18n(I18nKey.dialogueCollapse)}
+								</button>
+							</div>
+						</details>
 					</div>
 					<button
 						type="button"
-						class="home-mobile-dialogue__next"
+						class="home-mobile-dialogue__text"
 						data-dialogue-action="next"
-						aria-label={i18n(I18nKey.dialogueNext)}
+						aria-description={i18n(I18nKey.dialogueNext)}
 					>
-						<span data-dialogue-next-label>{i18n(I18nKey.dialogueNext)}</span>
-						<svg
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							aria-hidden="true"
-							focusable="false"
-						>
-							<path d="m8 5 10 7-10 7z" />
-						</svg>
+						<span data-dialogue-text>{dialogueLines[0].text}</span>
 					</button>
 				</aside>
 			)}
+
 		</div>
 		<PixelDay id="home-pixel-day" compact />
 		<div class="home-mobile-hero__foot">
@@ -385,75 +376,85 @@ const statsShareId = umamiConfig?.shareId ?? "";
 
 	{/* 第二层：内容区 */}
 	<section class="home-mobile-content">
-		<header class="home-mobile-head" data-mobile-head>
-			<h2 class="home-mobile-head__row" data-head-row>
-				<span class="home-mobile-head__index">01</span>
-				<span class="home-mobile-head__label">{i18n(I18nKey.pinnedPosts)}</span>
-			</h2>
-			<span class="home-mobile-head__en-mask">
-				<span class="home-mobile-head__en" data-head-en>
-					Featured
-				</span>
-			</span>
-			<span class="home-mobile-head__rule" data-head-rule />
-		</header>
-		{pinnedPosts.length > 0 ? (
-			<div class="home-mobile-deck" data-mobile-deck>
-				{pinnedPosts.map((post, index) => (
-					<article
-						class="home-mobile-deck__card"
-						data-deck-card=""
-						style={`--deck-index: ${index}`}
-					>
-						<div class="home-mobile-deck__card-inner">
-							<span class="home-mobile-deck__meta">
-								{post.data.category || i18n(I18nKey.uncategorized)} ·{" "}
-								{formatDateI18n(post.data.published)}
-							</span>
-							<a class="home-mobile-deck__link" href={getPostUrlBySlug(post.id)}>
-								{post.data.title}
-							</a>
-							{post.data.description && (
-								<p class="home-mobile-deck__desc">{post.data.description}</p>
-							)}
-						</div>
-					</article>
-				))}
-			</div>
-		) : (
-			<p class="home-mobile-empty">{i18n(I18nKey.noPinnedContent)}</p>
+		{pinnedPosts.length > 0 && (
+			<>
+				<header class="home-mobile-head" data-mobile-head>
+					<h2 class="home-mobile-head__row" data-head-row>
+						<span class="home-mobile-head__index">01</span>
+						<span class="home-mobile-head__label">{i18n(I18nKey.pinnedPosts)}</span>
+					</h2>
+					<span class="home-mobile-head__en-mask">
+						<span class="home-mobile-head__en" data-head-en>
+							Featured
+						</span>
+					</span>
+					<span class="home-mobile-head__rule" data-head-rule />
+				</header>
+				<div class="home-mobile-deck" data-mobile-deck>
+					{pinnedPosts.map((post, index) => (
+						<article
+							class="home-mobile-deck__card"
+							data-deck-card=""
+							style={`--deck-index: ${index}`}
+						>
+							<div class="home-mobile-deck__card-inner">
+								<span class="home-mobile-deck__meta">
+									{post.data.category || i18n(I18nKey.uncategorized)} ·{" "}
+									{formatDateI18n(post.data.published)}
+								</span>
+								<a class="home-mobile-deck__link" href={getPostUrlBySlug(post.id)}>
+									{post.data.title}
+								</a>
+								{post.data.description && (
+									<p class="home-mobile-deck__desc">{post.data.description}</p>
+								)}
+							</div>
+						</article>
+					))}
+				</div>
+			</>
 		)}
 
-		<header class="home-mobile-head" data-mobile-head>
-			<h2 class="home-mobile-head__row" data-head-row>
-				<span class="home-mobile-head__index">02</span>
-				<span class="home-mobile-head__label">{i18n(I18nKey.latestUpdates)}</span>
+		<header class="home-mobile-library">
+			<h2>
+				<Icon name="material-symbols:menu-book-rounded" aria-hidden="true" />
+				{i18n(I18nKey.latestUpdates)}
 			</h2>
-			<span class="home-mobile-head__en-mask">
-				<span class="home-mobile-head__en" data-head-en>
-					Latest
-				</span>
-			</span>
-			<span class="home-mobile-head__rule" data-head-rule />
+			<a href={url("/archive/")}>
+				{i18n(I18nKey.archiveStatsTotalPosts)}
+				<Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" />
+			</a>
 		</header>
-		{timelinePosts.length > 0 ? (
-			<div class="home-mobile-timeline">
-				{timelinePosts.map((post) => (
-					<article class="home-mobile-timeline__item">
-						<a
-							class="home-mobile-timeline__title"
-							href={getPostUrlBySlug(post.id)}
-						>
-							{post.data.title}
+		{shelfBooks.length > 0 ? (
+			<div class="home-shelf">
+				<div class="home-shelf__rail" role="group" aria-label={i18n(I18nKey.latestUpdates)}>
+					{shelfBooks.map((book) => (
+						<a class="home-cover" data-scene={book.scene} href={book.href}>
+							<span class="home-cover__ribbon" aria-hidden="true">{book.number}</span>
+							<span class="home-cover__meta">
+								<time datetime={book.date.toISOString()}>{formatDateI18n(book.date)}</time>
+								{book.words > 0 && <span> · {book.words.toLocaleString("zh-CN")} {i18n(I18nKey.wordCount)}</span>}
+								{book.category && book.category !== i18n(I18nKey.uncategorized) && <span> · {book.category}</span>}
+							</span>
+							<h3>{book.title}</h3>
+							<HomeBookScene scene={book.scene} />
+							<span class="home-cover__open" aria-hidden="true">
+								<Icon name="material-symbols:arrow-forward-rounded" />
+							</span>
 						</a>
-						<span class="home-mobile-timeline__category">
-							{post.data.category || i18n(I18nKey.uncategorized)}
-						</span>
-						<span class="home-mobile-timeline__date">
-							{formatDateI18n(post.data.published)}
-						</span>
-					</article>
-				))}
+					))}
+				</div>
+				{shelfBooks.length > 1 && (
+					<div class="home-shelf__others">
+						{shelfBooks.map((book, index) => (
+							<a class="home-spine" href={book.href} data-scene={book.scene} hidden={index === 0}>
+								<span aria-hidden="true">{book.number}</span>
+								<span>{book.title}</span>
+								<Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" />
+							</a>
+						))}
+					</div>
+				)}
 			</div>
 		) : (
 			<p class="home-mobile-empty">{i18n(I18nKey.noPosts)}</p>
@@ -464,20 +465,29 @@ const statsShareId = umamiConfig?.shareId ?? "";
 <script is:inline>
 	// 预绘阶段标记入场动画，避免内容闪现；reduced-motion / 桌面端不标记
 	(() => {
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		if (!window.matchMedia("(max-width: 768px)").matches) return;
 		const root = document.currentScript?.previousElementSibling;
-		if (root?.id === "home-mobile") root.classList.add("is-anim");
+		if (root?.id !== "home-mobile") return;
+		const hour = new Date().getHours();
+		root.dataset.sky = hour >= 6 && hour < 18 ? "day" : "night";
+		// 首次绘制前恢复风景，避免先闪过默认海湾。
+		try {
+			const saved = localStorage.getItem(root.dataset.skyStorage);
+			if (saved && Array.from(root.querySelectorAll("[data-sky-option]")).some(el => el.dataset.skyOption === saved)) {
+				root.dataset.skyStyle = saved;
+			}
+		} catch { /* 存储不可用时继续展示默认风景 */ }
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		if (window.matchMedia("(max-width: 768px)").matches) root.classList.add("is-anim");
 	})();
 </script>
 
 <script>
+	import type { HomeConfig } from "@/types/config";
 	import { createCache } from "@/utils/cache-utils";
 	import { formatCompactNumber } from "@/utils/home-data-layer.js";
 	import { bindHomeLayer } from "@/utils/home-lifecycle";
 	import { initHomeMobileAvatarStatus } from "@/utils/home-mobile-avatar";
 	import { initHomeMobileDialogue } from "@/utils/home-mobile-dialogue";
-	import type { HomeConfig } from "@/types/config";
 
 	type Cleanup = () => void;
 	type ShareData = { websiteId: string; token: string };
@@ -490,6 +500,71 @@ const statsShareId = umamiConfig?.shareId ?? "";
 		mobileGeneration += 1;
 		cleanups.reverse().forEach((cleanup) => cleanup());
 		cleanups = [];
+	}
+
+	function initPickers(root: HTMLElement) {
+		const controller = new AbortController();
+		const { signal } = controller;
+		const pickers = root.querySelectorAll<HTMLDetailsElement>(".home-mobile-picker");
+		for (const picker of pickers) {
+			const close = () => {
+				if (!picker.open) return;
+				picker.open = false;
+				picker.querySelector("summary")?.focus({ preventScroll: true });
+			};
+			picker.addEventListener("click", (event) => {
+				if ((event.target as Element).closest("button")) close();
+			}, { signal });
+			picker.addEventListener("keydown", (event) => {
+				if (event.key === "Escape") close();
+			}, { signal });
+			picker.addEventListener("focusout", (event) => {
+				if (event.relatedTarget && !picker.contains(event.relatedTarget as Node)) {
+					picker.open = false;
+				}
+			}, { signal });
+		}
+		document.addEventListener("pointerdown", (event) => {
+			for (const picker of pickers) {
+				if (picker.open && !picker.contains(event.target as Node)) picker.open = false;
+			}
+		}, { signal });
+		cleanups.push(() => {
+			controller.abort();
+			for (const picker of pickers) picker.open = false;
+		});
+
+		// 风景菜单单独处理选择和记忆，对话动作交给对话控制器。
+
+		const picker = root.querySelector<HTMLDetailsElement>("[data-sky-picker]");
+		const key = root.dataset.skyStorage;
+		if (!picker || !key) return;
+		const options = Array.from(
+			picker.querySelectorAll<HTMLButtonElement>("[data-sky-option]"),
+		);
+		const apply = (value: string | null | undefined) => {
+			const selected = options.find((option) => option.dataset.skyOption === value) ?? options[0];
+			root.dataset.skyStyle = selected.dataset.skyOption;
+			for (const option of options) {
+				option.setAttribute("aria-pressed", String(option === selected));
+			}
+		};
+
+		// Swup 换入页面或重新进入手机断点时也要恢复选择。
+		let current = root.dataset.skyStyle;
+		try {
+			current = localStorage.getItem(key) ?? current;
+		} catch { /* 禁用本地存储时沿用本页的选择 */ }
+		apply(current);
+
+		for (const option of options) {
+			option.addEventListener("click", () => {
+				apply(option.dataset.skyOption);
+				try {
+					localStorage.setItem(key, root.dataset.skyStyle ?? "mist");
+				} catch { /* 仍可在当前页面切换 */ }
+			}, { signal });
+		}
 	}
 
 	function initVisitStats(root: HTMLElement) {
@@ -613,6 +688,25 @@ const statsShareId = umamiConfig?.shareId ?? "";
 			close();
 			popup.getAnimations().forEach((animation) => animation.cancel());
 		});
+	}
+
+
+	function initShelf(root: HTMLElement) {
+		const rail = root.querySelector<HTMLElement>(".home-shelf__rail");
+		const spines = root.querySelectorAll<HTMLAnchorElement>(".home-spine");
+		if (!rail || !spines.length) return;
+
+		// 封面露出过半才换目录，横滑过程中书脊仍能直接打开文章。
+		const observer = new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting || entry.intersectionRatio < 0.55) continue;
+				for (const spine of spines) {
+					spine.hidden = spine.href === (entry.target as HTMLAnchorElement).href;
+				}
+			}
+		}, { root: rail, threshold: 0.55 });
+		rail.querySelectorAll(".home-cover").forEach((book) => observer.observe(book));
+		cleanups.push(() => observer.disconnect());
 	}
 
 	function initDeck(root: HTMLElement) {
@@ -785,7 +879,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 		});
 	}
 
-	/** 入场动效：开场遮罩 + 依次分层进场；滚动分区标题/卡片/时间线 reveal + 轻视差 */
+	/** 入场动效：首屏依次进场，置顶区标题与卡片滚动显示。 */
 	async function initEntrance(root: HTMLElement, generation: number): Promise<void> {
 		let revertEntrance: Cleanup | undefined;
 		try {
@@ -804,7 +898,6 @@ const statsShareId = umamiConfig?.shareId ?? "";
 			cleanups.push(revertEntrance);
 			ctx.add(() => {
 				// CSS 预隐藏的百分比位移在 computed 中会解析为 px，先归一到 GSAP 的百分比状态
-				gsap.set(q(".home-mobile-hero__name-char"), { yPercent: 120, y: 0 });
 				gsap.set(q(".home-mobile-head__en"), { yPercent: 110, y: 0, skewY: 4 });
 
 				// —— 入场：依次从上往下分层进场 ——
@@ -820,15 +913,10 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					{ y: 0, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(2)" },
 					0.42,
 				)
-				.to(
-					q(".home-mobile-hero__name-char"),
-					{ yPercent: 0, duration: 1.05, ease: "power4.out", stagger: 0.05 },
-					0.2,
-				)
 				.fromTo(
 					q(".home-mobile-hero__name"),
-					{ scaleX: 1.05 },
-					{ scaleX: 1, duration: 0.9, ease: "expo.out" },
+					{ y: 7, opacity: 0 },
+					{ y: 0, opacity: 1, duration: 0.9, ease: "expo.out" },
 					0.25,
 				)
 				.to(
@@ -843,7 +931,10 @@ const statsShareId = umamiConfig?.shareId ?? "";
 				)
 				.to(
 					q(".home-mobile-dialogue"),
-					{ y: 0, scale: 1, opacity: 1, duration: 1.05, ease: "expo.out" },
+					{
+						y: 0, scale: 1, opacity: 1, duration: 1.05, ease: "expo.out",
+						onStart: () => root.classList.add("is-dialogue-ready"),
+					},
 					0.78,
 				)
 				.to(
@@ -914,25 +1005,12 @@ const statsShareId = umamiConfig?.shareId ?? "";
 						},
 					});
 				}
-
-				// —— 时间线：条目从左侧依次滑入 ——
-				const timeline = root.querySelector(".home-mobile-timeline");
-				if (timeline) {
-					gsap.to(q(".home-mobile-timeline__item"), {
-						x: 0,
-						opacity: 1,
-						duration: 0.85,
-						ease: "power3.out",
-						stagger: 0.07,
-						scrollTrigger: { trigger: timeline, start: "top 85%", once: true },
-					});
-				}
 			});
 		} catch {
 			if (generation !== mobileGeneration || !root.isConnected) return;
 			// GSAP 加载或初始化失败时撤销半成品并解除隐藏，不影响下一次挂载。
 			revertEntrance?.();
-			root.classList.remove("is-anim");
+			root.classList.remove("is-anim", "is-dialogue-ready");
 		}
 	}
 
@@ -982,7 +1060,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 		if (!root) return;
 		const generation = mobileGeneration;
 		cleanups.push(() => {
-			root.classList.remove("is-anim");
+			root.classList.remove("is-anim", "is-dialogue-ready");
 			root.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
 		});
 		const reduceMotion = window.matchMedia(
@@ -990,9 +1068,31 @@ const statsShareId = umamiConfig?.shareId ?? "";
 		).matches;
 		root.classList.toggle("is-anim", !reduceMotion);
 		initGreeting(root);
+		const signature = root.querySelector<HTMLButtonElement>("[data-flight]");
+		const flight = signature?.querySelector<SVGAnimateMotionElement>("animateMotion");
+		if (signature && flight) {
+			const controller = new AbortController();
+			signature.disabled = reduceMotion;
+			const label = signature.getAttribute("aria-label") ?? "";
+			if (reduceMotion) signature.setAttribute("aria-label", signature.dataset.name ?? "");
+			let launched = false;
+			if (!reduceMotion) {
+				signature.addEventListener("click", () => {
+					flight.beginElement();
+					launched = true;
+				}, { signal: controller.signal });
+			}
+			cleanups.push(() => {
+				controller.abort();
+				signature.setAttribute("aria-label", label);
+				if (launched) flight.endElement();
+			});
+		}
+		initPickers(root);
 		initVisitStats(root);
 		initStatPopups(root);
 		initDeck(root);
+		initShelf(root);
 		cleanups.push(initHomeMobileAvatarStatus(root));
 		cleanups.push(initHomeMobileDialogue(root));
 		// 只等待模块加载与动画登记，不等待入场时间轴或滚动动画播放结束。

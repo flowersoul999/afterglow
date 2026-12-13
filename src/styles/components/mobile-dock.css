@@ -15,7 +15,7 @@
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 0.75rem;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
     z-index: 70;
     display: flex;
     align-items: flex-end;
@@ -46,7 +46,7 @@
     width: 3rem;
     height: 3.25rem;
     border-radius: var(--radius-large);
-    color: #000000;
+    color: rgb(0 0 0);
     background: transparent;
     border: none;
     cursor: pointer;
@@ -55,7 +55,7 @@
   }
 
   :root.dark .mobile-dock__btn {
-    color: #ffffff;
+    color: rgb(255 255 255);
   }
 
   .mobile-dock__icon {
@@ -78,11 +78,11 @@
   }
 
   .mobile-dock__btn.is-active {
-    color: #000000;
+    color: rgb(0 0 0);
   }
 
   :root.dark .mobile-dock__btn.is-active {
-    color: #ffffff;
+    color: rgb(255 255 255);
   }
 
   .mobile-dock__btn:active {
@@ -95,16 +95,16 @@
     height: 5rem;
     margin: -1.5rem 0.375rem -0.5rem;
     border-radius: var(--radius-full);
-    background: #000000;
-    color: #ffffff;
+    background: rgb(0 0 0);
+    color: rgb(255 255 255);
     border: none;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, color 0.2s;
   }
 
   :root.dark .mobile-dock__btn--center {
-    background: #ffffff;
-    color: #000000;
+    background: rgb(255 255 255);
+    color: rgb(0 0 0);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
   }
 
@@ -117,16 +117,36 @@
   }
 
   .mobile-dock__btn--center.is-active {
-    color: #ffffff;
+    color: rgb(255 255 255);
   }
 
   :root.dark .mobile-dock__btn--center.is-active {
-    color: #000000;
+    color: rgb(0 0 0);
+  }
+
+  :root.dark .mobile-dock-theme-icon-light,
+  :root:not(.dark) .mobile-dock-theme-icon-dark {
+    display: none;
+  }
+
+  .mobile-dock__btn:focus-visible {
+    outline: 2px solid var(--deep-text);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 350px) {
+    .mobile-dock { gap: 2px; padding-inline: 6px; }
+    .mobile-dock__btn { min-width: 44px; }
+    .mobile-dock__btn--center { flex: 0 0 5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-dock, .mobile-dock__btn { transition: none; }
   }
 
   /* ── 滚动隐藏状态 ── */
   .mobile-dock.is-hidden {
-    transform: translateX(-50%) translateY(120%);
+    transform: translateX(-50%) translateY(calc(135% + env(safe-area-inset-bottom)));
     opacity: 0;
     pointer-events: none;
   }

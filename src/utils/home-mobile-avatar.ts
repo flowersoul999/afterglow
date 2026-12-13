@@ -1,10 +1,8 @@
 /**
  * 移动端首页头像的「上班状态」。
  *
- * 参考站的头像挂了一枚「上班中」小胶囊，会随时间变化。这里沿用同一套语义：
- * 落在 `homeConfig.workHours` 区间内显示上班态（粉色描边环 + 呼吸圆点），
- * 之外显示休息态（环与字都降饱和）—— 落在不同状态时还能顺带换头像，
- * 只要 `avatarOnWork` / `avatarOffWork` 指向两张不同的图（相同时只渲染一张）。
+ * 海湾与菜单都在 6 点和 18 点切换昼夜。状态胶囊独立跟随
+ * `homeConfig.workHours`，可选的上下班头像也跟随这组时段。
  *
  * 状态只依赖本机时间，不请求任何接口：每分钟对一次，切回前台时补一次，
  * 跨过上下班边界不用刷新页面。
@@ -24,6 +22,7 @@ export function initHomeMobileAvatarStatus(root: HTMLElement): () => void {
 
 	const sync = () => {
 		const hour = new Date().getHours();
+		root.dataset.sky = hour >= 6 && hour < 18 ? "day" : "night";
 		const isOnWork =
 			start <= end ? hour >= start && hour < end : hour >= start || hour < end;
 		const status = isOnWork ? "on" : "off";
