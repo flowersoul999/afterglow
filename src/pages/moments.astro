@@ -336,6 +336,13 @@ const filterIndex = allMoments.map((m) => {
       const { signal } = controller;
       const find = selector => root.querySelector(selector);
       const panel = find("[data-moments-filter]");
+      // 高于视口的侧栏先随页面滚动，露出最后一行后再吸附。
+      const controls = find(".wx-controls");
+      const sizeObserver = new ResizeObserver(([entry]) => {
+        controls.style.setProperty("--wx-controls-height", entry.contentRect.height + "px");
+      });
+      sizeObserver.observe(controls);
+      signal.addEventListener("abort", () => sizeObserver.disconnect(), { once: true });
       const search = find("[data-moments-search]");
       const bar = find("[data-moments-filter-bar]");
       const sentinel = find("#load-more-sentinel");
