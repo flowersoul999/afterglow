@@ -26,8 +26,8 @@
    ============================================ */
 
 .home-mobile-hero {
-	--hero-gutter: clamp(1rem, 4.5vw, 1.5rem);
-	--hero-width: 28rem;
+	--hero-gutter: clamp(1.75rem, 7.5vw, 2.5rem);
+	--hero-width: 26rem;
 	--sky-glow: #ffdea5;
 	--sky-halo: #f9edd4;
 	--hero-accent: #306c83;
