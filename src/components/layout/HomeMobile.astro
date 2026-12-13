@@ -33,9 +33,6 @@ const avgWords = posts.length > 0 ? Math.round(totalWords / posts.length) : 0;
 const { pinned: pinnedPosts, recent: recentPosts } = getGuidePostSets(posts, 4);
 const timelinePosts = recentPosts.slice(0, 6);
 const displayName = homeConfig.displayName || homeConfig.name;
-const bioText = Array.isArray(homeConfig.bio)
-	? homeConfig.bio[0] || ""
-	: homeConfig.bio || "";
 
 const avatarFiles = import.meta.glob<ImageMetadata>(
 	"../../**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
@@ -93,6 +90,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 <div
 	class="home-mobile"
 	id="home-mobile"
+	data-greetings={JSON.stringify(homeConfig.mobileGreetings)}
 	data-stats-base-url={statsBaseUrl}
 	data-stats-share-id={statsShareId}
 >
@@ -181,10 +179,8 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					))
 				}
 			</p>
-			{homeConfig.occupation && (
-				<p class="home-mobile-hero__occupation">{homeConfig.occupation}</p>
-			)}
-			{bioText && <p class="home-mobile-hero__bio">{bioText}</p>}
+			<p class="home-mobile-hero__caption">{homeConfig.mobileGreetings[0]?.[0]}</p>
+			<p class="home-mobile-hero__bio">{homeConfig.mobileGreetings[0]?.[1]}</p>
 			{hasDialogue && (
 				<aside
 					class="home-mobile-dialogue"
@@ -481,6 +477,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 	import { bindHomeLayer } from "@/utils/home-lifecycle";
 	import { initHomeMobileAvatarStatus } from "@/utils/home-mobile-avatar";
 	import { initHomeMobileDialogue } from "@/utils/home-mobile-dialogue";
+	import type { HomeConfig } from "@/types/config";
 
 	type Cleanup = () => void;
 	type ShareData = { websiteId: string; token: string };
@@ -835,7 +832,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					0.25,
 				)
 				.to(
-					q(".home-mobile-hero__occupation"),
+					q(".home-mobile-hero__caption"),
 					{ y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
 					0.55,
 				)
@@ -939,6 +936,46 @@ const statsShareId = umamiConfig?.shareId ?? "";
 		}
 	}
 
+	// 每个首页实例只抽一次，切换断点或减少动态设置时沿用当前短句。
+	let greetingHistory: number[] = [];
+	function initGreeting(root: HTMLElement) {
+		const caption = root.querySelector(".home-mobile-hero__caption");
+		const bio = root.querySelector(".home-mobile-hero__bio");
+		if (!caption || !bio || !root.dataset.greetings) return;
+		const lines: HomeConfig["mobileGreetings"] = JSON.parse(root.dataset.greetings);
+		if (!lines.length) return;
+		const storageKey = "homeMobileGreetingHistory";
+
+		const pickPair = () => {
+			try {
+				const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
+				if (Array.isArray(saved)) greetingHistory = saved.filter(Number.isInteger);
+			} catch { /* 禁用会话存储时仅保留当前页面的记录 */ }
+			const all = lines.map((_, index) => index);
+			let choices = all.filter(index => !greetingHistory.includes(index));
+			if (!choices.length) {
+				// 新一轮的第一组也避免和上轮最后一组相同。
+				choices = all.filter(index => index !== greetingHistory.at(-1));
+				greetingHistory = [];
+			}
+			const index = choices[Math.floor(Math.random() * choices.length)] ?? 0;
+			greetingHistory.push(index);
+			try {
+				sessionStorage.setItem(storageKey, JSON.stringify(greetingHistory));
+			} catch { /* 不影响本次显示 */ }
+			root.dataset.greetingIndex = String(index);
+			caption.textContent = lines[index][0];
+			bio.textContent = lines[index][1];
+		};
+
+		if (root.dataset.greetingIndex === undefined) pickPair();
+		const controller = new AbortController();
+		window.addEventListener("pageshow", (event) => {
+			if (event.persisted) pickPair();
+		}, { signal: controller.signal });
+		cleanups.push(() => controller.abort());
+	}
+
 	async function initHomeMobile(): Promise<void> {
 		cleanupHomeMobile();
 		const root = document.getElementById("home-mobile");
@@ -952,6 +989,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 			"(prefers-reduced-motion: reduce)",
 		).matches;
 		root.classList.toggle("is-anim", !reduceMotion);
+		initGreeting(root);
 		initVisitStats(root);
 		initStatPopups(root);
 		initDeck(root);

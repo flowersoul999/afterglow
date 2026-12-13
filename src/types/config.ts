@@ -581,6 +581,8 @@ export type HomeConfig = {
 	nameBadge?: string;
 	occupation?: string;
 	bio?: string | string[];
+	/** 手机首页昵称下的两行短句，始终成对展示。 */
+	mobileGreetings: [string, string][];
 	hero: {
 		/** 参考站视觉：飘浮照片拼图布局 */
 		mosaic?: HeroMosaicConfig;

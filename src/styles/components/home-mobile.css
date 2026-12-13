@@ -181,21 +181,22 @@
 	line-height: 1.2;
 }
 
-.home-mobile-hero__occupation {
-	margin-top: 0.75rem;
-	max-width: 20rem;
-	font-size: 0.875rem;
+.home-mobile-hero__caption {
+	margin-top: 0.2rem;
+	font-size: 0.95rem;
+	font-weight: 550;
 	line-height: 1.6;
-	color: var(--content-meta);
+	color: var(--deep-text);
 }
 
 .home-mobile-hero__bio {
-	margin-top: 1rem;
+	margin-top: 0.38rem;
 	max-width: 21rem;
-	font-size: 0.75rem;
+	font-size: 0.875rem;
 	line-height: 1.7;
 	color: var(--content-meta);
-	opacity: 0.9;
+	letter-spacing: 0.035em;
+	text-wrap: balance;
 }
 
 /* —— 缎带对话框：柔粉名牌、可点击正文、底部工具栏 —— */
@@ -796,7 +797,7 @@
 	transform: translateY(28px) scale(0.96);
 }
 
-.home-mobile.is-anim .home-mobile-hero__occupation,
+.home-mobile.is-anim .home-mobile-hero__caption,
 .home-mobile.is-anim .home-mobile-hero__bio {
 	opacity: 0;
 	transform: translateY(26px);
@@ -861,7 +862,7 @@
 			.home-mobile-hero__name-char,
 			.home-mobile-hero__avatar,
 			.home-mobile-hero__avatar-status,
-			.home-mobile-hero__occupation,
+			.home-mobile-hero__caption,
 			.home-mobile-hero__bio,
 			.home-mobile-dialogue,
 			.home-mobile-stats-wrap,
