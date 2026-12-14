@@ -818,4 +818,6 @@ export const zh_CN: Translation = {
 	[Key.cabinRecent]: "最近打开",
 	[Key.cabinBrowse]: "查看全部",
 	[Key.cabinPosts]: "文章目录",
+	[Key.islandDesk]: "后台",
+	[Key.islandLogin]: "登录",
 };

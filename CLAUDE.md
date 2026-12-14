@@ -1441,6 +1441,8 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 
 ## 20. 文档同步规范（强制）
 
+**灵动岛名片（2026-12-14）**：DynamicIsland.astro 中的个人名片使用 public/admin-cabin/profile-*.webp 两张小尺寸横幅，跟随站点主题。社交链接与 IslandAdminEntry 的账号操作各占一行，权限仍由原登录状态控制。
+
 **像素小屋后台（2026-12-14）**：登录与工作台使用 public/admin-cabin/ 下的独立插画。工作台默认展示文章，浏览器通过 jojo-cabin-recent 仅记住最近打开的 8 个文章路径。目录缩略图为装饰，列表不额外请求正文。草稿复用原待提交队列，状态与统计仍走专用面板。
 
 **首页黑屏排障（2026-12-14）**：构建资源迁至 `/_astro/r1/`，避开旧路径的零字节响应。`pnpm build` 在生成搜索索引前运行 `scripts/check-assets.mjs` 检查脚本和样式。发布后还需核对公开域名实际响应大小和浏览器首屏，状态码 200 也可能返回空内容。

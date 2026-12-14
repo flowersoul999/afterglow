@@ -512,45 +512,52 @@
 	align-content: start;
 }
 .di-profile-card {
+	--profile-paper: #fff6e5;
+	--profile-ink: #292139;
+	--profile-muted: #775e4d;
+	--profile-stroke: #e6d1ae;
+	--profile-tile: #fffcf5;
 	position: relative;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 0;
-	padding: 0 10px 18px;
-	border-radius: 14px;
-	background: var(--di-hover);
 	min-width: 0;
-	/* 用 min-content 而不是 0：卡片不能被压到比内容还矮，
-	   否则控制器量不到溢出量，展开高度就没法按内容自适应。 */
 	min-height: min-content;
+	padding: 0 8px 9px;
 	overflow: hidden;
+	background: var(--profile-paper);
+	border: 1px solid var(--profile-stroke);
+	border-radius: 14px;
 }
-/* 照片墙：铺满名片上半部，头像叠在下沿居中 */
+:root.dark .di-profile-card {
+	--profile-paper: #212237;
+	--profile-ink: #fff0d6;
+	--profile-muted: #d7c3ae;
+	--profile-stroke: #47445d;
+	--profile-tile: #303149;
+}
 .di-profile-card__banner {
-	position: relative;
-	width: calc(100% + 20px);
-	height: 72px;
-	min-height: 56px;
-	margin: 0 -10px;
-	overflow: hidden;
-	flex: 0 1 auto;
+	width: calc(100% + 16px);
+	height: 68px;
+	flex: none;
+	background: url("/admin-cabin/profile-morning.webp") center / cover;
 }
-.di-profile-card__banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.di-profile-card__banner-fallback { filter: blur(8px) brightness(0.7); transform: scale(1.2); }
+:root.dark .di-profile-card__banner {
+	background-image: url("/admin-cabin/profile-evening.webp");
+}
 .di-profile__avatar {
 	position: relative;
 	z-index: 1;
 	flex: 0 0 auto;
-	width: 60px;
-	height: 60px;
-	margin-top: -30px;
+	width: 54px;
+	height: 54px;
+	margin-top: -27px;
 	border-radius: 50%;
 	overflow: hidden;
 	display: grid;
 	place-items: center;
 	background: color-mix(in oklab, var(--di-accent) 30%, var(--di-surface-solid));
-	box-shadow: 0 0 0 3px var(--di-hover);
+	box-shadow: 0 0 0 3px var(--profile-paper);
 	font-size: 20px;
 	font-weight: 700;
 	text-decoration: none;
@@ -579,87 +586,82 @@
 	align-items: center;
 	gap: 3px;
 	min-width: 0;
-	margin-top: 8px;
+	margin-top: 5px;
 	text-align: center;
 }
 .di-profile__name {
-	font-size: 15px;
+	font-size: 17px;
+	line-height: 1.2;
 	font-weight: 700;
-	color: var(--di-text);
+	color: var(--profile-ink);
 	text-decoration: none;
 	letter-spacing: 0.02em;
 }
 .di-profile__name:hover { color: var(--di-accent); }
-.di-profile__occupation { font-size: 10.5px; line-height: 1.4; color: var(--di-text-dim); }
-.di-profile__socials { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: auto; padding-top: 14px; flex: 0 0 auto; }
-.di-profile__social {
-	display: inline-grid;
-	place-items: center;
-	color: var(--di-text);
-	opacity: 0.75;
-	transition: opacity 0.18s ease, transform 0.18s ease;
+.di-profile__occupation { font-size: 10.5px; line-height: 1.4; color: var(--profile-muted); }
+.di-profile__name::before, .di-profile__name::after {
+	content: "";
+	display: inline-block;
+	width: 9px;
+	height: 9px;
+	margin: 0 8px 2px;
+	background: url("/admin-cabin/star.webp") center / contain no-repeat;
 }
-.di-profile__social:hover { opacity: 1; transform: translateY(-2px); }
-.di-profile__social svg { width: 17px; height: 17px; }
-
-/* 账号入口（IslandAdminEntry）：和社交图标同一行、同一尺寸。
-   2026-11-26 起登录对所有人开放，未登录用一点强调色，让人一眼能找到。
-   三种形态共用同一个基类：未登录 = 图标钮，访客已登录 = 头像钮，站长 = 三个图标钮。 */
-.di-profile__admin {
-	position: relative;
-	display: inline-grid;
-	place-items: center;
-	padding: 0;
-	border: none;
-	background: transparent;
-	color: var(--di-text);
-	opacity: 0.75;
-	cursor: pointer;
-	transition: opacity 0.18s ease, color 0.18s ease, transform 0.18s ease;
-}
-.di-profile__admin svg { width: 17px; height: 17px; }
-.di-profile__admin:hover:not(:disabled),
-.di-profile__admin:focus-visible {
-	opacity: 1;
-	color: var(--di-accent);
-	transform: translateY(-2px);
-	outline: none;
-}
-.di-profile__admin.is-login { color: var(--di-accent); opacity: 0.9; }
-.di-profile__admin:disabled { opacity: 0.4; cursor: default; }
-/* 已登录：右上角一颗「在线」绿点，与旧资料卡的后台钮保持一致 */
-.di-profile__admin-dot {
-	position: absolute;
-	top: -2px;
-	right: -3px;
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	background: oklch(0.65 0.17 150);
-	box-shadow: 0 0 0 1.5px var(--di-hover);
-}
-/* 普通访客已登录：整钮换成头像，尺寸仍卡在 17px，不破坏这一行的基线。
-   没有头像是常态（GitHub 邮件隐私、图片加载失败），用首字母兜底。 */
-.di-profile__admin.is-me { width: 17px; height: 17px; border-radius: 50%; overflow: hidden; opacity: 0.9; }
-.di-profile__admin-avatar {
-	display: block;
+.di-profile__socials, .di-profile__actions {
+	display: flex;
+	justify-content: center;
+	align-items: center;
 	width: 100%;
-	height: 100%;
+	gap: 5px;
+}
+.di-profile__socials { margin-top: auto; padding: 5px 0 6px; flex-wrap: wrap; }
+.di-profile__actions { border-top: 1px dashed var(--profile-stroke); padding-top: 7px; }
+.di-profile__social, .di-profile__admin {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	min-width: 28px;
+	height: 28px;
+	border-radius: 7px;
+	color: var(--profile-ink);
+	cursor: pointer;
+	transition: transform 160ms ease, background-color 160ms ease;
+}
+.di-profile__social { width: 30px; }
+.di-profile__social svg { width: 17px; height: 17px; }
+.di-profile__admin {
+	flex: 1 1 auto;
+	padding: 0 4px;
+	font-size: 11px;
+	font-weight: 700;
+	white-space: nowrap;
+	background: var(--profile-tile);
+	border: 1px solid var(--profile-stroke);
+}
+.di-profile__admin svg { width: 14px; height: 14px; flex: none; }
+.di-profile__admin.is-on, .di-profile__admin.is-login {
+	background: #ffc85c;
+	color: #302233;
+	border-color: #d89536;
+}
+.di-profile__admin:not(.is-me):last-child:not(:only-child) { flex: 0 0 28px; }
+.di-profile__admin:disabled { opacity: 0.55; cursor: default; }
+.di-profile__admin-avatar, .di-profile__admin-initial {
+	width: 18px;
+	height: 18px;
 	border-radius: 50%;
 	object-fit: cover;
+	background: var(--profile-paper);
 }
-.di-profile__admin-initial {
-	display: grid;
-	place-items: center;
-	width: 100%;
-	height: 100%;
-	border-radius: 50%;
-	background: color-mix(in oklab, var(--di-accent) 22%, transparent);
-	color: var(--di-accent);
-	font-size: 10px;
-	font-weight: 700;
-	line-height: 1;
-	text-transform: uppercase;
+.di-profile__visitor { max-width: 8em; overflow: hidden; text-overflow: ellipsis; }
+.di-profile__social:hover { background: var(--profile-stroke); }
+.di-profile__social:focus-visible, .di-profile__admin:focus-visible {
+	outline: 2px solid var(--profile-ink);
+	outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.di-profile__social:hover, .di-profile__admin:hover:not(:disabled) { transform: translateY(-2px); }
 }
 
 .di-profile__heat { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 0 0 auto; padding-bottom: 42px; }
@@ -894,7 +896,7 @@
 
 /* 贴左 / 右边：面板变成竖长条，个人信息改回原资料卡的单列排版
    （照片墙 → 头像 → 名字职业 → 社交 → 热力图）。
-   这一版去掉名片自身的底与内边距，让照片墙、文字、社交和热力图连成一体。 */
+   窄面板保留同一套昼夜配色，操作区限制宽度。 */
 .dynamic-island[data-edge="left"] .di-home__top,
 .dynamic-island[data-edge="right"] .di-home__top {
 	display: flex;
@@ -904,10 +906,10 @@
 .dynamic-island[data-edge="left"] .di-profile-card,
 .dynamic-island[data-edge="right"] .di-profile-card {
 	flex: 0 0 auto;
-	padding: 0;
-	border-radius: 0;
-	background: transparent;
-	overflow: visible;
+	padding: 0 0 10px;
+}
+.dynamic-island:is([data-edge="left"], [data-edge="right"]) .di-profile__actions {
+	width: min(240px, 92%);
 }
 .dynamic-island[data-edge="left"] .di-profile-card__banner,
 .dynamic-island[data-edge="right"] .di-profile-card__banner {
@@ -923,7 +925,7 @@
 	height: 72px;
 	margin-top: -36px;
 	font-size: 24px;
-	box-shadow: 0 0 0 4px var(--di-surface-solid);
+	box-shadow: 0 0 0 4px var(--profile-paper);
 }
 .dynamic-island[data-edge="left"] .di-profile__identity,
 .dynamic-island[data-edge="right"] .di-profile__identity { margin-top: 10px; }

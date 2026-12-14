@@ -11,11 +11,13 @@
  * 「是不是站长」由 Worker 判定（GitHub 返回的 login 与 OWNER_LOGIN 比对），
  * 前端只读 `$editor.isEditor`，不自己猜。
  *
- * 样式走 `.di-profile__admin`（见 dynamic-island.css），和旁边的 GitHub / B 站 /
- * 邮箱图标排成一行。手机端由 EditorMobileMenuEntry 接管，不走这里。
+ * 样式走 `.di-profile__admin`（见 dynamic-island.css），独立放在社交链接下方，
+ * 手机端由 EditorMobileMenuEntry 接管，不走这里。
  */
 import { LayoutGrid, LogIn, LogOut, Plus } from "lucide-svelte";
 import { onMount } from "svelte";
+import Key from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 import { editor } from "@/utils/editor/editor-store";
 import { editorUi } from "@/utils/editor/editor-ui";
 
@@ -51,7 +53,7 @@ const label = $derived(
 		data-di-tooltip-label="打开后台"
 	>
 		<LayoutGrid size={17} aria-hidden="true" />
-		<i class="di-profile__admin-dot" aria-hidden="true"></i>
+		<span>{i18n(Key.islandDesk)}</span>
 	</a>
 	<button
 		type="button"
@@ -61,7 +63,8 @@ const label = $derived(
 		data-di-tooltip-label="新建日记"
 		onclick={handleCreate}
 	>
-		<Plus size={17} aria-hidden="true" />
+		<Plus size={15} aria-hidden="true" />
+		<span>{i18n(Key.moments)}</span>
 	</button>
 	<button
 		type="button"
@@ -94,6 +97,8 @@ const label = $derived(
 		{:else}
 			<span class="di-profile__admin-initial">{label.slice(0, 1)}</span>
 		{/if}
+		<span class="di-profile__visitor">{label}</span>
+		<LogOut size={14} aria-hidden="true" />
 	</button>
 {:else}
 	<button
@@ -105,6 +110,7 @@ const label = $derived(
 		disabled={$editor.status === "checking"}
 		onclick={handleLogin}
 	>
-		<LogIn size={17} aria-hidden="true" />
+		<LogIn size={15} aria-hidden="true" />
+		<span>{i18n(Key.islandLogin)}</span>
 	</button>
 {/if}

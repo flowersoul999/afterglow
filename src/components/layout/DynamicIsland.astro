@@ -125,13 +125,6 @@ const displayName = homeConfig.displayName || homeConfig.name;
 const avatar = profileConfig.avatar
 	? url(profileConfig.avatar.replace(/^\//, ""))
 	: "";
-// 个人名片横幅：public 绝对路径 / 远程 URL 直接用；留空则回退为头像做背景
-const bannerRaw = "";
-const banner = bannerRaw.startsWith("http")
-	? bannerRaw
-	: bannerRaw
-		? url(bannerRaw)
-		: "";
 const aboutUrl = url("/about/");
 const socials = footerConfig.socialLinks ?? [];
 const sites = navBarConfig.personalSites ?? [];
@@ -491,9 +484,7 @@ const initialPageKind =
 						<div class="di-home__top">
 							<!-- 左侧：个人名片（照片墙 banner + 居中头像 + 名字职业 + 社交） -->
 							<div class="di-profile-card">
-								<div class="di-profile-card__banner" aria-hidden="true">
-									{banner ? <img src={banner} alt="" /> : <img src={avatar} alt="" class="di-profile-card__banner-fallback" />}
-								</div>
+								<div class="di-profile-card__banner" aria-hidden="true"></div>
 								<a class="di-profile__avatar" href={aboutUrl} aria-label={i18n(I18nKey.about)}>
 									{avatar ? <img src={avatar} alt="" /> : <span>{displayName.slice(0, 1)}</span>}
 									<!-- 悬停遮罩：头像本身就是关于页入口，与资料卡保持一致的反馈 -->
@@ -501,7 +492,7 @@ const initialPageKind =
 								</a>
 								<div class="di-profile__identity">
 									<a href={aboutUrl} class="di-profile__name">{displayName}</a>
-									{homeConfig.occupation && <span class="di-profile__occupation">{homeConfig.occupation}</span>}
+									{homeConfig.occupation && <span class="di-profile__occupation">{homeConfig.occupation.replace(/^\[|\]$/g, "").replace(" / ", " · ")}</span>}
 								</div>
 								<div class="di-profile__socials">
 									{socials.map((social) => {
@@ -520,8 +511,8 @@ const initialPageKind =
 											</a>
 										);
 									})}
-									<!-- 账号入口：与社交图标同形制（未登录=登录图标，访客=头像，站长=后台）。
-									     灵动岛面板替换掉旧资料卡后漏了这一枚，站长在页面上找不到进后台的地方。 -->
+								</div>
+								<div class="di-profile__actions">
 									<IslandAdminEntry client:load />
 								</div>
 							</div>

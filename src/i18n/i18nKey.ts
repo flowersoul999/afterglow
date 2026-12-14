@@ -803,6 +803,8 @@ enum I18nKey {
 	cabinRecent = "cabinRecent",
 	cabinBrowse = "cabinBrowse",
 	cabinPosts = "cabinPosts",
+	islandDesk = "islandDesk",
+	islandLogin = "islandLogin",
 }
 
 export default I18nKey;
