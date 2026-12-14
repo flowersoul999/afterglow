@@ -40,6 +40,7 @@ export default defineConfig({
 	site: siteConfig.site_url,
 
 	base: "/",
+	build: { assets: "_astro/r1" },
 	trailingSlash: "always",
 
 	// 图像优化配置
