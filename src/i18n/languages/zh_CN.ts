@@ -820,4 +820,7 @@ export const zh_CN: Translation = {
 	[Key.cabinPosts]: "文章目录",
 	[Key.islandDesk]: "后台",
 	[Key.islandLogin]: "登录",
+	[Key.loginWelcome]: "欢迎来做客",
+	[Key.loginEveryone]: "人人都能登录，留言时会显示头像和昵称。",
+	[Key.loginScope]: "GitHub 授权包含公开仓库读写权限",
 };

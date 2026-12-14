@@ -12,7 +12,9 @@
  * 2026-11-26 起对所有人开放：普通访客登录只为在留言板留个 GitHub 身份；
  * 「是不是站长」由 Worker 比对 GitHub 账号名后写进 session，前端只读结果。
  */
-import { Github, ShieldCheck, X } from "lucide-svelte";
+import { Github, X } from "lucide-svelte";
+import Key from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 import { editor } from "@/utils/editor/editor-store";
 import { editorUi } from "@/utils/editor/editor-ui";
 
@@ -49,6 +51,7 @@ async function startLogin(): Promise<void> {
 	bind:this={dialog}
 	class="privacy-modal editor-login"
 	aria-labelledby="editor-login-title"
+	aria-describedby="editor-login-desc editor-login-scope"
 	onclose={() => {
 		editorUi.closeLogin();
 		document.body.style.overflow = "";
@@ -68,56 +71,28 @@ async function startLogin(): Promise<void> {
 		}}
 	></div>
 
-	<div class="privacy-panel editor-login__panel">
-		<div class="privacy-header">
-			<h2 id="editor-login-title" class="privacy-title">GitHub 登录</h2>
-			<button class="privacy-close" type="button" onclick={close} aria-label="关闭">
-				<X size={20} aria-hidden="true" />
+	<div class="editor-login__panel">
+		<div class="editor-login__scene">
+			<button class="editor-login__close" type="button" onclick={close} aria-label="关闭">
+				<X size={18} aria-hidden="true" />
 			</button>
 		</div>
-
-		<div class="privacy-body editor-login__body">
-			<div class="editor-login__badge">
-				<Github size={22} aria-hidden="true" />
-			</div>
-
-			<p class="editor-login__desc">
-				{$editorUi.loginHint ||
-					"用 GitHub 登录后，留言会自动带上你的头像和昵称；如果你是站长，菜单里还会多出「内容管理」。"}
-			</p>
-
+		<div class="editor-login__body">
+			<h2 id="editor-login-title">{i18n(Key.loginWelcome)}</h2>
+			<p id="editor-login-desc">{$editorUi.loginHint || i18n(Key.loginEveryone)}</p>
 			<button
 				type="button"
-				class="editor-login__submit editor-login__submit--github"
+				class="editor-login__submit"
 				disabled={checking}
 				onclick={() => void startLogin()}
 			>
-				<Github size={17} aria-hidden="true" />
+				<Github size={19} aria-hidden="true" />
 				<span>{checking ? "正在前往 GitHub…" : "使用 GitHub 登录"}</span>
 			</button>
-
 			{#if $editor.error}
-				<p class="editor-login__error">{$editor.error}</p>
+				<p class="editor-login__error" role="alert">{$editor.error}</p>
 			{/if}
-
-			<ul class="editor-login__notes">
-				<li>
-					<ShieldCheck size={12} aria-hidden="true" />
-					<span>
-						站点只读你的公开资料（昵称、头像）用于显示；申请 <code
-							>public_repo</code
-						> 是为了站长能提交文章改动，写操作在后端只放行站长账号
-					</span>
-				</li>
-				<li>
-					<ShieldCheck size={12} aria-hidden="true" />
-					<span>碰不到你的私有仓库和邮箱；令牌存在 HttpOnly Cookie 里，页面脚本读不到</span>
-				</li>
-			</ul>
-
-			<p class="editor-login__fineprint">
-				登录完全自愿：不登录也能正常留言，只是要自己填一遍昵称。用不着了就在导航栏退出，随时可撤。
-			</p>
+			<p id="editor-login-scope">{i18n(Key.loginScope)}</p>
 		</div>
 	</div>
 </dialog>

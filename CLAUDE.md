@@ -1441,6 +1441,8 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 
 ## 20. 文档同步规范（强制）
 
+**访客登录弹窗（2026-12-14）**：EditorLoginModal 复用昼夜像素窗景，普通入口统一调用 editorUi.openLogin()，编辑入口可传场景提示。保留公开仓库读写授权说明。所有 GitHub 用户可登录，站长权限判定不变。
+
 **灵动岛名片（2026-12-14）**：DynamicIsland.astro 中的个人名片使用 public/admin-cabin/profile-*.webp 两张小尺寸横幅，跟随站点主题。社交链接与 IslandAdminEntry 的账号操作各占一行，权限仍由原登录状态控制。
 
 **像素小屋后台（2026-12-14）**：登录与工作台使用 public/admin-cabin/ 下的独立插画。工作台默认展示文章，浏览器通过 jojo-cabin-recent 仅记住最近打开的 8 个文章路径。目录缩略图为装饰，列表不额外请求正文。草稿复用原待提交队列，状态与统计仍走专用面板。

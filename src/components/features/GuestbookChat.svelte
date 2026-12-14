@@ -1072,7 +1072,7 @@ async function confirmDeleteMessage() {
 function handleLogin(): void {
 	if (loggingIn) return;
 	composerError = "";
-	editorUi.openLogin("用 GitHub 登录后，留言会自动带上你的头像和昵称");
+	editorUi.openLogin();
 }
 
 async function initializeGuestbook(returnedToken: string | null) {

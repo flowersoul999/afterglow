@@ -26,7 +26,7 @@ function closeMenu(): void {
 
 function handleLogin(): void {
 	closeMenu();
-	editorUi.openLogin("用 GitHub 登录后，留言会自动带上你的头像和昵称");
+	editorUi.openLogin();
 }
 
 function handleCreate(): void {

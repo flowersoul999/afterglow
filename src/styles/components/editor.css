@@ -297,111 +297,112 @@
  * 二、登录弹窗（复用 .privacy-modal 骨架）
  * ============================================ */
 .editor-login__panel {
-	width: min(26rem, calc(100vw - 2rem));
+	--login-paper: #fff5e2;
+	--login-ink: #23223a;
+	--login-muted: #746148;
+	--login-action: #20233e;
+	--login-label: #fff3d9;
+	width: min(23rem, 100%);
+	max-height: calc(100dvh - 2rem);
+	overflow: auto;
+	overscroll-behavior: contain;
+	background: var(--login-paper);
+	color: var(--login-ink);
+	border: 2px solid #212139;
+	border-radius: 18px;
+	box-shadow: 0 6px #17182c, 0 18px 55px rgb(17 17 39 / 30%);
 }
-
-.editor-login__body {
-	padding: 1.25rem 1.5rem 1.5rem;
+:root.dark .editor-login__panel {
+	--login-paper: #222338;
+	--login-ink: #fff0d5;
+	--login-muted: #d6c6ae;
+	--login-action: #ffca65;
+	--login-label: #272237;
+	border-color: #575675;
 }
-
-.editor-login__badge {
+.editor-login__scene {
+	position: relative;
+	height: clamp(70px, 20dvh, 142px);
+	background: url("/admin-cabin/profile-morning.webp") center 57% / cover;
+}
+:root.dark .editor-login__scene {
+	background-image: url("/admin-cabin/profile-evening.webp");
+}
+.editor-login__close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
 	display: grid;
 	place-items: center;
-	width: 2.75rem;
-	height: 2.75rem;
-	margin-bottom: 0.875rem;
-	border-radius: 0.875rem;
-	background: var(--btn-regular-bg-hover);
-	color: var(--btn-content);
+	width: 34px;
+	height: 34px;
+	border: 1px solid #292338;
+	border-radius: 9px;
+	background: var(--login-paper);
+	color: var(--login-ink);
+	cursor: pointer;
 }
-
-.editor-login__desc {
-	margin: 0 0 1.125rem;
-	font-size: 0.8125rem;
-	line-height: 1.65;
-	color: var(--content-meta);
+.editor-login__body {
+	padding: 20px clamp(14px, 5vw, 26px);
+	text-align: center;
 }
-
-.editor-login__error {
-	margin: 0.625rem 0 0;
-	font-size: 0.75rem;
+#editor-login-title {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 12px;
+	font-size: 22px;
+	line-height: 1.4;
+	font-weight: 800;
+}
+#editor-login-title::before,
+#editor-login-title::after {
+	content: "";
+	width: 18px;
+	height: 18px;
+	background: url("/admin-cabin/star.webp") center / contain no-repeat;
+}
+#editor-login-desc,
+#editor-login-scope {
+	margin-top: 6px;
+	font-size: 14px;
 	line-height: 1.6;
-	color: oklch(0.52 0.19 25);
+	color: var(--login-muted);
+	text-wrap: balance;
 }
-
+#editor-login-scope {
+	font-size: 12px;
+	margin-top: 14px;
+}
 .editor-login__submit {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	width: 100%;
-	gap: 0.45rem;
-	height: 2.625rem;
-	margin-top: 1rem;
-	border: 0;
-	border-radius: 0.75rem;
-	background: var(--primary);
-	color: var(--page-bg);
-	font-size: 0.8125rem;
-	font-weight: 600;
+	gap: 8px;
+	min-height: 46px;
+	margin-top: 18px;
+	border: 2px solid #15152a;
+	border-radius: 8px;
+	box-shadow: inset 0 2px rgb(255 248 211 / 20%), 0 3px #15152a;
+	background: var(--login-action);
+	color: var(--login-label);
+	font-size: 15px;
+	font-weight: 700;
 	cursor: pointer;
-	transition: opacity 0.18s ease;
 }
-
-/* GitHub 的授权页是黑底白字，按钮跟着反色 —— 用 deep-text 当底色，
-   明暗主题自动翻转，不必为暗色再写一份 */
-.editor-login__submit--github {
-	background: var(--deep-text);
-	color: var(--page-bg);
+.editor-login button:hover { filter: brightness(1.12); }
+.editor-login button:focus-visible { outline: 3px solid #cc7521; outline-offset: 3px; }
+.editor-login__submit:active { transform: translateY(2px); }
+.editor-login__submit:disabled { opacity: 0.6; cursor: wait; }
+.editor-login__error {
+	margin-top: 12px;
+	font-size: 13px;
+	color: #a13426;
 }
-
-.editor-login__submit:hover:not(:disabled) {
-	opacity: 0.88;
-}
-
-.editor-login__submit:disabled {
-	opacity: 0.45;
-	cursor: not-allowed;
-}
-
-/* 权限与隐私说明：不用折叠，三行小字本来就比「点开才知道」更有效 */
-.editor-login__notes {
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
-	margin: 1.125rem 0 0;
-	padding: 0;
-	list-style: none;
-}
-
-.editor-login__notes li {
-	display: flex;
-	align-items: flex-start;
-	gap: 0.4rem;
-	font-size: 0.6875rem;
-	line-height: 1.65;
-	color: var(--content-meta);
-}
-
-.editor-login__notes svg {
-	margin-top: 0.15rem;
-	flex-shrink: 0;
-	color: oklch(0.65 0.17 150);
-}
-
-.editor-login__notes code {
-	padding: 0.05rem 0.28rem;
-	border-radius: 0.25rem;
-	background: var(--inline-code-bg);
-	color: var(--inline-code-color);
-	font-size: 0.68rem;
-}
-
-.editor-login__fineprint {
-	margin: 1rem 0 0;
-	font-size: 0.6875rem;
-	line-height: 1.7;
-	color: var(--content-meta);
-	opacity: 0.8;
+:root.dark .editor-login__error { color: #ffaf91; }
+@media (prefers-reduced-motion: no-preference) {
+	.editor-login[open] .editor-login__panel { animation: privacySlideIn 200ms ease-out; }
 }
 
 /* ============================================
