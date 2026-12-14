@@ -59,7 +59,7 @@
 src/
 ├── assets/images/       # 头像、封面等构建时图片
 ├── components/          # 按功能域组织的组件（197 个 .astro / .svelte 文件）
-│   ├── admin/           # 站内后台 /admin：AdminApp 星轨工作台 / AdminUniverse 创作首页 / AdminList 内容列表 / AdminEditor 编辑器 / AdminBatchQueue 待提交队列 / AdminStatusBoard 私有状态面板 / AdminAnalyticsBoard 访问统计看板（Umami 聚合 + Cloudflare KV 匿名区县流水）/ AdminStarfield 星尘 / AdminMascot 看板娘 (10)
+│   ├── admin/           # 站内后台 /admin：AdminApp 像素小屋工作台 / AdminList 内容列表 / AdminEditor 编辑器 / AdminBatchQueue 待提交队列 / AdminStatusBoard 私有状态面板 / AdminAnalyticsBoard 访问统计看板（Umami 聚合 + Cloudflare KV 匿名区县流水）（旧版星轨组件已停用）
 │   ├── analytics/       # GA, Clarity, Umami (3)
 │   ├── comment/         # 评论系统：index + 5 种后端 + 2 个弹窗组件（Waline 树形回复 pid/rid/at + 表情 :item: 标记，昵称/邮箱必填） (9)
 │   ├── common/          # 跨域共享基础组件 (17)
@@ -1441,6 +1441,8 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 
 ## 20. 文档同步规范（强制）
 
+**像素小屋后台（2026-12-14）**：登录与工作台使用 public/admin-cabin/ 下的独立插画。工作台默认展示文章，浏览器通过 jojo-cabin-recent 仅记住最近打开的 8 个文章路径。目录缩略图为装饰，列表不额外请求正文。草稿复用原待提交队列，状态与统计仍走专用面板。
+
 **首页黑屏排障（2026-12-14）**：构建资源迁至 `/_astro/r1/`，避开旧路径的零字节响应。`pnpm build` 在生成搜索索引前运行 `scripts/check-assets.mjs` 检查脚本和样式。发布后还需核对公开域名实际响应大小和浏览器首屏，状态码 200 也可能返回空内容。
 
 **日记侧栏（2026-12-14）**：筛选列用可收缩网格，日期七等分。桌面端不设独立滚动区，按侧栏实测高度计算吸附位置，矮窗口可随页面滚到最后一个话题。切页断开尺寸观察器。
@@ -1666,10 +1668,10 @@ cloudflare-worker/index.js   # 单文件 Worker（唯一有服务端逻辑的地
 | `src/config/admin-collections.ts` | 后台的集合配置表：加一个集合只改这里（目录 / 字段 / 路径模板 / 正文图片区 `mediaInBody`） |
 | `src/components/editor/EditorMobileMenuEntry.svelte` | 手机菜单弹窗底部账号入口；三态（登录 / 访客身份 + 退出 / 站长三项）；打开登录/说说弹层前先发 `mobile-menu-sheet:close` 收起菜单 |
 | `src/components/editor/IslandAdminEntry.svelte` | 灵动岛个人信息面板里的账号入口；与社交图标同形制（未登录 `LogIn` 用强调色、访客显示 GitHub 头像、站长 `LayoutGrid` 带绿点 + 新建 + 退出），挂 `data-di-tooltip-label` 复用灵动岛浮层 |
-| `src/components/admin/` | AdminApp（星轨工作台、抽屉与状态）、AdminUniverse（星轨创作首页）、AdminList（完整列表）、AdminEditor（表单 + Markdown + 预览）、AdminBatchQueue（混合内容待提交抽屉）、AdminStatusBoard（我的状态：时间轴 + 上传 + 两日对比；`privateBoard` 集合时独占主区） |
+| `src/components/admin/` | AdminApp（像素小屋工作台、编辑弹窗与状态）、AdminList（完整列表）、AdminEditor（表单 + Markdown + 预览）、AdminBatchQueue（混合内容待提交抽屉）、AdminStatusBoard（我的状态：时间轴 + 上传 + 两日对比；`privateBoard` 集合时独占主区） |
 | `src/pages/admin.astro` | 后台路由；静态 shell 里**不含任何内容**，放一个空的 `#swup-container` 只为满足 Swup 初始化 |
 | `src/styles/components/editor.css` | 桌面资料卡入口、手机菜单入口、抽屉与登录弹窗样式，**只由 EditorRoot import 一次** |
-| `src/styles/pages/admin.css`、`admin-universe.css` | 后台主题令牌、原有表单样式与内容星轨布局；由 AdminApp import |
+| `src/styles/pages/admin.css`、`admin-cabin.css` | 后台主题令牌、表单样式与像素小屋布局；由 AdminApp import |
 | `cloudflare-worker/index.js` | 服务端全部逻辑：8 条路由（`/file` 按 GET/PUT/DELETE 分支）+ Cookie + AES-GCM 信封加密 + 路径护栏；`POST /api/github/batch` 用 Git Data API 把最多 30 条内容合成一个原子提交。**图片必须走 `PUT /api/github/blob`**：`/file` 走 `textToBase64`（UTF-8 重编码），二进制进去必然损坏，`/blob` 只收 base64 原串直接透传（上限 8MB） |
 
 ### 登录失效（401）的处理约定（2026-11-26，站长报障后定）
@@ -1783,7 +1785,7 @@ editor-store.bootstrap() → GET /api/auth/me → 前端只拿到「我是谁 + 
      加了后缀会在仓库里多出一份重复文件。校验层 `validateBatchItems()` 只认这两个值，其余归一到 `create`。
    - 改这块要同步两边：`cloudflare-worker/index.js`（服务端语义）与 `src/utils/editor/github-client.ts` 的 `BatchWriteItem`；
      旧的 Worker 收到 update 仍会加后缀，所以**前端与 Worker 必须同批上线**。
-5. **视觉主题只在 `.admin` 作用域内覆盖令牌（2026-11-25 双主题，2026-12-01 内容星轨）。** 后台是独立全屏页，不参与站点明暗切换；默认浅色，顶栏月亮/太阳按钮切换夜间，选择存 `localStorage.admin-theme`。配色令牌集中在 `src/styles/pages/admin.css`：`.admin` 定义白天令牌、`.admin[data-admin-theme="night"]` 覆盖夜间令牌；`admin-universe.css` 使用同一套语义变量完成窄导航、轨道首页、内容卡和列表/编辑抽屉。`AdminUniverse` 只展示已有文件名列表的前三项，不批量读取 frontmatter；点击卡片仍走 `AdminApp` 原有读取与编辑流程。新增后台组件一律读取这些令牌。不写进 `main.css`、不新增 `!important`、不硬编码黑白。canvas 星尘组件靠 `theme` prop 触发 `$effect` 重读 `--admin-star`，别在 `onMount` 里只读一次。
+5. **后台主题仅在 .admin 作用域内覆盖令牌。** 独立页面默认浅色，顶栏切换昼夜并写入 localStorage.admin-theme。后台样式由 AdminApp 单独引入；登录页隐藏灵动岛。菜单直接进入列表，搜索仅过滤当前集合，不预读正文。
 
 ### 后台「草稿箱」= 待提交队列（2026-11-26 起）
 

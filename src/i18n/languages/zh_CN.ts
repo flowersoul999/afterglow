@@ -810,4 +810,12 @@ export const zh_CN: Translation = {
 	[Key.pixelDaySupermarket]: "提着购物篮逛超市",
 	[Key.pixelDayMall]: "逛商场挑选喜欢的东西",
 	[Key.pixelDayRestaurant]: "在餐馆吃一顿饭",
+	[Key.cabinHome]: "工作台",
+	[Key.cabinWelcome]: "欢迎回家，Jojo",
+	[Key.cabinLogin]: "登录你的创作小屋",
+	[Key.cabinPrivate]: "仅限站长访问",
+	[Key.cabinBack]: "返回博客",
+	[Key.cabinRecent]: "最近打开",
+	[Key.cabinBrowse]: "查看全部",
+	[Key.cabinPosts]: "文章目录",
 };

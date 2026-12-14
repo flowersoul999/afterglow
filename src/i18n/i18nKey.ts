@@ -795,6 +795,14 @@ enum I18nKey {
 	pixelDayEggNotes = "pixelDayEggNotes",
 	pixelDayEggScore = "pixelDayEggScore",
 	pixelDayEggMeteor = "pixelDayEggMeteor",
+	cabinHome = "cabinHome",
+	cabinWelcome = "cabinWelcome",
+	cabinLogin = "cabinLogin",
+	cabinPrivate = "cabinPrivate",
+	cabinBack = "cabinBack",
+	cabinRecent = "cabinRecent",
+	cabinBrowse = "cabinBrowse",
+	cabinPosts = "cabinPosts",
 }
 
 export default I18nKey;

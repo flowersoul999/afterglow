@@ -2,7 +2,7 @@
 /**
  * 站内后台（/admin）
  *
- * 星轨首页 → 内容列表 / 编辑抽屉。所有数据都走 Cloudflare Worker 代理的 GitHub
+ * 像素小屋 → 内容列表 / 编辑器。所有数据都走 Cloudflare Worker 代理的 GitHub
  * Contents API，没有第二套存储 —— 「存入草稿箱」只把内容攒进本地队列，
  * 「提交全部」才合成一次 commit，所以「提交 ≠ 上线」这条得一直摆在界面上。
  *
@@ -13,24 +13,23 @@
  * bootstrap 一次登录态（正常页面是 EditorRoot 干的活）。
  */
 import {
-	BarChart3,
 	ExternalLink,
 	Files,
 	Github,
 	Loader2,
+	LockKeyhole,
+	Menu,
 	Moon,
 	RefreshCw,
+	Search,
 	Sun,
-	X,
 } from "lucide-svelte";
 import { onMount } from "svelte";
 import AdminAnalyticsBoard from "@/components/admin/AdminAnalyticsBoard.svelte";
 import AdminBatchQueue from "@/components/admin/AdminBatchQueue.svelte";
 import AdminEditor from "@/components/admin/AdminEditor.svelte";
 import AdminList from "@/components/admin/AdminList.svelte";
-import AdminStarfield from "@/components/admin/AdminStarfield.svelte";
 import AdminStatusBoard from "@/components/admin/AdminStatusBoard.svelte";
-import AdminUniverse from "@/components/admin/AdminUniverse.svelte";
 import { adminCollections, findCollection } from "@/config/admin-collections";
 import {
 	BATCH_QUEUE_STORAGE_KEY,
@@ -59,7 +58,9 @@ import {
 import { editor } from "@/utils/editor/editor-store";
 import { EditorApiError, writeBatch } from "@/utils/editor/github-client";
 import "@/styles/pages/admin.css";
-import "@/styles/pages/admin-universe.css";
+import "@/styles/pages/admin-cabin.css";
+import Key from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 
 let collectionId = $state(adminCollections[0].id);
 const collection = $derived(findCollection(collectionId));
@@ -81,7 +82,25 @@ let saving = $state(false);
 let queuedDrafts = $state<QueuedDraft[]>([]);
 let editingQueueId = $state("");
 let queueOpen = $state(false);
-let listOpen = $state(false);
+let home = $state(true);
+let menu = $state(false);
+let hour = $state(12);
+let pet = $state(0);
+let search = $state<HTMLInputElement>();
+let recent = $state<string[]>([]);
+const recentKey = "jojo-cabin-recent";
+function remember(paths: string[]): void {
+	recent = paths.slice(0, 8);
+	try {
+		localStorage.setItem(recentKey, JSON.stringify(recent));
+	} catch {
+		/* 仅保留本次访问 */
+	}
+}
+function quickCreate(id: string): void {
+	switchCollection(id, id === "posts");
+	startCreate();
+}
 let batchSubmitting = $state(false);
 let batchError = $state("");
 let listRequestSeq = 0;
@@ -94,16 +113,27 @@ let toastTimer: ReturnType<typeof setTimeout> | null = null;
 let confettiOn = $state(false);
 let confettiKey = $state(0);
 let confettiTimer: ReturnType<typeof setTimeout> | null = null;
-/** 白天晴空 / 深空星尘，选择存 localStorage，默认白天 */
+/** 羊皮纸 / 夜色，选择存 localStorage，默认白天 */
 const ADMIN_THEME_KEY = "admin-theme";
 type AdminTheme = "day" | "night";
 let adminTheme = $state<AdminTheme>("day");
 
 function handleEscape(event: KeyboardEvent): void {
+	if (
+		(event.ctrlKey || event.metaKey) &&
+		event.key.toLowerCase() === "k" &&
+		search &&
+		!doc &&
+		!queueOpen
+	) {
+		event.preventDefault();
+		search.focus();
+		return;
+	}
 	if (event.key !== "Escape") return;
 	if (queueOpen) return;
 	if (docLoading || doc || docError) closeEditor();
-	else if (listOpen) listOpen = false;
+	else menu = false;
 }
 
 function toggleTheme(): void {
@@ -221,7 +251,6 @@ async function refreshList(force = false): Promise<void> {
 }
 
 async function openEntry(path: string): Promise<void> {
-	listOpen = false;
 	if (path === selectedPath && !isNew) return;
 	const requestSeq = ++entryRequestSeq;
 	selectedPath = path;
@@ -239,6 +268,8 @@ async function openEntry(path: string): Promise<void> {
 			return;
 		}
 		doc = loaded.doc;
+		if (collection.id === "posts")
+			remember([path, ...recent.filter((item) => item !== path)]);
 		sha = loaded.sha;
 	} catch (error) {
 		if (requestSeq === entryRequestSeq) {
@@ -252,7 +283,6 @@ async function openEntry(path: string): Promise<void> {
 }
 
 function startCreate(): void {
-	listOpen = false;
 	entryRequestSeq += 1;
 	isNew = true;
 	selectedPath = "";
@@ -399,6 +429,7 @@ function handleQueue(): void {
 }
 
 function editQueuedDraft(item: QueuedDraft): void {
+	home = false;
 	const target = findCollection(item.collectionId);
 	if (collectionId !== target.id) {
 		listRequestSeq += 1;
@@ -489,6 +520,7 @@ async function handleDelete(): Promise<void> {
 			branch: editor.branch,
 			label: selectedPath.split("/").pop() ?? selectedPath,
 		});
+		remember(recent.filter((item) => item !== selectedPath));
 		notify("已提交删除，1~3 分钟后生效");
 		closeEditor();
 		await refreshList(true);
@@ -501,9 +533,11 @@ async function handleDelete(): Promise<void> {
 	}
 }
 
-function switchCollection(id: string): void {
+function switchCollection(id: string, dashboard = false): void {
+	menu = false;
+	home = dashboard;
+	query = "";
 	if (id === collectionId) return;
-	listOpen = false;
 	listRequestSeq += 1;
 	collectionId = id;
 	query = "";
@@ -513,6 +547,17 @@ function switchCollection(id: string): void {
 }
 
 onMount(() => {
+	hour = new Date().getHours();
+	const clock = setInterval(() => {
+		hour = new Date().getHours();
+	}, 60000);
+	try {
+		const paths: unknown = JSON.parse(localStorage.getItem(recentKey) || "[]");
+		if (Array.isArray(paths))
+			recent = paths.filter((item) => typeof item === "string").slice(0, 8);
+	} catch {
+		/* 忽略损坏的记录 */
+	}
 	try {
 		const saved = localStorage.getItem(ADMIN_THEME_KEY);
 		if (saved === "day" || saved === "night") adminTheme = saved;
@@ -539,6 +584,7 @@ onMount(() => {
 
 	void editor.bootstrap();
 	return () => {
+		clearInterval(clock);
 		if (toastTimer) clearTimeout(toastTimer);
 		if (confettiTimer) clearTimeout(confettiTimer);
 	};
@@ -553,178 +599,84 @@ $effect(() => {
 </script>
 
 <svelte:window onkeydown={handleEscape} />
-<div class="admin" data-admin-theme={adminTheme}>
-	<AdminStarfield theme={adminTheme} />
-	<header class="admin__top">
-		<div class="admin__brand">
-			<span class="admin__brand-mark" aria-hidden="true">
-				<svg viewBox="0 0 24 24" fill="currentColor">
-					<path d="M12 1.6l2.1 6.5 6.8.1-5.5 4 2.1 6.5-5.5-4-5.5 4 2.1-6.5-5.5-4 6.8-.1z"></path>
-				</svg>
-			</span>
-			<span class="admin__brand-name">JOJOSTAR</span>
-			<span class="admin__brand-tag">后台</span>
-		</div>
 
-		<nav class="admin__crumbs">
-			<span>内容</span>
-			<span class="admin__crumb-sep">/</span>
-			<b>{collection.label}</b>
-			{#if doc && (isNew || selectedPath)}
-				<span class="admin__crumb-sep">/</span>
-				<span class="admin__crumb-item"
-					>{isNew ? "新建" : selectedPath.split("/").pop()}</span
-				>
-			{/if}
-		</nav>
-
-		<div class="admin__top-right">
-			{#if authed}
-				<button
-					type="button"
-					class="admin-icon-btn"
-					title={adminTheme === "day" ? "切换到深空夜色" : "切换到晴空白天"}
-					aria-label={adminTheme === "day" ? "切换到深空夜色" : "切换到晴空白天"}
-					onclick={toggleTheme}
-				>
-					{#if adminTheme === "day"}
-						<Moon size={13} />
-					{:else}
-						<Sun size={13} />
-					{/if}
-				</button>
-				<button
-					type="button"
-					class="admin-icon-btn"
-					title="重新拉取列表"
-					aria-label="重新拉取列表"
-					onclick={() => refreshList(true)}
-					disabled={listLoading}
-				>
-					<RefreshCw size={13} class={listLoading ? "spin" : ""} />
-				</button>
-				<button
-					type="button"
-					class="admin-btn admin__batch-trigger"
-					class:is-active={queuedDrafts.length > 0}
-					aria-label={`打开待提交队列，共 ${queuedDrafts.length} 条`}
-					onclick={() => {
-						batchError = "";
-						queueOpen = true;
-					}}
-				>
-					<Files size={14} aria-hidden="true" />
-					<span>待提交</span>
-					<b aria-live="polite">{queuedDrafts.length}</b>
-				</button>
-				<a
-					class="admin-btn admin__umami-link"
-					href="https://cloud.umami.is/"
-					target="_blank"
-					rel="noopener noreferrer"
-					title="打开 Umami 统计控制台"
-					aria-label="打开 Umami 统计控制台"
-				>
-					<BarChart3 size={14} />
-					<span>Umami 统计</span>
-					<ExternalLink size={12} class="admin__umami-external" />
-				</a>
-				<span class="admin__user">
-					<span class="admin__avatar"
-						>{($editor.identity?.name || "jo").slice(0, 2)}</span
-					>
-					{$editor.identity?.name || $editor.identity?.login || "站长"}
-				</span>
-			{/if}
-			<a class="admin-btn" href="/" data-no-swup>回到站点</a>
-		</div>
-	</header>
-
-	{#if !authed}
-		<div class="admin__gate">
-			<div class="admin__gate-card">
-				<span class="admin__gate-icon"><Github size={22} /></span>
-				<h1>这里是站长后台</h1>
-				<p>
-					内容都存在 GitHub 仓库里，登录之后才能读写。<br />
-					非站长账号授权进来也会被服务端挡回去。
-				</p>
-				{#if $editor.error}
-					<p class="admin__gate-error">{$editor.error}</p>
-				{/if}
-				<button
-					type="button"
-					class="admin-btn admin-btn--primary admin__gate-btn"
-					disabled={checking}
-					onclick={() => editor.startLogin()}
-				>
-					{#if checking}
-						<Loader2 size={14} class="spin" />
-						正在检查登录服务…
-					{:else}
-						<Github size={14} />
-						使用 GitHub 登录
-					{/if}
-				</button>
-				<p class="admin__gate-hint">
-					本地 <code>pnpm dev</code> 跑不起 Worker，登录只能在线上或用
-					<span class="admin__code">.workbuddy/preview/test-worker.mjs</span> 验证接口。
-				</p>
-			</div>
-		</div>
-	{:else}
-		<div class="admin__body admin__body--universe" class:admin__body--board={isPrivateBoard}>
-			<aside class="admin__collections" aria-label="后台内容分类">
-				<div class="admin__group-label">创作目录</div>
-				{#each adminCollections as item (item.id)}
-					<button type="button" class="admin__collection" class:is-active={item.id === collectionId} onclick={() => switchCollection(item.id)} aria-label={item.label} title={item.label}>
-						<span class="admin__collection-icon">{item.icon}</span>
-						<span class="admin__collection-label">{item.label}</span>
-					</button>
-				{/each}
-				<div class="admin-universe__rail-spacer"></div>
-				<button type="button" class="admin-universe__rail-queue" onclick={() => (queueOpen = true)} aria-label={`待提交队列，共 ${queuedDrafts.length} 条`} title="待提交队列">
-					<Files size={18} aria-hidden="true" /><span>{queuedDrafts.length}</span>
-				</button>
-			</aside>
-
-			<div class="admin-universe__workspace">
-				{#if isPrivateBoard}
-					<div class="admin-universe__board">
-						{#if collectionId === "status"}
-							<AdminStatusBoard onNotify={notify} />
-						{:else if collectionId === "analytics"}
-							<AdminAnalyticsBoard />
-						{/if}
-					</div>
-				{:else}
-					{#key collectionId}
-						<AdminUniverse {collection} {entries} loading={listLoading} error={listError} queuedCount={queuedDrafts.length} onSelect={openEntry} onCreate={startCreate} onOpenList={() => (listOpen = true)} />
-					{/key}
-				{/if}
-			</div>
-		</div>
-
-		{#if listOpen && !isPrivateBoard}
-			<div class="admin-universe__overlay" role="presentation">
-				<button type="button" class="admin-universe__backdrop" aria-label="关闭内容列表" onclick={() => (listOpen = false)}></button>
-				<div class="admin-universe__list-sheet" role="dialog" aria-modal="true" aria-label={`${collection.label}内容列表`}>
-					<button type="button" class="admin-universe__sheet-close" aria-label="关闭内容列表" onclick={() => (listOpen = false)}><X size={17} /></button>
-					<AdminList {collection} entries={filtered} loading={listLoading} error={listError} {selectedPath} bind:query onSelect={openEntry} onCreate={startCreate} onRetry={() => refreshList(true)} />
-				</div>
-			</div>
-		{/if}
-
+{#snippet brand()}
+ <div class="cabin-logo"><img src="/admin-cabin/star.webp" alt="" />JOJOSTAR</div>
+{/snippet}
+<div class="admin cabin" data-admin-theme={adminTheme}>
+ {#if !authed}
+ <div class="cabin-gate">
+ <header>{@render brand()}<a href="/" data-no-swup>{i18n(Key.cabinBack)} ↗</a></header>
+ <div class="cabin-pane">
+ <div class="cabin-star"><img src="/admin-cabin/star.webp" alt="" /></div>
+ <h1>{i18n(Key.cabinWelcome)}</h1>
+ <p>{i18n(Key.cabinLogin)}</p>
+ <button type="button" disabled={checking} onclick={() => editor.startLogin()}>
+ {#if checking}<Loader2 class="spin" size={22} />正在检查登录服务…{:else}<Github size={25} />使用 GitHub 登录{/if}
+ </button>
+ {#if $editor.error}<p role="alert">{$editor.error}</p>{/if}
+ <small><LockKeyhole size={16}/>{i18n(Key.cabinPrivate)}</small>
+ </div>
+ </div>
+ {:else}
+ {#if menu}<button class="cabin-mask" type="button" aria-label="关闭菜单" onclick={() => menu=false}></button>{/if}
+ <aside class="cabin-nav" inert={!!(docLoading || doc || docError || queueOpen)} class:opened={menu}>
+ {@render brand()}
+ <nav aria-label="后台内容分类">
+ <button type="button" class:active={home} onclick={()=>switchCollection("posts",true)}><img src="/admin-cabin/home.webp" alt=""/>{i18n(Key.cabinHome)}</button>
+ {#each adminCollections as item (item.id)}
+ <button type="button" class:active={!home && collectionId===item.id} onclick={()=>switchCollection(item.id)}><img src={"/admin-cabin/"+item.id+".webp"} alt=""/>{item.label}</button>
+ {/each}
+ </nav>
+ <a href="https://cloud.umami.is/" target="_blank" rel="noopener noreferrer"><ExternalLink size={18}/>Umami 统计</a>
+ <a href="/" data-no-swup>←　{i18n(Key.cabinBack)}</a>
+ </aside>
+ <main class="cabin-main" inert={!!(docLoading || doc || docError || queueOpen || menu)}>
+ <header class="cabin-bar">
+ <button class="cabin-menu" type="button" aria-label="打开菜单" onclick={()=>menu=true}><Menu/></button>
+ <h1>{home?i18n(Key.cabinHome):collection.label}</h1>
+ {#if !isPrivateBoard}
+ <label><Search size={18}/><input bind:this={search} type="search" bind:value={query} placeholder={"搜索"+collection.label+"或分类…"} /></label>
+ <button type="button" aria-label="刷新列表" onclick={()=>refreshList(true)} disabled={listLoading}><RefreshCw size={18} class={listLoading?"spin":""}/></button>
+ {/if}
+ <button type="button" aria-label="切换昼夜" onclick={toggleTheme}>{#if adminTheme==="day"}<Moon size={19}/>{:else}<Sun size={19}/>{/if}</button>
+ <button type="button" aria-label="待提交" onclick={()=>{batchError="";queueOpen=true}}><Files size={18}/><span>待提交</span>{queuedDrafts.length}</button>
+ <img src="/admin-cabin/avatar.webp" alt=""/><strong>{$editor.identity?.name || $editor.identity?.login}</strong>
+ </header>
+ {#if isPrivateBoard}
+ <div class="cabin-board">
+ {#if collectionId==="status"}<AdminStatusBoard onNotify={notify}/>{:else}<AdminAnalyticsBoard/>{/if}
+ </div>
+ {:else}
+ {#key home ? "home" : collectionId}
+ <div class="cabin-scroll">
+ {#if home && !query}
+ <section class="cabin-banner" class:evening={adminTheme==="night" || hour>=18 || hour<6}>
+ <button class="cabin-pets" type="button" aria-label="摸摸天心和开心" onclick={() => pet++}>
+ {#key pet}
+ {#if pet}<span aria-live="polite">{pet%2?"天心 · 喵～":"开心 · 汪！"}</span>{/if}
+ {/key}
+ </button>
+ <h2>{hour<6||hour>=18?"晚上好":hour<12?"早上好":"下午好"}，Jojo</h2>
+ <div><button type="button" onclick={()=>quickCreate("posts")}>＋ 写文章</button>
+ <button type="button" onclick={()=>quickCreate("moments")}>记日记</button></div>
+ </section>
+ {/if}
+ <AdminList {collection} entries={filtered} {recent} {queuedDrafts} home={home && !query} loading={listLoading} error={listError} {query} onSelect={openEntry} onCreate={startCreate} onRetry={()=>refreshList(true)} onAll={()=>switchCollection("posts")} onDraft={editQueuedDraft}/>
+ </div>
+ {/key}
+ {/if}
+ </main>
 		{#if (docLoading || doc || docError) && !isPrivateBoard}
-			<div class="admin-universe__overlay admin-universe__overlay--editor" role="presentation">
-				<button type="button" class="admin-universe__backdrop" aria-label="关闭编辑器" onclick={closeEditor}></button>
-				<div class="admin-universe__editor-sheet" role="dialog" aria-modal="true" aria-label={`${collection.label}编辑器`}>
+			<div class="cabin-overlay" role="presentation">
+				<button type="button" class="cabin-backdrop" aria-label="关闭编辑器" onclick={closeEditor}></button>
+				<div class="cabin-editor-sheet" role="dialog" aria-modal="true" aria-label={`${collection.label}编辑器`}>
 					{#if docLoading}
-						<div class="admin-universe__sheet-state"><Loader2 size={18} class="spin" /> 正在读取内容…</div>
+						<div class="cabin-sheet-state"><Loader2 size={18} class="spin" /> 正在读取内容…</div>
 					{:else if doc}
 						<AdminEditor {collection} {doc} {isNew} path={selectedPath} error={docError} {saving} bind:category={draftCategory} onSave={isNew ? handleQueue : handleSave} onDelete={handleDelete} onClose={closeEditor} onMobileBack={closeEditor} />
 					{:else}
-						<div class="admin-universe__sheet-state is-error">{docError}<button type="button" onclick={closeEditor}>返回星轨</button></div>
+						<div class="cabin-sheet-state is-error">{docError}<button type="button" onclick={closeEditor}>返回列表</button></div>
 					{/if}
 				</div>
 			</div>
@@ -752,7 +704,7 @@ $effect(() => {
 	{/if}
 
 	<AdminBatchQueue
-		open={queueOpen}
+		open={authed && queueOpen}
 		items={queuedDrafts}
 		submitting={batchSubmitting}
 		error={batchError}
