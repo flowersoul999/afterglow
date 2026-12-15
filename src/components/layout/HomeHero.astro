@@ -1,6 +1,7 @@
 ---
 import HeroContact from "@components/layout/HeroContact.astro";
 import HeroMosaic from "@components/layout/HeroMosaic.astro";
+import Homecoming from "@components/layout/Homecoming.astro";
 import HomeGuideFrame from "@components/layout/HomeGuideFrame.astro";
 import { homeConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
@@ -25,6 +26,7 @@ const introCards = intro
 	: [];
 ---
 
+<Homecoming />
 <section
 	class="home-hero"
 	id="home-hero"
@@ -139,7 +141,7 @@ const introCards = intro
 </section>
 
 <script>
-	import { mountHomeHero } from "@/utils/home-hero-controller";
+	import { mountHomecoming } from "@/utils/homecoming";
 	import { bindHomeLayer } from "@/utils/home-lifecycle";
 
 	let cleanupHomeHero: (() => void) | null = null;
@@ -150,7 +152,7 @@ const introCards = intro
 		media: "(min-width: 769px)",
 		boot: () => {
 			cleanupHomeHero?.();
-			cleanupHomeHero = mountHomeHero();
+			cleanupHomeHero = mountHomecoming();
 		},
 		teardown: () => {
 			cleanupHomeHero?.();

@@ -23,6 +23,7 @@
 
 /* --- 自定义工具类 --- */
 @import './base/utilities.css';
+@import './components/homecoming.css';
 
 /* --- 设计令牌 --- */
 @import './tokens/colors.css';
