@@ -1,75 +1,66 @@
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { mountHomeHero } from "@/utils/home-hero-controller";
 import { homeAudio } from "@/utils/homecoming-audio";
-import { requestScrollTriggerRefresh } from "@/utils/scroll-trigger-refresh";
 import type { createWorld } from "./homecoming-world";
 
-const pref = "jojostar:scene";
-export function mountHomecoming(): () => void {
-	const root = document.querySelector<HTMLElement>(".hc");
-	const hero = document.querySelector<HTMLElement>("[data-home-hero]");
-	const toggle = document.querySelector<HTMLButtonElement>(".hc-switch");
-	const layer = root?.closest<HTMLElement>(".hc-layer");
-	if (!root || !hero || !toggle || !layer?.showPopover) return mountHomeHero();
-	const controller = new AbortController();
-	const observer = new IntersectionObserver(([e]) => {
-		toggle.hidden = !e.isIntersecting;
-	});
-	let cleanup: (() => void) | undefined;
-	let home = true;
-	try {
-		home = localStorage.getItem(pref) !== "original";
-	} catch {}
-	const choose = (active: boolean) => {
-		observer.disconnect();
-		cleanup?.();
-		home = active;
-		root.hidden = !active;
-		hero.classList.toggle("hc-off", active);
-		toggle.textContent =
-			(active ? toggle.dataset.old : toggle.dataset.new) ?? "";
-		if (active)
-			root.closest(".home-page")?.classList.remove("home-page--motion-pending");
-
-		if (active) {
-			layer.popover = "manual";
-			layer.showPopover();
-			toggle.hidden = false;
-			cleanup = journey(
-				root,
-				() => choose(false),
-				() => choose(true),
-			);
-		} else {
-			if (layer.matches(":popover-open")) layer.hidePopover();
-			layer.removeAttribute("popover");
-			cleanup = mountHomeHero();
-		}
-		observer.observe(active ? root : hero);
-		requestScrollTriggerRefresh(ScrollTrigger);
-	};
-	toggle.addEventListener(
-		"click",
-		() => {
-			window.scrollTo({ top: 0, behavior: "instant" });
-			choose(!home);
-			try {
-				localStorage.setItem(pref, home ? "home" : "original");
-			} catch {}
-		},
-		{ signal: controller.signal },
+// 仅由已登录的站长后台按需调用，预览不写入首页偏好。
+export function previewHouse(
+	onClose: () => void,
+	onError: () => void,
+): () => void {
+	const source = document.querySelector<HTMLTemplateElement>(
+		"#cabin-house-template",
 	);
-	choose(home);
-	return () => {
+	const dialog = source?.content.querySelector("dialog")?.cloneNode(true) as
+		| HTMLDialogElement
+		| undefined;
+	const root = dialog?.querySelector<HTMLElement>(".hc");
+	const back = dialog?.querySelector<HTMLButtonElement>(".hc-switch");
+	if (!dialog || !root || !back) throw new Error("未找到小屋预览模板");
+	const controller = new AbortController();
+	const { signal } = controller;
+	let cleanup: (() => void) | undefined;
+	function stop() {
+		if (signal.aborted) return;
 		controller.abort();
-		observer.disconnect();
 		cleanup?.();
-		if (layer.matches(":popover-open")) layer.hidePopover();
-		layer.removeAttribute("popover");
-		root.hidden = true;
-		hero.classList.remove("hc-off");
-		toggle.hidden = true;
+		dialog?.close();
+		dialog?.remove();
+	}
+	const close = () => {
+		stop();
+		onClose();
 	};
+	const fail = () => {
+		stop();
+		onError();
+	};
+	const start = () => {
+		cleanup?.();
+		cleanup = journey(root, fail, start);
+	};
+	const wide = matchMedia("(min-width: 769px)");
+	if (!wide.matches) {
+		close();
+		return stop;
+	}
+	wide.addEventListener("change", close, { signal });
+	back.addEventListener("click", close, { signal });
+	dialog.addEventListener("close", close, { signal });
+	dialog.addEventListener(
+		"cancel",
+		(e) => {
+			if (root.querySelector(".hc-game:not([hidden])")) e.preventDefault();
+		},
+		{ signal },
+	);
+	document.body.append(dialog);
+	try {
+		dialog.showModal();
+		start();
+		back.focus();
+	} catch {
+		fail();
+	}
+	return stop;
 }
 
 function journey(root: HTMLElement, fallback: () => void, reset: () => void) {
@@ -126,6 +117,7 @@ function journey(root: HTMLElement, fallback: () => void, reset: () => void) {
 		"keydown",
 		(e) => {
 			if (e.code === "Escape") {
+				if (!game.hidden) e.preventDefault();
 				game.hidden = true;
 				clear();
 				return;
@@ -257,7 +249,7 @@ function journey(root: HTMLElement, fallback: () => void, reset: () => void) {
 			root.classList.add("hc-ready");
 		})
 		.catch((error) => {
-			console.warn("小屋加载失败，切回原版首页", error);
+			console.warn("小屋预览加载失败", error);
 			if (!signal.aborted) fallback();
 		});
 	return () => {

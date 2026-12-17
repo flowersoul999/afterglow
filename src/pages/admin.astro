@@ -14,6 +14,7 @@
  * `data-no-swup`，让浏览器整页进来。
  */
 import AdminApp from "@/components/admin/AdminApp.svelte";
+import Homecoming from "@/components/layout/Homecoming.astro";
 import Layout from "@/layouts/Layout.astro";
 ---
 
@@ -23,6 +24,7 @@ import Layout from "@/layouts/Layout.astro";
 	</Fragment>
 
 	<AdminApp client:load />
+	<template id="cabin-house-template"><Homecoming /></template>
 
 	<div id="swup-container" hidden></div>
 </Layout>

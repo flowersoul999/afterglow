@@ -28,8 +28,8 @@ const entries: [number, number, number, number, K, string][] = [
 	[-2.38, 4.69, -4, 2, K.homeRoofSoda, "soda"],
 ];
 ---
-<div class="hc-layer">
-<section class="hc" hidden aria-label={t(K.welcomeHome)} data-tips={JSON.stringify({cocoa:t(K.homeRelax),cat:t(K.homeCatSay),dog:t(K.homeDogSay),sleep:t(K.homeSleep),soda:t(K.homeFizz),win:t(K.homeWin)})}>
+<dialog class="hc-layer" aria-label={t(K.cabinHouse)}>
+<section class="hc" aria-label={t(K.welcomeHome)} data-tips={JSON.stringify({cocoa:t(K.homeRelax),cat:t(K.homeCatSay),dog:t(K.homeDogSay),sleep:t(K.homeSleep),soda:t(K.homeFizz),win:t(K.homeWin)})}>
 
  <canvas class="hc-world" aria-hidden="true"></canvas>
  {entries.map(([x,y,z,area,key,action])=>{
@@ -50,5 +50,5 @@ const entries: [number, number, number, number, K, string][] = [
   <button data-action="close">{t(K.homeClose)}</button>
  </div>
 </section>
-<button class="hc-switch" hidden data-old={t(K.homeOriginal)} data-new={t(K.homeSwitch)}></button>
-</div>
+<button class="hc-switch" type="button">{t(K.cabinHouseBack)}</button>
+</dialog>

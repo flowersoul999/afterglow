@@ -119,6 +119,7 @@ type AdminTheme = "day" | "night";
 let adminTheme = $state<AdminTheme>("day");
 
 function handleEscape(event: KeyboardEvent): void {
+	if (houseOpen) return;
 	if (
 		(event.ctrlKey || event.metaKey) &&
 		event.key.toLowerCase() === "k" &&
@@ -533,6 +534,36 @@ async function handleDelete(): Promise<void> {
 	}
 }
 
+let houseOpen = $state(false);
+function previewFailed(): void {
+	houseOpen = false;
+	notify(i18n(Key.cabinHouseError));
+}
+
+$effect(() => {
+	if (!authed) {
+		houseOpen = false;
+		return;
+	}
+	if (!houseOpen) return;
+	let active = true;
+	let stop: (() => void) | undefined;
+	void import("@/utils/homecoming")
+		.then(({ previewHouse }) => {
+			if (active)
+				stop = previewHouse(() => {
+					houseOpen = false;
+				}, previewFailed);
+		})
+		.catch(() => {
+			if (active) previewFailed();
+		});
+	return () => {
+		active = false;
+		stop?.();
+	};
+});
+
 function switchCollection(id: string, dashboard = false): void {
 	menu = false;
 	home = dashboard;
@@ -628,6 +659,7 @@ $effect(() => {
  <button type="button" class:active={!home && collectionId===item.id} onclick={()=>switchCollection(item.id)}><img src={"/admin-cabin/"+item.id+".webp"} alt=""/>{item.label}</button>
  {/each}
  </nav>
+ <button class="cabin-house-preview" type="button" aria-haspopup="dialog" onclick={()=>{menu=false;houseOpen=true}}><ExternalLink size={18}/>{i18n(Key.cabinHouse)}</button>
  <a href="https://cloud.umami.is/" target="_blank" rel="noopener noreferrer"><ExternalLink size={18}/>Umami 统计</a>
  <a href="/" data-no-swup>←　{i18n(Key.cabinBack)}</a>
  </aside>

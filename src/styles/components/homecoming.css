@@ -1,24 +1,12 @@
-html:has(.hc-switch:not([hidden])) #navbar-wrapper {
-	pointer-events: none;
+html:has(.hc-layer[open]) {
+	overflow: clip;
 }
-html:has(.hc-switch:not([hidden])) #navbar-wrapper > * {
-	pointer-events: auto;
-}
-@media (min-width: 769px) {
-	html:has(.hc-layer[popover]),
-	html:has(.hc-layer[popover]) body {
-		overflow: clip;
-		height: 100dvh;
-		overscroll-behavior: none;
-	}
-	.home-page:has(.hc-layer[popover]) > :not(.hc-layer) {
+@media (max-width: 768px) {
+	.cabin-nav .cabin-house-preview {
 		display: none;
 	}
 }
-.hc-layer:not([popover]) {
-	display: contents;
-}
-.hc-layer[popover] {
+.hc-layer[open] {
 	position: fixed;
 	inset: 0;
 	margin: 0;
@@ -36,8 +24,7 @@ html:has(.hc-switch:not([hidden])) #navbar-wrapper > * {
 }
 .hc[hidden],
 .hc [hidden],
-.hc-switch[hidden],
-.home-hero.hc-off {
+.hc-switch[hidden] {
 	display: none;
 }
 .hc,
@@ -260,7 +247,7 @@ html:has(.hc-switch:not([hidden])) #navbar-wrapper > * {
 	}
 }
 
-.hc-layer[popover] .hc-switch,
+.hc-layer[open] .hc-switch,
 .hc-tools {
 	top: clamp(18px, 3.5vh, 38px);
 	background: rgba(28, 26, 39, 0.54);
@@ -272,13 +259,13 @@ html:has(.hc-switch:not([hidden])) #navbar-wrapper > * {
 	border-radius: 13px;
 	height: 42px;
 }
-.hc-layer[popover] .hc-switch {
+.hc-layer[open] .hc-switch {
 	gap: 10px;
 	padding: 0 16px 0 12px;
 	font-size: 13px;
 	letter-spacing: 0.09em;
 }
-.hc-layer[popover] .hc-switch::before {
+.hc-layer[open] .hc-switch::before {
 	content: "";
 	width: 17px;
 	height: 17px;
@@ -318,7 +305,7 @@ html:has(.hc-switch:not([hidden])) #navbar-wrapper > * {
 }
 .hc-tools button:hover,
 .hc-tools button[aria-pressed="true"],
-.hc-layer[popover] .hc-switch:hover {
+.hc-layer[open] .hc-switch:hover {
 	background: #ffe4b333;
 	color: #ffe0a2;
 }
