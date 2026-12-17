@@ -8,6 +8,8 @@ enum I18nKey {
 	homeNext = "homeNext",
 	homePrevious = "homePrevious",
 	homeWalk = "homeWalk",
+	homeLook = "homeLook",
+	homeInteract = "homeInteract",
 	homeDoor = "homeDoor",
 	homeGuide = "homeGuide",
 	homeLane = "homeLane",

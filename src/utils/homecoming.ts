@@ -26,7 +26,8 @@ export function mountHomecoming(): () => void {
 		home = active;
 		root.hidden = !active;
 		hero.classList.toggle("hc-off", active);
-		toggle.textContent = `⇄　${active ? toggle.dataset.old : toggle.dataset.new}`;
+		toggle.textContent =
+			(active ? toggle.dataset.old : toggle.dataset.new) ?? "";
 		if (active)
 			root.closest(".home-page")?.classList.remove("home-page--motion-pending");
 

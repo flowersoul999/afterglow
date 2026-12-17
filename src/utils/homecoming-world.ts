@@ -20,6 +20,10 @@ export function createWorld(
 		antialias: true,
 		powerPreference: "high-performance",
 	});
+	renderer.shadowMap.enabled = true;
+	renderer.shadowMap.type = T.PCFShadowMap;
+	renderer.shadowMap.autoUpdate = false;
+	renderer.shadowMap.needsUpdate = true;
 	const scene = new T.Scene();
 	const cam = new T.PerspectiveCamera(64, 1, 0.045, 170);
 	const house = buildHouse(scene);
@@ -122,11 +126,25 @@ export function createWorld(
 					);
 		}
 		const travel = Math.hypot(side(prev) - side(lead), prev - lead);
-		pos.set(side(lead), lead > 0 ? 0.022 : 0.047, lead);
-		rest = damp(rest, lead <= -3.24 && pat === 0 ? 1 : 0, 4, dt);
-		if (lead <= -3.24)
-			dog.root.rotation.y = damp(dog.root.rotation.y, Math.PI * 0.45, 4, dt);
-		dog.animate(reduce ? 0 : time, dt, travel, rest, 0, pat);
+		pos.set(side(lead), lead > 0 ? 0.022 : 0.038, lead);
+		// 抵达后先沿最短方向转身，再伏到地毯上，避免行走和休息争抢朝向。
+		const arrived = goal === -3.26 && Math.abs(goal - lead) <= 0.002;
+		const face =
+			T.MathUtils.euclideanModulo(
+				Math.PI * 0.167 - dog.root.rotation.y + Math.PI,
+				2 * Math.PI,
+			) - Math.PI;
+		if (arrived) dog.root.rotation.y += clamp(face, -dt * 3, dt * 3);
+		rest = damp(
+			rest,
+			arrived && Math.abs(face) < 0.16 && pat === 0 ? 1 : 0,
+			5,
+			dt,
+		);
+		const gaze = arrived
+			? clamp(Math.atan2(x - pos.x, z - pos.z) - Math.PI * 0.167, -0.38, 0.38)
+			: 0;
+		dog.animate(reduce ? 0 : time, dt, travel, rest, gaze * rest, pat);
 
 		const prevCat = catX;
 		if (z < 0 || reduce)
@@ -216,6 +234,8 @@ export function createWorld(
 		});
 		for (const m of materials) m.dispose();
 		for (const g of shapes) g.dispose();
+		house.surfaces.dispose();
+		house.sun.shadow.dispose();
 		house.haze.dispose();
 		renderer.dispose();
 	}

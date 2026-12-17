@@ -189,7 +189,7 @@ cloudflare-worker/        # ⚠️ 站长登录用的 Cloudflare Worker（2026-1
 
 ## 3. 核心架构
 
-桌面首页（769px 起）默认「欢迎回家」。HomeHero.astro 通过现有生命周期切换原版与 Homecoming.astro。小屋使用手动弹出层独占视口，WASD 移动、鼠标拖动或方向键转向，不绑定滚轮。homecoming.ts 负责输入和清理，按需加载 homecoming-world.ts（相机、碰撞与入口投影）、homecoming-house.ts（实例化三维建筑与家具）、homecoming-pets.ts（关节步态），homecoming-audio.ts 合成环境音。样式由 main.css 导入 components/homecoming.css。偏好存于 jojostar:scene，不支持三维渲染时恢复原版，移动端沿用 HomeMobile。
+桌面首页（769px 起）默认「欢迎回家」。HomeHero.astro 通过现有生命周期切换原版与 Homecoming.astro。小屋使用手动弹出层独占视口，WASD 移动、鼠标拖动或方向键转向，不绑定滚轮。homecoming.ts 负责输入和清理，按需加载 homecoming-world.ts（相机、碰撞与入口投影）、homecoming-house.ts（实例化三维建筑、软装与静态阴影）、homecoming-materials.ts（按场景生成并共用木纹、织物与画作纹理）、homecoming-pets.ts（关节步态），homecoming-audio.ts 合成环境音。样式由 main.css 导入 components/homecoming.css。偏好存于 jojostar:scene，不支持三维渲染时恢复原版，移动端沿用 HomeMobile。
 
 ### 3.1 布局继承链
 
