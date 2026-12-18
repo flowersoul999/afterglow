@@ -20,14 +20,8 @@ function entryFrom(item: HTMLElement) {
 	} = item.dataset;
 	const card = required<HTMLElement>(item, ".moment-card");
 	const photos = Array.from(
-		card.querySelectorAll<HTMLImageElement>("img.image-img"),
-		(image) => {
-			const url = new URL(image.src);
-			return url.origin === "https://jojocode.cn" &&
-				url.pathname.startsWith("/assets/blog_moments/")
-				? url.pathname
-				: image.src;
-		},
+		card.querySelectorAll<HTMLImageElement>("img.image-img[src]"),
+		(image) => image.src,
 	);
 	return {
 		id: card.id,
@@ -37,7 +31,7 @@ function entryFrom(item: HTMLElement) {
 		preview,
 		hour,
 		photos,
-		size: Number(length),
+		size: Number(length ?? 0),
 		month: date.slice(0, 7),
 		text: Array.from(
 			card.querySelectorAll(".moment-title, .moment-markdown"),
@@ -199,6 +193,15 @@ class DiaryMemories extends HTMLElement {
 	connectedCallback() {
 		const controller = new AbortController();
 		this.controller = controller;
+		this.addEventListener(
+			"diary:ready",
+			() => {
+				controller.abort();
+				this.controller = new AbortController();
+				this.setup(this.controller.signal);
+			},
+			{ signal: controller.signal },
+		);
 		requestAnimationFrame(() => {
 			if (!controller.signal.aborted) this.setup(controller.signal);
 		});
@@ -230,9 +233,7 @@ class DiaryMemories extends HTMLElement {
 		let data: ReturnType<typeof report> | undefined;
 		let mode = "";
 		recall.hidden = !past.length;
-		if (past.length)
-			required(recall, "span").textContent =
-				`${past[0].date} · ${past[0].preview || noText}`;
+		if (past.length) required(recall, "span").textContent = past[0].date;
 		select.replaceChildren();
 		for (const key of new Set(
 			rows.flatMap((row) => [row.date.slice(0, 4), row.month]),

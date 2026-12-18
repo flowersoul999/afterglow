@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
+import DiaryLock from "@/components/moments/DiaryLock.astro";
 import DiaryMemories from "@/components/moments/DiaryMemories.astro";
 import MomentCard from "@/components/moments/MomentCard.astro";
 import MomentCommentChat from "@/components/moments/MomentCommentChat.svelte";
@@ -10,7 +11,6 @@ import Key from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { formatDateTimeToYYYYMMDDHHmm } from "@/utils/date-utils";
-import { toMomentPlainText } from "@/utils/moment-media";
 import { splitTags } from "@/utils/moment-mood";
 
 const walineServerURL = commentConfig.waline?.serverURL || "";
@@ -29,11 +29,6 @@ const filterIndex = allMoments.map((m) => {
 	const date = formatDateTimeToYYYYMMDDHHmm(m.data.published).slice(0, 10);
 	const month = date.slice(0, 7);
 	const { mood, topics: tags } = splitTags(m.data.tags);
-	const text = [m.data.title, toMomentPlainText(m.body)]
-		.filter(Boolean)
-		.join(" ")
-		.replace(/\s+/gu, " ")
-		.trim();
 	days.add(date);
 	if (mood) {
 		moods.set(mood.label, {
@@ -52,9 +47,7 @@ const filterIndex = allMoments.map((m) => {
 		mood,
 		first,
 		hidden: !m.data.pinned && regular++ >= 5,
-		preview: text.slice(0, 48),
-		length: Array.from(text.replace(/\s/gu, "")).length,
-		search: [text, m.data.tags?.join(" "), mood?.label, m.data.location]
+		search: [m.data.tags?.join(" "), mood?.label, m.data.location]
 			.join(" ")
 			.toLowerCase(),
 	};
@@ -62,6 +55,7 @@ const filterIndex = allMoments.map((m) => {
 ---
 
 <MainGridLayout title="日记" description="记录生活中的点点滴滴">
+  <DiaryLock />
   <div class="wx-layout">
     <header class="wx-intro">
       <MomentsCover />
@@ -195,7 +189,7 @@ const filterIndex = allMoments.map((m) => {
         <a href="/moments/pinned/" class="wx-pinned" id="pinned-block">
           <Icon name="material-symbols:pinboard" />
           <strong>置顶 · {pinned.length}</strong>
-          <span>{filterIndex[allMoments.indexOf(pinned[0])].preview || i18n(Key.diaryPinned)}</span>
+          <span>{i18n(Key.diaryPinned)}</span>
           <Icon name="material-symbols:chevron-right-rounded" />
         </a>
       )}
@@ -218,11 +212,10 @@ const filterIndex = allMoments.map((m) => {
                 data-tags={JSON.stringify(meta.tags)}
                 data-mood={meta.mood?.label}
                 data-tone={meta.mood?.tone}
-                data-preview={meta.preview}
-                data-length={meta.length}
                 data-hour={formatDateTimeToYYYYMMDDHHmm(moment.data.published).slice(11, 13)}
                 data-date={meta.date}
                 data-month={meta.month}
+                data-location={moment.data.location}
                 data-search={meta.search}
               >
                 <h2 class="wx-month" hidden={!meta.first}>
@@ -288,10 +281,9 @@ const filterIndex = allMoments.map((m) => {
         if (!btn) return;
         var id = btn.getAttribute("data-moment-id") || "";
         var published = btn.getAttribute("data-moment-published") || "";
-        var excerpt = btn.getAttribute("data-moment-excerpt") || "";
         if (!id || !window.__momentComment || !window.__momentComment.open) return;
         e.preventDefault();
-        window.__momentComment.open(id, published, excerpt);
+        window.__momentComment.open(id, published, "");
       });
     }
     bindOnce();
@@ -438,7 +430,7 @@ const filterIndex = allMoments.map((m) => {
             cell.classList.add("has-moments");
             cell.classList.toggle("is-active", key === state.date);
             cell.setAttribute("aria-pressed", String(key === state.date));
-            cell.title = key + " · " + rows.length + " 条\n" + rows.map(d => [d.mood, d.preview].filter(Boolean).join(" · ")).join("\n");
+            cell.title = key + " · " + rows.length + " 条\n" + rows.map(d => [d.mood].filter(Boolean).join(" · ")).join("\n");
             cell.setAttribute("aria-label", cell.title);
             const dots = document.createElement("span");
             for (const row of rows.slice(0, 3)) {

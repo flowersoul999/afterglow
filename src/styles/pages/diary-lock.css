@@ -1,0 +1,183 @@
+.diary-private { position: relative; }
+.diary-body[inert] {
+  min-height: 3.5rem;
+  overflow: clip;
+  filter: blur(4px);
+  opacity: .82;
+  user-select: none;
+  pointer-events: none;
+}
+.diary-body[inert] .card-images {
+  overflow: clip;
+  border-radius: .85rem;
+}
+.diary-private .diary-body[inert] :is(.image-img, img, video) {
+  filter: blur(18px) saturate(.8);
+  scale: 1.16;
+}
+.diary-body:not([inert]) + .diary-reveal { display: none; }
+.diary-reveal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.diary-reveal span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .5rem 1rem;
+  border-radius: 2rem;
+  background: var(--card-bg);
+  color: var(--deep-text);
+  font-size: .875rem;
+  box-shadow: 0 2px 12px rgb(0 0 0 / .09);
+  cursor: pointer;
+}
+.diary-reveal span {
+  background: color-mix(in srgb, var(--card-bg) 80%, transparent);
+  backdrop-filter: blur(12px);
+}
+.diary-reveal:hover span {
+  background: var(--deep-text);
+  color: var(--card-bg);
+}
+diary-lock dialog {
+  --paper: #fff3d9;
+  --ink: #26243a;
+  --edge: #282437;
+  --slot: #fffaf0;
+  --rim: #bc986a;
+  --accent: #ffca65;
+  --focus: #99511d;
+  margin: auto;
+  width: min(24rem, 92vw);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--edge);
+  border-radius: 1.1rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 6px #17182c, 0 18px 55px rgb(17 17 39 / .32);
+}
+:root.dark diary-lock dialog {
+  --paper: #222338;
+  --ink: #fff0d5;
+  --edge: #575675;
+  --slot: #181a2e;
+  --rim: #696384;
+  --focus: var(--accent);
+}
+diary-lock dialog::backdrop {
+  background: rgb(26 21 43 / .4);
+  backdrop-filter: blur(5px);
+}
+.diary-window {
+  height: clamp(4rem, 19dvh, 9.5rem);
+  background: url("/admin-cabin/profile-morning.webp") center 57% / cover;
+  border-bottom: 2px solid var(--edge);
+}
+:root.dark .diary-window {
+  background-image: url("/admin-cabin/profile-evening.webp");
+}
+diary-lock form {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  column-gap: .8rem;
+  padding: 1.4rem clamp(.8rem, 5vw, 1.6rem) 1.6rem;
+  text-align: center;
+}
+diary-lock :is(label, .diary-pin, p) { grid-column: 1 / -1; }
+diary-lock label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .45rem;
+  font-weight: 800;
+  font-size: clamp(.94rem, 4.65vw, 1.18rem);
+  text-wrap: balance;
+}
+diary-lock label::before, diary-lock label::after {
+  content: "";
+  flex: 0 0 1.1rem;
+  height: 1.1rem;
+  background: url("/admin-cabin/star.webp") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.diary-pin {
+  position: relative;
+  display: flex;
+  gap: .7rem;
+  margin: 1.2rem auto 0;
+}
+.diary-pin input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 1rem;
+  cursor: text;
+}
+.diary-pin span {
+  width: min(14vw, 3.15rem);
+  aspect-ratio: .93;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--rim);
+  background: var(--slot);
+  border-radius: .48rem;
+  box-shadow: inset 0 3px rgb(110 71 36 / .12);
+}
+.diary-pin:focus-within .current {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.diary-pin .filled::after {
+  content: "";
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+diary-lock p {
+  min-height: 2rem;
+  line-height: 2rem;
+  font-size: .82rem;
+  color: var(--focus);
+}
+diary-lock button {
+  min-height: 2.75rem;
+  border: 2px solid var(--edge);
+  border-radius: .6rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 3px var(--edge);
+  font-size: .94rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+diary-lock button[type="submit"] {
+  background: var(--accent);
+  color: #272237;
+  box-shadow: inset 0 3px #ffe39b, 0 3px var(--edge);
+}
+diary-lock button:hover { filter: brightness(1.05); }
+diary-lock button:active { transform: translateY(3px); box-shadow: none; }
+
+.diary-line {
+  display: block;
+  height: 1.8em;
+  background: repeating-linear-gradient(90deg,currentColor 0 .6em,transparent .6em 1em);
+  opacity: .42;
+  clip-path: inset(.53em 0);
+}
+.diary-line:last-child { width: 62%; }
+.diary-body[inert] .image-item {
+  background: linear-gradient(130deg, #b6c7bc, #e0beaf 48%, #848fa6);
+}
