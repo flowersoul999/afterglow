@@ -88,17 +88,6 @@ interface BodyPhoto {
 
 marked.setOptions({ gfm: true, breaks: true });
 
-/**
- * 构建期就已经在仓库里的说说配图。
- *
- * Astro 只对「构建时存在」的图片产出带 hash 的地址；刚上传的图在这里查不到，
- * 那时用本地 objectURL 顶着，重新构建后再打开就有缩略图了。
- */
-const repoMediaUrls = import.meta.glob<string>(
-	"/src/content/动态/**/*.{webp,jpg,jpeg,png,gif,avif}",
-	{ eager: true, query: "?url", import: "default" },
-);
-
 let form = $state<Form>({});
 let tagInput = $state("");
 let mode = $state<"edit" | "preview">("edit");
@@ -188,8 +177,7 @@ const bodyLength = $derived(bodyText.replace(/\s/g, "").length);
 function displayUrl(url: string): string {
 	if (!url) return "";
 	if (/^(?:https?:)?\/\//iu.test(url) || url.startsWith("/")) return url;
-	const matched = Object.keys(repoMediaUrls).find((key) => key.endsWith(url));
-	return matched ? (repoMediaUrls[matched] ?? "") : "";
+	return "";
 }
 
 /** 预览用：新传的图拿 objectURL，仓库图换真实地址，两边都没有就跳过 */

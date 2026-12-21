@@ -1,5 +1,5 @@
 import { defineCollection } from "astro:content";
-import { glob } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const publicOrRemoteImage = z.string().refine((value) => {
@@ -46,24 +46,18 @@ const specCollection = defineCollection({
 });
 
 const momentsCollection = defineCollection({
-	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/动态" }),
-	schema: ({ image }) =>
-		z.object({
-			id: z.string().optional().default(""),
-			author: z.string().optional().default("jojo"),
-			avatar: z.string().optional().default("/assets/ziyuan/tx.webp"),
-			title: z.string().optional().default(""),
-			pinned: z.boolean().optional().default(false),
-			published: z.date(),
-			images: z
-				.array(image().or(z.string()))
-				.or(z.string())
-				.optional()
-				.default([]),
-			tags: z.array(z.string()).optional().default([]),
-			location: z.string().optional().default(""),
-			device: z.string().optional().default(""),
-		}),
+	loader: file("src/diary-index.json"),
+	schema: z.object({
+		author: z.string().default("jojo"),
+		avatar: z.string().default("/assets/ziyuan/tx.webp"),
+		pinned: z.boolean().default(false),
+		published: z.coerce.date(),
+		tags: z.array(z.string()).default([]),
+		location: z.string().default(""),
+		version: z.string().length(64),
+		lines: z.number().int().min(1).max(6),
+		mediaKinds: z.array(z.enum(["image", "video"])),
+	}),
 });
 
 const bangumiCollection = defineCollection({

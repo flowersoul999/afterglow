@@ -155,6 +155,9 @@ export default {
 		if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET)
 			return notConfigured();
 
+		if (path === "/api/private/diary" && method === "POST")
+			return unlockDiary(request, env);
+
 		if (path === "/api/auth/login" && method === "GET")
 			return login(request, env);
 		if (path === "/api/auth/callback" && method === "GET")
@@ -1277,6 +1280,8 @@ function validateBatchItems(items) {
 	const normalized = [];
 	for (const [index, item] of items.entries()) {
 		const path = typeof item?.path === "string" ? item.path : "";
+		if (item?.collectionId === "moments" || assertPath(path))
+			return { error: "请检查内容路径，日记禁止提交到公开仓库" };
 		if (
 			!path.startsWith(CONTENT_PREFIX) ||
 			path.includes("..") ||
@@ -1346,6 +1351,8 @@ function isOwner(login, env) {
 
 /** 路径护栏：只放行内容目录，挡掉 `..` 之类的逃逸 */
 function assertPath(path) {
+	if (typeof path === "string" && path.replaceAll("\\", "/").split("/").includes("动态"))
+		return json({ ok: false, message: "日记已转入私有目录，禁止提交到公开仓库" }, 403);
 	if (!path) return json({ ok: false, message: "缺少 path 参数" }, 400);
 	if (path.includes(".."))
 		return json({ ok: false, message: "path 不合法" }, 400);
@@ -1625,4 +1632,70 @@ async function statsVisits(request, env) {
 		.sort((a, b) => b.count - a.count)
 		.slice(0, limit);
 	return json(result);
+}
+
+// 仅返回当前版本的日记，密钥和密码都留在服务端。
+async function diaryOwner(request, env) {
+	if (!env.DIARY_AUTH) return !(await requireOwner(request, env)).error;
+	const session = readCookie(request, COOKIE_TOKEN);
+	if (!session) return false;
+	try {
+		const response = await env.DIARY_AUTH.fetch("https://jojocode.cn/api/auth/me", {
+			headers: { Cookie: COOKIE_TOKEN + "=" + session },
+			redirect: "error",
+		});
+		if (!response.ok) return false;
+		const user = await response.json();
+		return user.ok === true && isOwner(user.login, env) && user.isOwner !== false;
+	} catch {
+		return false;
+	}
+}
+
+async function verifyDiaryPin(password, env) {
+	if (typeof password !== "string") return false;
+	if (!env.DIARY_VERIFIER) return password === env.DIARY_PIN;
+	const [salt, expected] = env.DIARY_VERIFIER.split(":");
+	if (!salt || !expected || !/^\d{4}$/.test(password)) return false;
+	const bytes = new TextEncoder().encode(salt + ":" + password);
+	const digest = await crypto.subtle.digest("SHA-256", bytes);
+	return btoa(String.fromCharCode(...new Uint8Array(digest))) === expected;
+}
+
+export async function unlockDiary(request, env) {
+	const fail = (status) => json({ ok: false }, status);
+	if (request.headers.get("Origin") !== siteOrigin(request, env) ||
+		request.headers.get("Content-Type") !== "application/json") return fail(403);
+	if (!env.DIARY_STORE || !env.DIARY_KEY || !env.DIARY_VERSION) return fail(503);
+	const data = await readJson(request);
+	if (!data || data.version !== env.DIARY_VERSION) return fail(409);
+	if (!(await diaryOwner(request, env))) {
+		if (data.password === undefined) return fail(401);
+		if (!env.DIARY_LIMIT || !(env.DIARY_PIN || env.DIARY_VERIFIER)) return fail(503);
+		const ip = request.headers.get("CF-Connecting-IP");
+		if (!ip) return fail(403);
+		const { success } = await env.DIARY_LIMIT.limit({ key: ip });
+		if (!success) return fail(429);
+		if (env.DIARY_TOTAL && !(await env.DIARY_TOTAL.limit({ key: "guest" })).success) return fail(429);
+		if (!(await verifyDiaryPin(data.password, env))) return fail(401);
+	}
+	try {
+		const bytes = await env.DIARY_STORE.get(env.DIARY_VERSION, "arrayBuffer");
+		if (!bytes) return fail(503);
+		const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+		if (Array.from(digest, b => b.toString(16).padStart(2, "0")).join("") !== env.DIARY_VERSION)
+			return fail(503);
+		const key = await crypto.subtle.importKey("raw",
+			Uint8Array.from(atob(env.DIARY_KEY), c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
+		const content = await crypto.subtle.decrypt(
+			{ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12));
+		return new Response(content, { headers: {
+			"Content-Type": "application/json; charset=utf-8",
+			"Cache-Control": "private, no-store",
+			"X-Content-Type-Options": "nosniff",
+			"Cross-Origin-Resource-Policy": "same-origin",
+		}});
+	} catch {
+		return fail(503);
+	}
 }

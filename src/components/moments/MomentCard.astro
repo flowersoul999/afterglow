@@ -1,14 +1,11 @@
 ---
-import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
-import { render } from "astro:content";
 import { Icon } from "astro-icon/components";
 import Markdown from "@/components/common/Markdown.astro";
 import { siteConfig } from "@/config";
 import Key from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { formatDateTimeToYYYYMMDDHHmm } from "@/utils/date-utils";
-import { resolveMomentMedia, stripMomentMedia } from "@/utils/moment-media";
 import { splitTags } from "@/utils/moment-mood";
 import { getTagUrl } from "@/utils/url-utils";
 
@@ -17,101 +14,20 @@ interface Props {
 }
 
 const { moment } = Astro.props;
-const { Content } = await render(moment);
-const { author, avatar, published, images, tags, location, pinned } =
-	moment.data;
-const title = (moment.data.title ?? "").trim();
-
-// tags 第一项是心情（如「平平淡淡」），单独提到头部；其余继续当话题标签
+const {
+	author,
+	avatar,
+	published,
+	tags,
+	location,
+	pinned,
+	mediaKinds,
+	lines,
+	version,
+} = moment.data;
 const { mood, topics } = splitTags(tags);
-
-// 获取 moments 资产目录下的所有图片
-const momentAssets = import.meta.glob<{ default: ImageMetadata }>(
-	"../../content/动态/**/*.{jpeg,jpg,png,gif,webp,avif}",
-	{ eager: true },
-);
-
-// 视频文件扩展名
-const VIDEO_EXTENSIONS = new Set(["mp4", "webm", "mov", "ogg", "avi", "mkv"]);
-
-const isVideoUrl = (url: string): boolean => {
-	try {
-		const pathname = new URL(url, "http://localhost").pathname;
-		const ext = pathname.split(".").pop()?.toLowerCase() ?? "";
-		return VIDEO_EXTENSIONS.has(ext);
-	} catch {
-		return false;
-	}
-};
-
-// 解析图片路径，同时分离视频
-const parseImages = (
-	imagesData: (ImageMetadata | string)[] | string | undefined,
-): (string | ImageMetadata)[] => {
-	let rawPaths: string[] = [];
-	if (Array.isArray(imagesData)) {
-		rawPaths = imagesData.map((img) =>
-			typeof img === "string" ? img : img.src,
-		);
-	} else if (typeof imagesData === "string" && imagesData.trim()) {
-		rawPaths = imagesData
-			.split(/[,;]/)
-			.map((img) => img.trim())
-			.filter((img) => img);
-	}
-
-	return Array.from(new Set(rawPaths))
-		.map((img) => {
-			if (
-				img.startsWith("http://") ||
-				img.startsWith("https://") ||
-				img.startsWith("/")
-			) {
-				return img;
-			}
-
-			const cleanPath = img.replace(/^\.\//, "");
-			if (cleanPath.startsWith("assets/")) {
-				const fileName = cleanPath.replace("assets/", "");
-				for (const path in momentAssets) {
-					if (path.endsWith(fileName)) {
-						return momentAssets[path].default;
-					}
-				}
-			}
-			return img;
-		})
-		.filter((img) => img);
-};
-
-// 计算图片网格列数
-const getGridCols = (count: number) => {
-	if (count === 1) return 1;
-	if (count === 2 || count === 4) return 2;
-	return 3;
-};
-
-// 图片来源二选一（迁移期两种共存）：正文里的 Markdown 图片，以及旧的 frontmatter images
-const allMedia = parseImages(
-	resolveMomentMedia({ legacyImages: images, body: moment.body }),
-);
-const videosArray = allMedia.filter(
-	(item): item is string => typeof item === "string" && isVideoUrl(item),
-);
-const imagesArray = allMedia.filter(
-	(item) => !(typeof item === "string" && isVideoUrl(item)),
-);
-const gridMax = 9;
-
-const getImgSrc = (img: string | ImageMetadata): string => {
-	if (typeof img === "string") return img;
-	return img.src;
-};
-
-const momentExcerpt = stripMomentMedia(moment.body)
-	.replace(/\s+/gu, " ")
-	.trim()
-	.slice(0, 80);
+const count = mediaKinds.length;
+const columns = count === 1 ? 1 : count === 2 || count === 4 ? 2 : 3;
 const momentPublished = moment.data.published.toISOString();
 
 // 时间线按月分组，独立置顶页仍保留完整年份。
@@ -183,94 +99,35 @@ const dayLabel = Astro.url.pathname.includes("/pinned")
 		</div>
 	</div>
 
-	<!-- 内容 -->
-	<div class="card-content">
-		{title && (
-			<h3 class="moment-title text-[var(--text-color)]">{title}</h3>
-		)}
-		<div
-			class="moment-markdown text-[var(--text-color)] text-[0.9375rem] leading-[1.8]"
-		>
-			<Markdown class="moment-markdown-content">
-				<Content />
-			</Markdown>
+	<div class="diary-private" data-pagefind-ignore>
+	<div class="diary-body" data-version={version} inert>
+		<div class="card-content">
+			<h3 class="moment-title text-[var(--text-color)]" hidden></h3>
+			<div class="moment-markdown text-[var(--text-color)] text-[0.9375rem] leading-[1.8]">
+				<Markdown class="moment-markdown-content">
+					{Array.from({ length: lines }, () => <span class="diary-line"></span>)}
+				</Markdown>
+			</div>
+			<button type="button" hidden class="diary-expand" aria-expanded="false"
+				data-open={i18n(Key.diaryExpand)} data-close={i18n(Key.diaryFold)}>{i18n(Key.diaryExpand)}</button>
 		</div>
-		<button type="button" hidden class="diary-expand" aria-expanded="false"
-			data-open={i18n(Key.diaryExpand)} data-close={i18n(Key.diaryFold)}>{i18n(Key.diaryExpand)}</button>
-	</div>
-
-	<!-- 视频 -->
-	{videosArray && videosArray.length > 0 && (
-		<div class="card-images image-cols-1">
-			{videosArray.map((videoUrl) => (
-				<a
-					class="image-item video-thumb"
-					href={videoUrl}
-					target="_blank"
-					rel="noopener"
-					aria-label="播放视频"
-				>
-					<video
-						class="image-img"
-						src={videoUrl}
-						preload="metadata"
-						playsinline
-						muted
-					></video>
-					<div class="video-play-overlay">
-						<svg width="28" height="28" viewBox="0 0 24 24" fill="white" aria-hidden="true">
-							<path d="M8 5v14l11-7z"/>
-						</svg>
-					</div>
-				</a>
+		{count > 0 && <div class={`card-images image-cols-${columns}`}>
+			{mediaKinds.map((kind, index) => (
+				<div class:list={["image-item", {"hidden-image": index >= 9, "has-more": index === 8 && count > 9}]}>
+					{kind === "video" ? (
+						<video class="image-img" data-diary-media controls playsinline preload="metadata"></video>
+					) : (
+						<img class="image-img" data-diary-media alt="" loading="lazy" data-fancybox={`gallery-${moment.id}`} />
+					)}
+					{index === 8 && count > 9 && <span class="more-overlay">+{count - 9}</span>}
+				</div>
 			))}
-		</div>
-	)}
-
-	<!-- 图片 -->
-	{imagesArray && imagesArray.length > 0 && (
-		<div
-			class={`card-images image-cols-${getGridCols(imagesArray.length)} `}
-		>
-			{imagesArray.map((img, index) => {
-				const imgSrc = getImgSrc(img);
-				const isHidden = index >= gridMax;
-				const isLastVisible = index === gridMax - 1 && imagesArray.length > gridMax;
-
-				return (
-					<div
-						class={`image-item ${isHidden ? "hidden-image" : ""} ${isLastVisible ? "has-more" : ""}`}
-					>
-						{typeof img === "string" ? (
-							<img
-								src={img}
-								alt="Moment image"
-								class="image-img"
-								loading="lazy"
-								data-fancybox={`gallery-${moment.id}`}
-								data-src={imgSrc}
-							/>
-						) : (
-							<Image
-								src={img}
-								alt="Moment image"
-								class="image-img"
-								loading="lazy"
-								data-fancybox={`gallery-${moment.id}`}
-								data-src={imgSrc}
-							/>
-						)}
-
-						{isLastVisible && (
-							<div class="more-overlay">
-								<span class="more-text">+{imagesArray.length - gridMax + 1}</span>
-							</div>
-						)}
-					</div>
-				);
-			})}
-		</div>
-	)}
+		</div>}
+	</div>
+	<button type="button" class="diary-reveal">
+		<span><Icon name="material-symbols:lock-outline" />{i18n(Key.diaryReveal)}</span>
+	</button>
+	</div>
 
 	<!-- 底部：标签 + 评论按钮 -->
 	<div class="card-bottom-row">
@@ -320,7 +177,6 @@ const dayLabel = Astro.url.pathname.includes("/pinned")
 				class="comment-toggle-btn"
 				data-moment-id={moment.id}
 				data-moment-published={momentPublished}
-				data-moment-excerpt={momentExcerpt}
 				aria-label="评论"
 				type="button"
 			>
@@ -594,32 +450,6 @@ const dayLabel = Astro.url.pathname.includes("/pinned")
 		max-width: 100%;
 	}
 
-	/* ============================================
-	 * 视频缩略图
-	 * ============================================ */
-	.video-thumb {
-		position: relative;
-		aspect-ratio: 16 / 9;
-	}
-
-	.video-play-overlay {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: rgba(0, 0, 0, 0.25);
-		opacity: 0.9;
-		transition: opacity 0.2s ease;
-	}
-
-	.video-thumb:hover .video-play-overlay {
-		opacity: 1;
-	}
-
-	/* ============================================
-	 * 图片网格
-	 * ============================================ */
 	.card-images {
 		display: grid;
 		gap: 4px;

@@ -74,6 +74,7 @@
 @import './features/moments.css';
 @import './pages/moments-filter.css';
 @import './pages/diary-memories.css';
+@import './pages/diary-lock.css';
 @import './pages/friends.css';
 @import './pages/handnotes.css';
 @import './pages/apps.css';

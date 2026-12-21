@@ -1443,6 +1443,9 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 
 ## 20. 文档同步规范（强制）
 
+**访客日记验证（2026-12-21）**：日记页和置顶页使用像素风 DiaryLock。独立服务 jojo-diary 的入口 cloudflare-worker/diary.js 仅接管同源 POST /api/private/diary。DIARY_AUTH 绑定 jojo-auth 核实站长，其他人验证密码。DIARY_STORE 保存加密包，DIARY_VERSION 须匹配 src/diary-index.json。DIARY_KEY、DIARY_VERIFIER 仅存服务端，DIARY_LIMIT、DIARY_TOTAL 用于限流。更新索引前验证服务可以读取配套包，保留旧版本供回滚。旧公开提交历史和原机器人、后台写入通道未迁移。
+
+
 **访客登录弹窗（2026-12-14）**：EditorLoginModal 复用昼夜像素窗景，普通入口统一调用 editorUi.openLogin()，编辑入口可传场景提示。保留公开仓库读写授权说明。所有 GitHub 用户可登录，站长权限判定不变。
 
 **灵动岛名片（2026-12-14）**：DynamicIsland.astro 中的个人名片使用 public/admin-cabin/profile-*.webp 两张小尺寸横幅，跟随站点主题。社交链接与 IslandAdminEntry 的账号操作各占一行，权限仍由原登录状态控制。

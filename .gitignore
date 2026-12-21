@@ -86,6 +86,9 @@ src/.opencode
 # 本地维护的插件目录（AstrBot BlogWriter 等，独立 git 仓库，不随博客仓库提交）
 /plug-in/
 
+# 日记迁移的本地密钥、恢复副本和私有仓库工作区
+/.diary-local/
+
 # 本地 AI 工具目录备份（从 src 移出，避免被构建器解析）
 .local-skill-backup/
 
@@ -102,7 +105,8 @@ src/content/*/
 !src/content/文章/
 !src/content/面经/
 !src/content/页面/
-!src/content/动态/
+# 日记本地迁移后不再放行动态目录
+/public/assets/blog_moments/
 !src/content/影视/
 !src/content/足迹/
 !src/content/相册/

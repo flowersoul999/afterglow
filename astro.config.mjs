@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
@@ -36,6 +37,10 @@ import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { remarkStripMomentImages } from "./src/plugins/remark-strip-moment-images.mjs";
 
 // https://astro.build/config
+if (existsSync("public/assets/blog_moments")) {
+	throw new Error("检测到旧日记公开图片目录，停止构建，请先核对私有备份。");
+}
+
 export default defineConfig({
 	site: siteConfig.site_url,
 
@@ -295,6 +300,11 @@ export default defineConfig({
 		}),
 	},
 	vite: {
+		server: {
+			fs: {
+				deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.diary-local/**", "**/src/content/动态/**"],
+			},
+		},
 		plugins: [tailwindcss()],
 		define: {},
 		// 预构建依赖，避免动态导入时出现 504 (Outdated Optimize Dep)

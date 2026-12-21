@@ -5,11 +5,6 @@ import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { processCoverImageSync } from "@/utils/image-utils";
-import {
-	isVideoUrl,
-	resolveMomentMedia,
-	stripMomentMedia,
-} from "@/utils/moment-media";
 import { getPostUrlBySlug } from "@/utils/url-utils";
 
 const posts = await getCollection("posts", ({ data }) => {
@@ -34,21 +29,12 @@ const allItems = [
 		.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 		.slice(0, 2)
 		.map((m) => {
-			let title = stripMomentMedia(m.body).replace(/[#*`]/g, "").trim();
-			if (title.length > 40) title = `${title.substring(0, 40)}...`;
-			if (!title) title = i18n(I18nKey.moments) || "日常动态";
-			// 图片来源：正文 Markdown 图片优先，旧的 frontmatter images 兜底（过渡期）
-			const momentMedia = resolveMomentMedia({
-				legacyImages: m.data.images,
-				body: m.body,
-			});
-			const image = momentMedia.find((url) => !isVideoUrl(url)) ?? "";
 			return {
 				type: "moment",
-				title,
+				title: i18n(I18nKey.moments),
 				date: m.data.published,
 				url: `/moments/#${m.id}`,
-				image,
+				image: "",
 				id: m.id,
 			};
 		}),

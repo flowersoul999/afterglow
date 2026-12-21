@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import Comment from "@/components/comment/index.astro";
+import DiaryLock from "@/components/moments/DiaryLock.astro";
 import MomentCard from "@/components/moments/MomentCard.astro";
 import MomentCommentChat from "@/components/moments/MomentCommentChat.svelte";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -13,6 +14,7 @@ const pinnedMoments = moments
 ---
 
 <MainGridLayout title="置顶日记" description="我置顶的日记合集">
+  <DiaryLock />
   <!-- 页面头部 -->
   <div class="pinned-page-header">
     <a href="/moments/" class="back-btn">
@@ -68,10 +70,9 @@ const pinnedMoments = moments
         if (!btn) return;
         var id = btn.getAttribute("data-moment-id") || "";
         var published = btn.getAttribute("data-moment-published") || "";
-        var excerpt = btn.getAttribute("data-moment-excerpt") || "";
         if (!id || !window.__momentComment || !window.__momentComment.open) return;
         e.preventDefault();
-        window.__momentComment.open(id, published, excerpt);
+        window.__momentComment.open(id, published, "");
       });
     }
     bindOnce();
