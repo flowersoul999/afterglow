@@ -35,6 +35,13 @@ class DiaryLock extends HTMLElement {
 
 	connectedCallback() {
 		this.controller?.abort();
+		// 从旧的 HTTP 页面经 Swup 进入时也要先升级，不能在明文页面接收密码。
+		if (location.origin === "http://jojocode.cn") {
+			const secure = new URL(location.href);
+			secure.protocol = "https:";
+			location.replace(secure.href);
+			return;
+		}
 		this.controller = new AbortController();
 		const { signal } = this.controller;
 		const dialog = this.querySelector("dialog");

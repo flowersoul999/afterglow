@@ -1443,6 +1443,8 @@ EdgeOne Pages（GitHub 集成自动构建：pnpm build → dist/）
 
 ## 20. 文档同步规范（强制）
 
+**日记安全跳转（2026-12-21）**：jojo-diary 额外接管 `http://jojocode.cn/moments*`，只把页面 GET 和 HEAD 升级到 HTTPS 并保留定位参数。DiaryLock 对从旧站内导航进入的页面同样先升级。HTTP 密码请求不得转发或重放。
+
 **访客日记验证（2026-12-21）**：日记页和置顶页使用像素风 DiaryLock。独立服务 jojo-diary 的入口 cloudflare-worker/diary.js 仅接管同源 POST /api/private/diary。DIARY_AUTH 绑定 jojo-auth 核实站长，其他人验证密码。DIARY_STORE 保存加密包，DIARY_VERSION 须匹配 src/diary-index.json。DIARY_KEY、DIARY_VERIFIER 仅存服务端，DIARY_LIMIT、DIARY_TOTAL 用于限流。更新索引前验证服务可以读取配套包，保留旧版本供回滚。旧公开提交历史和原机器人、后台写入通道未迁移。
 
 

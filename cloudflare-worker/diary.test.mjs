@@ -4,6 +4,18 @@ import {createCipheriv,createHash,randomBytes} from "node:crypto";
 import worker from "./index.js";
 import diary from "./diary.js";
 const origin="https://diary.test";
+test("日记旧链接先升级为安全页面，保留定位参数且不转发明文口令", async () => {
+ for(const path of ["/moments", "/moments/", "/moments/pinned/", "/moments/?diary=2026%2F12%2F01"]){
+  const response=await diary.fetch(new Request("http://jojocode.cn"+path),{});
+  assert.equal(response.status,308);
+  assert.equal(response.headers.get("location"),"https://jojocode.cn"+path);
+ }
+ for(const path of ["/moments/","/api/private/diary"]){
+  const response=await diary.fetch(new Request("http://jojocode.cn"+path,{method:"POST"}),{});
+  assert.equal(response.headers.has("location"),false);
+  assert.ok(response.status>=400);
+ }
+});
 const secret=randomBytes(32).toString("hex");
 const hash=b=>createHash("sha256").update(b).digest();
 function seal(key,data){
