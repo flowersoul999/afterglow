@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-12-24T12:29:57.536Z",
+  "timestamp": "2026-12-25T12:15:41.563Z",
   "sites": {
     "https://innei.in/": {
-      "status": "ok",
-      "ms": 871
+      "status": "fast",
+      "ms": 353
     }
   }
 }
